@@ -1,0 +1,3971 @@
+{
+  "settings": {
+    "namaPesantren": "Pondok Pesantren Arrobbani Wanasaba",
+    "alamatPesantren": "Jl. Karang Baru, Dusun Karang Asem, Desa Wanasaba Daya, Kec. Wanasaba, Kab. Lombok Timur, Nusa Tenggara Barat, 83658",
+    "namaPimpinan": "TGH. Habiburrahman, Lc., M.A.",
+    "namaKoordinatorArtic": "M. Helmi Hariadi, S.Si., M.Pd.",
+    "semesterAktif": "Ganjil",
+    "tahunAjaranAktif": "2026/2027",
+    "templateWaMingguan": "Laporan mingguan perkembangan bakat, kehadiran, dan kedisiplinan santri di ARTIC Pondok Pesantren Arrobbani Wanasaba.",
+    "templateWaRapor": "Laporan hasil penilaian akhir semester ekstrakurikuler dan pembinaan prestasi santri ARTIC Pondok Pesantren Arrobbani Wanasaba."
+  },
+  "pembina": [
+    {
+      "id": "pbn-mxm1ccz3-swth",
+      "nip": "ARTIC-006",
+      "nama": "Jordi Efendi",
+      "bidangKeahlian": "Kaligrafi",
+      "peran": "Pelatih Prestasi",
+      "noWa": "",
+      "pendidikan": "S1",
+      "statusAktif": true,
+      "programIds": []
+    },
+    {
+      "id": "pbn-mxm1bq7g-mdhv",
+      "nip": "ARTIC-005",
+      "nama": "Supardi, S.Pd.I.",
+      "bidangKeahlian": "Tilawah Al-Qur'an",
+      "peran": "Pelatih Prestasi",
+      "noWa": "",
+      "pendidikan": "S1 Pendidikan Agama Islam",
+      "statusAktif": true,
+      "programIds": []
+    },
+    {
+      "id": "pbn-mxm16pfi-ezvg",
+      "nip": "ARTIC-004",
+      "nama": "Zulfikri, S.Pd.",
+      "bidangKeahlian": "Tahfizh, Tartil, Hadrah",
+      "peran": "Pembina Ekstrakurikuler",
+      "noWa": "",
+      "pendidikan": "S1 Pendidikan Bahasa Inggris",
+      "statusAktif": true,
+      "programIds": []
+    },
+    {
+      "id": "pbn-mxm15vy9-2psh",
+      "nip": "ARTIC-003",
+      "nama": "Satria Indra Lukmana, Q.H., S.Pd.",
+      "bidangKeahlian": "Bahasa Asing",
+      "peran": "Pembina Ekstrakurikuler",
+      "noWa": "",
+      "pendidikan": "S1 Pendidikan Bahasa Inggris",
+      "statusAktif": true,
+      "programIds": []
+    },
+    {
+      "id": "pbn-mxm1505d-54hl",
+      "nip": "ARTIC-002",
+      "nama": "M. Jefri Wahyudi, S.Pd.",
+      "bidangKeahlian": "Media, Robotika, IT",
+      "peran": "Pembina Ekstrakurikuler",
+      "noWa": "",
+      "pendidikan": "S1 Pendidikan Teknik Mekatronika",
+      "statusAktif": true,
+      "programIds": []
+    },
+    {
+      "id": "pbn-mxm140t7-3hpz",
+      "nip": "ARTIC-001",
+      "nama": "M. Helmi Hariadi, S.Si., M.Pd.",
+      "bidangKeahlian": "Media, Sains, Karya Tulis",
+      "peran": "Pembina Ekstrakurikuler",
+      "noWa": "",
+      "pendidikan": "S2 Pendidikan Fisika",
+      "statusAktif": true,
+      "programIds": []
+    }
+  ],
+  "programs": [
+    {
+      "id": "prg-mxm1fcy6-ppnd",
+      "kode": "PB-11",
+      "nama": "OSN IPA",
+      "jenis": "pembinaan",
+      "bidang": "Sains",
+      "deskripsi": "",
+      "pembinaId": "pbn-mxm140t7-3hpz",
+      "kuota": 25,
+      "targetCapaian": "",
+      "statusAktif": true,
+      "indikatorPenilaian": [
+        {
+          "id": "ind-mxm1f1ok-ja5q",
+          "nama": "Kehadiran & Kedisiplinan",
+          "bobot": 25,
+          "deskripsiPanduan": "Ketepatan hadir dan kepatuhan tata tertib kegiatan."
+        },
+        {
+          "id": "ind-mxm1f1ok-63gp",
+          "nama": "Penguasaan Materi & Teknik",
+          "bobot": 35,
+          "deskripsiPanduan": "Keterampilan teknis dan pemahaman substansi bidang."
+        },
+        {
+          "id": "ind-mxm1f1ok-hdev",
+          "nama": "Kreativitas & Inisiatif Karya",
+          "bobot": 25,
+          "deskripsiPanduan": "Kemampuan berkreasi dan berinovasi dalam latihan."
+        },
+        {
+          "id": "ind-mxm1f1ok-wku9",
+          "nama": "Adab, Akhlak & Kerjasama",
+          "bobot": 15,
+          "deskripsiPanduan": "Etika terhadap pembina dan solidaritas antar santri."
+        }
+      ]
+    },
+    {
+      "id": "prg-mxm1euq3-58di",
+      "kode": "PB-10",
+      "nama": "OSN Matematika",
+      "jenis": "pembinaan",
+      "bidang": "Sains",
+      "deskripsi": "",
+      "pembinaId": "pbn-mxm140t7-3hpz",
+      "kuota": 25,
+      "targetCapaian": "",
+      "statusAktif": true,
+      "indikatorPenilaian": [
+        {
+          "id": "ind-mxm1egfe-lr8z",
+          "nama": "Kehadiran & Kedisiplinan",
+          "bobot": 25,
+          "deskripsiPanduan": "Ketepatan hadir dan kepatuhan tata tertib kegiatan."
+        },
+        {
+          "id": "ind-mxm1egfe-e2o8",
+          "nama": "Penguasaan Materi & Teknik",
+          "bobot": 35,
+          "deskripsiPanduan": "Keterampilan teknis dan pemahaman substansi bidang."
+        },
+        {
+          "id": "ind-mxm1egfe-v0x4",
+          "nama": "Kreativitas & Inisiatif Karya",
+          "bobot": 25,
+          "deskripsiPanduan": "Kemampuan berkreasi dan berinovasi dalam latihan."
+        },
+        {
+          "id": "ind-mxm1egfe-rxhp",
+          "nama": "Adab, Akhlak & Kerjasama",
+          "bobot": 15,
+          "deskripsiPanduan": "Etika terhadap pembina dan solidaritas antar santri."
+        }
+      ]
+    },
+    {
+      "id": "prg-mxm1ef4s-ortp",
+      "kode": "PB-09",
+      "nama": "OSN IPS",
+      "jenis": "pembinaan",
+      "bidang": "Sains",
+      "deskripsi": "",
+      "pembinaId": "pbn-mxm1505d-54hl",
+      "kuota": 25,
+      "targetCapaian": "",
+      "statusAktif": true,
+      "indikatorPenilaian": [
+        {
+          "id": "ind-mxm1e1kq-htqp",
+          "nama": "Kehadiran & Kedisiplinan",
+          "bobot": 25,
+          "deskripsiPanduan": "Ketepatan hadir dan kepatuhan tata tertib kegiatan."
+        },
+        {
+          "id": "ind-mxm1e1kq-opzo",
+          "nama": "Penguasaan Materi & Teknik",
+          "bobot": 35,
+          "deskripsiPanduan": "Keterampilan teknis dan pemahaman substansi bidang."
+        },
+        {
+          "id": "ind-mxm1e1kq-lxgp",
+          "nama": "Kreativitas & Inisiatif Karya",
+          "bobot": 25,
+          "deskripsiPanduan": "Kemampuan berkreasi dan berinovasi dalam latihan."
+        },
+        {
+          "id": "ind-mxm1e1kq-px0w",
+          "nama": "Adab, Akhlak & Kerjasama",
+          "bobot": 15,
+          "deskripsiPanduan": "Etika terhadap pembina dan solidaritas antar santri."
+        }
+      ]
+    },
+    {
+      "id": "prg-mxm1drt9-rlk0",
+      "kode": "PB-08",
+      "nama": "Tilawatil Qur'an",
+      "jenis": "pembinaan",
+      "bidang": "MTQ",
+      "deskripsi": "",
+      "pembinaId": "pbn-mxm1bq7g-mdhv",
+      "kuota": 25,
+      "targetCapaian": "",
+      "statusAktif": true,
+      "indikatorPenilaian": [
+        {
+          "id": "ind-mxm1d7wc-492g",
+          "nama": "Kehadiran & Kedisiplinan",
+          "bobot": 25,
+          "deskripsiPanduan": "Ketepatan hadir dan kepatuhan tata tertib kegiatan."
+        },
+        {
+          "id": "ind-mxm1d7wc-s3da",
+          "nama": "Penguasaan Materi & Teknik",
+          "bobot": 35,
+          "deskripsiPanduan": "Keterampilan teknis dan pemahaman substansi bidang."
+        },
+        {
+          "id": "ind-mxm1d7wc-lu4l",
+          "nama": "Kreativitas & Inisiatif Karya",
+          "bobot": 25,
+          "deskripsiPanduan": "Kemampuan berkreasi dan berinovasi dalam latihan."
+        },
+        {
+          "id": "ind-mxm1d7wc-4pxj",
+          "nama": "Adab, Akhlak & Kerjasama",
+          "bobot": 15,
+          "deskripsiPanduan": "Etika terhadap pembina dan solidaritas antar santri."
+        }
+      ]
+    },
+    {
+      "id": "prg-mxm1cvw6-ebaw",
+      "kode": "PB-07",
+      "nama": "Kaligrafi",
+      "jenis": "pembinaan",
+      "bidang": "MTQ",
+      "deskripsi": "",
+      "pembinaId": "pbn-mxm1ccz3-swth",
+      "kuota": 25,
+      "targetCapaian": "",
+      "statusAktif": true,
+      "indikatorPenilaian": [
+        {
+          "id": "ind-mxm1cjex-wtlg",
+          "nama": "Kehadiran & Kedisiplinan",
+          "bobot": 25,
+          "deskripsiPanduan": "Ketepatan hadir dan kepatuhan tata tertib kegiatan."
+        },
+        {
+          "id": "ind-mxm1cjex-vpl5",
+          "nama": "Penguasaan Materi & Teknik",
+          "bobot": 35,
+          "deskripsiPanduan": "Keterampilan teknis dan pemahaman substansi bidang."
+        },
+        {
+          "id": "ind-mxm1cjex-o60a",
+          "nama": "Kreativitas & Inisiatif Karya",
+          "bobot": 25,
+          "deskripsiPanduan": "Kemampuan berkreasi dan berinovasi dalam latihan."
+        },
+        {
+          "id": "ind-mxm1cjex-6pyg",
+          "nama": "Adab, Akhlak & Kerjasama",
+          "bobot": 15,
+          "deskripsiPanduan": "Etika terhadap pembina dan solidaritas antar santri."
+        }
+      ]
+    },
+    {
+      "id": "prg-mxm1aj2b-mewk",
+      "kode": "PB-06",
+      "nama": "Tahfizh Al-Qur'an",
+      "jenis": "pembinaan",
+      "bidang": "MTQ",
+      "deskripsi": "",
+      "pembinaId": "pbn-mxm16pfi-ezvg",
+      "kuota": 25,
+      "targetCapaian": "",
+      "statusAktif": true,
+      "indikatorPenilaian": [
+        {
+          "id": "ind-mxm19v27-0qpa",
+          "nama": "Kehadiran & Kedisiplinan",
+          "bobot": 25,
+          "deskripsiPanduan": "Ketepatan hadir dan kepatuhan tata tertib kegiatan."
+        },
+        {
+          "id": "ind-mxm19v27-pk9f",
+          "nama": "Penguasaan Materi & Teknik",
+          "bobot": 35,
+          "deskripsiPanduan": "Keterampilan teknis dan pemahaman substansi bidang."
+        },
+        {
+          "id": "ind-mxm19v27-a6zn",
+          "nama": "Kreativitas & Inisiatif Karya",
+          "bobot": 25,
+          "deskripsiPanduan": "Kemampuan berkreasi dan berinovasi dalam latihan."
+        },
+        {
+          "id": "ind-mxm19v27-3zk2",
+          "nama": "Adab, Akhlak & Kerjasama",
+          "bobot": 15,
+          "deskripsiPanduan": "Etika terhadap pembina dan solidaritas antar santri."
+        }
+      ]
+    },
+    {
+      "id": "prg-mxm19jx8-w3k8",
+      "kode": "EK-05",
+      "nama": "English Club",
+      "jenis": "ekstrakurikuler",
+      "bidang": "Bahasa",
+      "deskripsi": "",
+      "pembinaId": "pbn-mxm16pfi-ezvg",
+      "kuota": 25,
+      "targetCapaian": "",
+      "statusAktif": true,
+      "indikatorPenilaian": [
+        {
+          "id": "ind-mxm195mo-qskd",
+          "nama": "Kehadiran & Kedisiplinan",
+          "bobot": 25,
+          "deskripsiPanduan": "Ketepatan hadir dan kepatuhan tata tertib kegiatan."
+        },
+        {
+          "id": "ind-mxm195mo-s35o",
+          "nama": "Penguasaan Materi & Teknik",
+          "bobot": 35,
+          "deskripsiPanduan": "Keterampilan teknis dan pemahaman substansi bidang."
+        },
+        {
+          "id": "ind-mxm195mo-kqtf",
+          "nama": "Kreativitas & Inisiatif Karya",
+          "bobot": 25,
+          "deskripsiPanduan": "Kemampuan berkreasi dan berinovasi dalam latihan."
+        },
+        {
+          "id": "ind-mxm195mo-2v6o",
+          "nama": "Adab, Akhlak & Kerjasama",
+          "bobot": 15,
+          "deskripsiPanduan": "Etika terhadap pembina dan solidaritas antar santri."
+        }
+      ]
+    },
+    {
+      "id": "prg-mxm194vc-j0rp",
+      "kode": "EK-04",
+      "nama": "HNA Academy",
+      "jenis": "ekstrakurikuler",
+      "bidang": "Seni Islami",
+      "deskripsi": "",
+      "pembinaId": "pbn-mxm16pfi-ezvg",
+      "kuota": 25,
+      "targetCapaian": "",
+      "statusAktif": true,
+      "indikatorPenilaian": [
+        {
+          "id": "ind-mxm18vl3-0qfy",
+          "nama": "Kehadiran & Kedisiplinan",
+          "bobot": 25,
+          "deskripsiPanduan": "Ketepatan hadir dan kepatuhan tata tertib kegiatan."
+        },
+        {
+          "id": "ind-mxm18vl3-yt38",
+          "nama": "Penguasaan Materi & Teknik",
+          "bobot": 35,
+          "deskripsiPanduan": "Keterampilan teknis dan pemahaman substansi bidang."
+        },
+        {
+          "id": "ind-mxm18vl3-h4pz",
+          "nama": "Kreativitas & Inisiatif Karya",
+          "bobot": 25,
+          "deskripsiPanduan": "Kemampuan berkreasi dan berinovasi dalam latihan."
+        },
+        {
+          "id": "ind-mxm18vl3-ndvb",
+          "nama": "Adab, Akhlak & Kerjasama",
+          "bobot": 15,
+          "deskripsiPanduan": "Etika terhadap pembina dan solidaritas antar santri."
+        }
+      ]
+    },
+    {
+      "id": "prg-mxm18ujr-uq8n",
+      "kode": "EK-03",
+      "nama": "Komunika",
+      "jenis": "ekstrakurikuler",
+      "bidang": "Public Speaking",
+      "deskripsi": "",
+      "pembinaId": "pbn-mxm15vy9-2psh",
+      "kuota": 25,
+      "targetCapaian": "",
+      "statusAktif": true,
+      "indikatorPenilaian": [
+        {
+          "id": "ind-mxm18jd1-b1xz",
+          "nama": "Kehadiran & Kedisiplinan",
+          "bobot": 25,
+          "deskripsiPanduan": "Ketepatan hadir dan kepatuhan tata tertib kegiatan."
+        },
+        {
+          "id": "ind-mxm18jd1-sdxz",
+          "nama": "Penguasaan Materi & Teknik",
+          "bobot": 35,
+          "deskripsiPanduan": "Keterampilan teknis dan pemahaman substansi bidang."
+        },
+        {
+          "id": "ind-mxm18jd1-hbxj",
+          "nama": "Kreativitas & Inisiatif Karya",
+          "bobot": 25,
+          "deskripsiPanduan": "Kemampuan berkreasi dan berinovasi dalam latihan."
+        },
+        {
+          "id": "ind-mxm18jd1-nhmv",
+          "nama": "Adab, Akhlak & Kerjasama",
+          "bobot": 15,
+          "deskripsiPanduan": "Etika terhadap pembina dan solidaritas antar santri."
+        }
+      ]
+    },
+    {
+      "id": "prg-mxm18hux-vrn8",
+      "kode": "EK-02",
+      "nama": "TiMKA Academy",
+      "jenis": "ekstrakurikuler",
+      "bidang": "Media dan Informasi",
+      "deskripsi": "",
+      "pembinaId": "pbn-mxm140t7-3hpz",
+      "kuota": 25,
+      "targetCapaian": "",
+      "statusAktif": true,
+      "indikatorPenilaian": [
+        {
+          "id": "ind-mxm17ym3-tdj5",
+          "nama": "Kehadiran & Kedisiplinan",
+          "bobot": 25,
+          "deskripsiPanduan": "Ketepatan hadir dan kepatuhan tata tertib kegiatan."
+        },
+        {
+          "id": "ind-mxm17ym3-dv40",
+          "nama": "Penguasaan Materi & Teknik",
+          "bobot": 35,
+          "deskripsiPanduan": "Keterampilan teknis dan pemahaman substansi bidang."
+        },
+        {
+          "id": "ind-mxm17ym3-3xhb",
+          "nama": "Kreativitas & Inisiatif Karya",
+          "bobot": 25,
+          "deskripsiPanduan": "Kemampuan berkreasi dan berinovasi dalam latihan."
+        },
+        {
+          "id": "ind-mxm17ym3-vrzw",
+          "nama": "Adab, Akhlak & Kerjasama",
+          "bobot": 15,
+          "deskripsiPanduan": "Etika terhadap pembina dan solidaritas antar santri."
+        }
+      ]
+    },
+    {
+      "id": "prg-mxm17rba-n99z",
+      "kode": "EK-01",
+      "nama": "Robotika Arrobbani",
+      "jenis": "ekstrakurikuler",
+      "bidang": "Sains & Teknologi",
+      "deskripsi": "",
+      "pembinaId": "pbn-mxm1505d-54hl",
+      "kuota": 25,
+      "targetCapaian": "",
+      "statusAktif": true,
+      "indikatorPenilaian": [
+        {
+          "id": "ind-mxm172a9-x9yu",
+          "nama": "Kehadiran & Kedisiplinan",
+          "bobot": 25,
+          "deskripsiPanduan": "Ketepatan hadir dan kepatuhan tata tertib kegiatan."
+        },
+        {
+          "id": "ind-mxm172a9-5j4v",
+          "nama": "Penguasaan Materi & Teknik",
+          "bobot": 35,
+          "deskripsiPanduan": "Keterampilan teknis dan pemahaman substansi bidang."
+        },
+        {
+          "id": "ind-mxm172a9-nfg7",
+          "nama": "Kreativitas & Inisiatif Karya",
+          "bobot": 25,
+          "deskripsiPanduan": "Kemampuan berkreasi dan berinovasi dalam latihan."
+        },
+        {
+          "id": "ind-mxm172a9-2rlg",
+          "nama": "Adab, Akhlak & Kerjasama",
+          "bobot": 15,
+          "deskripsiPanduan": "Etika terhadap pembina dan solidaritas antar santri."
+        }
+      ]
+    }
+  ],
+  "santri": [
+    {
+      "id": "str-001",
+      "nis": "2026001",
+      "nama": "Adwa Rayhan Ayyasi",
+      "jenisKelamin": "Putra",
+      "kelas": "VII Putra",
+      "sekolahAsal": "SMP Tahfidz Arrobbani Wanasaba",
+      "asrama": "-",
+      "minatBakat": [],
+      "potensiUtama": "",
+      "namaWali": "-",
+      "noWaWali": "",
+      "programIds": [],
+      "catatanKhusus": ""
+    },
+    {
+      "id": "str-002",
+      "nis": "2026002",
+      "nama": "Ahmad Alpian",
+      "jenisKelamin": "Putra",
+      "kelas": "VII Putra",
+      "sekolahAsal": "SMP Tahfidz Arrobbani Wanasaba",
+      "asrama": "-",
+      "minatBakat": [],
+      "potensiUtama": "",
+      "namaWali": "-",
+      "noWaWali": "",
+      "programIds": [],
+      "catatanKhusus": ""
+    },
+    {
+      "id": "str-003",
+      "nis": "2026003",
+      "nama": "Ahmad Aryan Madani",
+      "jenisKelamin": "Putra",
+      "kelas": "VII Putra",
+      "sekolahAsal": "SMP Tahfidz Arrobbani Wanasaba",
+      "asrama": "-",
+      "minatBakat": [],
+      "potensiUtama": "",
+      "namaWali": "-",
+      "noWaWali": "",
+      "programIds": [],
+      "catatanKhusus": ""
+    },
+    {
+      "id": "str-004",
+      "nis": "2026004",
+      "nama": "Aldi Pirmansah",
+      "jenisKelamin": "Putra",
+      "kelas": "VII Putra",
+      "sekolahAsal": "SMP Tahfidz Arrobbani Wanasaba",
+      "asrama": "-",
+      "minatBakat": [],
+      "potensiUtama": "",
+      "namaWali": "-",
+      "noWaWali": "",
+      "programIds": [],
+      "catatanKhusus": ""
+    },
+    {
+      "id": "str-005",
+      "nis": "2026005",
+      "nama": "Hamis Wardani",
+      "jenisKelamin": "Putra",
+      "kelas": "VII Putra",
+      "sekolahAsal": "SMP Tahfidz Arrobbani Wanasaba",
+      "asrama": "-",
+      "minatBakat": [],
+      "potensiUtama": "",
+      "namaWali": "-",
+      "noWaWali": "",
+      "programIds": [],
+      "catatanKhusus": ""
+    },
+    {
+      "id": "str-006",
+      "nis": "2026006",
+      "nama": "Haris Akhmad Al Gazali",
+      "jenisKelamin": "Putra",
+      "kelas": "VII Putra",
+      "sekolahAsal": "SMP Tahfidz Arrobbani Wanasaba",
+      "asrama": "-",
+      "minatBakat": [],
+      "potensiUtama": "",
+      "namaWali": "-",
+      "noWaWali": "",
+      "programIds": [],
+      "catatanKhusus": ""
+    },
+    {
+      "id": "str-007",
+      "nis": "2026007",
+      "nama": "Khairul Fahmi",
+      "jenisKelamin": "Putra",
+      "kelas": "VII Putra",
+      "sekolahAsal": "SMP Tahfidz Arrobbani Wanasaba",
+      "asrama": "-",
+      "minatBakat": [],
+      "potensiUtama": "",
+      "namaWali": "-",
+      "noWaWali": "",
+      "programIds": [],
+      "catatanKhusus": ""
+    },
+    {
+      "id": "str-008",
+      "nis": "2026008",
+      "nama": "Lalu Naufal Rifki Azzikri",
+      "jenisKelamin": "Putra",
+      "kelas": "VII Putra",
+      "sekolahAsal": "SMP Tahfidz Arrobbani Wanasaba",
+      "asrama": "-",
+      "minatBakat": [],
+      "potensiUtama": "",
+      "namaWali": "-",
+      "noWaWali": "",
+      "programIds": [],
+      "catatanKhusus": ""
+    },
+    {
+      "id": "str-009",
+      "nis": "2026009",
+      "nama": "M. Yuda Yuandana Putra",
+      "jenisKelamin": "Putra",
+      "kelas": "VII Putra",
+      "sekolahAsal": "SMP Tahfidz Arrobbani Wanasaba",
+      "asrama": "-",
+      "minatBakat": [],
+      "potensiUtama": "",
+      "namaWali": "-",
+      "noWaWali": "",
+      "programIds": [],
+      "catatanKhusus": ""
+    },
+    {
+      "id": "str-010",
+      "nis": "2026010",
+      "nama": "M. Danil Al Hafiz",
+      "jenisKelamin": "Putra",
+      "kelas": "VII Putra",
+      "sekolahAsal": "SMP Tahfidz Arrobbani Wanasaba",
+      "asrama": "-",
+      "minatBakat": [],
+      "potensiUtama": "",
+      "namaWali": "-",
+      "noWaWali": "",
+      "programIds": [],
+      "catatanKhusus": ""
+    },
+    {
+      "id": "str-011",
+      "nis": "2026011",
+      "nama": "Muhammad Adib Naufal Assiddiqi",
+      "jenisKelamin": "Putra",
+      "kelas": "VII Putra",
+      "sekolahAsal": "SMP Tahfidz Arrobbani Wanasaba",
+      "asrama": "-",
+      "minatBakat": [],
+      "potensiUtama": "",
+      "namaWali": "-",
+      "noWaWali": "",
+      "programIds": [],
+      "catatanKhusus": ""
+    },
+    {
+      "id": "str-012",
+      "nis": "2026012",
+      "nama": "Muhammad Hafizan Naufal",
+      "jenisKelamin": "Putra",
+      "kelas": "VII Putra",
+      "sekolahAsal": "SMP Tahfidz Arrobbani Wanasaba",
+      "asrama": "-",
+      "minatBakat": [],
+      "potensiUtama": "",
+      "namaWali": "-",
+      "noWaWali": "",
+      "programIds": [],
+      "catatanKhusus": ""
+    },
+    {
+      "id": "str-013",
+      "nis": "2026013",
+      "nama": "Muhammad Zain Maulana Hasan",
+      "jenisKelamin": "Putra",
+      "kelas": "VII Putra",
+      "sekolahAsal": "SMP Tahfidz Arrobbani Wanasaba",
+      "asrama": "-",
+      "minatBakat": [],
+      "potensiUtama": "",
+      "namaWali": "-",
+      "noWaWali": "",
+      "programIds": [],
+      "catatanKhusus": ""
+    },
+    {
+      "id": "str-014",
+      "nis": "2026014",
+      "nama": "Naufal Aziz",
+      "jenisKelamin": "Putra",
+      "kelas": "VII Putra",
+      "sekolahAsal": "SMP Tahfidz Arrobbani Wanasaba",
+      "asrama": "-",
+      "minatBakat": [],
+      "potensiUtama": "",
+      "namaWali": "-",
+      "noWaWali": "",
+      "programIds": [],
+      "catatanKhusus": ""
+    },
+    {
+      "id": "str-015",
+      "nis": "2026015",
+      "nama": "Aqila Widya Ramdhani",
+      "jenisKelamin": "Putri",
+      "kelas": "VII Putri",
+      "sekolahAsal": "SMP Tahfidz Arrobbani Wanasaba",
+      "asrama": "-",
+      "minatBakat": [],
+      "potensiUtama": "",
+      "namaWali": "-",
+      "noWaWali": "",
+      "programIds": [],
+      "catatanKhusus": ""
+    },
+    {
+      "id": "str-016",
+      "nis": "2026016",
+      "nama": "Atifatun Hikmah",
+      "jenisKelamin": "Putri",
+      "kelas": "VII Putri",
+      "sekolahAsal": "SMP Tahfidz Arrobbani Wanasaba",
+      "asrama": "-",
+      "minatBakat": [],
+      "potensiUtama": "",
+      "namaWali": "-",
+      "noWaWali": "",
+      "programIds": [],
+      "catatanKhusus": ""
+    },
+    {
+      "id": "str-017",
+      "nis": "2026017",
+      "nama": "Baiq Qisya Zahra Nur Azhari",
+      "jenisKelamin": "Putri",
+      "kelas": "VII Putri",
+      "sekolahAsal": "SMP Tahfidz Arrobbani Wanasaba",
+      "asrama": "-",
+      "minatBakat": [],
+      "potensiUtama": "",
+      "namaWali": "-",
+      "noWaWali": "",
+      "programIds": [],
+      "catatanKhusus": ""
+    },
+    {
+      "id": "str-018",
+      "nis": "2026018",
+      "nama": "Dina Syafira",
+      "jenisKelamin": "Putri",
+      "kelas": "VII Putri",
+      "sekolahAsal": "SMP Tahfidz Arrobbani Wanasaba",
+      "asrama": "-",
+      "minatBakat": [],
+      "potensiUtama": "",
+      "namaWali": "-",
+      "noWaWali": "",
+      "programIds": [],
+      "catatanKhusus": ""
+    },
+    {
+      "id": "str-019",
+      "nis": "2026019",
+      "nama": "Faridatul Aulia",
+      "jenisKelamin": "Putri",
+      "kelas": "VII Putri",
+      "sekolahAsal": "SMP Tahfidz Arrobbani Wanasaba",
+      "asrama": "-",
+      "minatBakat": [],
+      "potensiUtama": "",
+      "namaWali": "-",
+      "noWaWali": "",
+      "programIds": [],
+      "catatanKhusus": ""
+    },
+    {
+      "id": "str-020",
+      "nis": "2026020",
+      "nama": "Nisa Zahra",
+      "jenisKelamin": "Putri",
+      "kelas": "VII Putri",
+      "sekolahAsal": "SMP Tahfidz Arrobbani Wanasaba",
+      "asrama": "-",
+      "minatBakat": [],
+      "potensiUtama": "",
+      "namaWali": "-",
+      "noWaWali": "",
+      "programIds": [],
+      "catatanKhusus": ""
+    },
+    {
+      "id": "str-021",
+      "nis": "2026021",
+      "nama": "Nur Aisya",
+      "jenisKelamin": "Putri",
+      "kelas": "VII Putri",
+      "sekolahAsal": "SMP Tahfidz Arrobbani Wanasaba",
+      "asrama": "-",
+      "minatBakat": [],
+      "potensiUtama": "",
+      "namaWali": "-",
+      "noWaWali": "",
+      "programIds": [],
+      "catatanKhusus": ""
+    },
+    {
+      "id": "str-022",
+      "nis": "2026022",
+      "nama": "Rani Cahayu",
+      "jenisKelamin": "Putri",
+      "kelas": "VII Putri",
+      "sekolahAsal": "SMP Tahfidz Arrobbani Wanasaba",
+      "asrama": "-",
+      "minatBakat": [],
+      "potensiUtama": "",
+      "namaWali": "-",
+      "noWaWali": "",
+      "programIds": [],
+      "catatanKhusus": ""
+    },
+    {
+      "id": "str-023",
+      "nis": "2026023",
+      "nama": "Varisha Nisyan Sahira",
+      "jenisKelamin": "Putri",
+      "kelas": "VII Putri",
+      "sekolahAsal": "SMP Tahfidz Arrobbani Wanasaba",
+      "asrama": "-",
+      "minatBakat": [],
+      "potensiUtama": "",
+      "namaWali": "-",
+      "noWaWali": "",
+      "programIds": [],
+      "catatanKhusus": ""
+    },
+    {
+      "id": "str-024",
+      "nis": "2026024",
+      "nama": "Adli Rayyan Vinci",
+      "jenisKelamin": "Putra",
+      "kelas": "VIII Putra",
+      "sekolahAsal": "SMP Tahfidz Arrobbani Wanasaba",
+      "asrama": "-",
+      "minatBakat": [],
+      "potensiUtama": "",
+      "namaWali": "-",
+      "noWaWali": "",
+      "programIds": [],
+      "catatanKhusus": ""
+    },
+    {
+      "id": "str-025",
+      "nis": "2026025",
+      "nama": "Amirul Kahfi",
+      "jenisKelamin": "Putra",
+      "kelas": "VIII Putra",
+      "sekolahAsal": "SMP Tahfidz Arrobbani Wanasaba",
+      "asrama": "-",
+      "minatBakat": [],
+      "potensiUtama": "",
+      "namaWali": "-",
+      "noWaWali": "",
+      "programIds": [],
+      "catatanKhusus": ""
+    },
+    {
+      "id": "str-026",
+      "nis": "2026026",
+      "nama": "Lalu Bulia Ajikartahir",
+      "jenisKelamin": "Putra",
+      "kelas": "VIII Putra",
+      "sekolahAsal": "SMP Tahfidz Arrobbani Wanasaba",
+      "asrama": "-",
+      "minatBakat": [],
+      "potensiUtama": "",
+      "namaWali": "-",
+      "noWaWali": "",
+      "programIds": [],
+      "catatanKhusus": ""
+    },
+    {
+      "id": "str-027",
+      "nis": "2026027",
+      "nama": "Lalu Moh. Danial Rafi Algaz",
+      "jenisKelamin": "Putra",
+      "kelas": "VIII Putra",
+      "sekolahAsal": "SMP Tahfidz Arrobbani Wanasaba",
+      "asrama": "-",
+      "minatBakat": [],
+      "potensiUtama": "",
+      "namaWali": "-",
+      "noWaWali": "",
+      "programIds": [],
+      "catatanKhusus": ""
+    },
+    {
+      "id": "str-028",
+      "nis": "2026028",
+      "nama": "M. Fajri Latipurrijal As Safi'i",
+      "jenisKelamin": "Putra",
+      "kelas": "VIII Putra",
+      "sekolahAsal": "SMP Tahfidz Arrobbani Wanasaba",
+      "asrama": "-",
+      "minatBakat": [],
+      "potensiUtama": "",
+      "namaWali": "-",
+      "noWaWali": "",
+      "programIds": [],
+      "catatanKhusus": ""
+    },
+    {
+      "id": "str-029",
+      "nis": "2026029",
+      "nama": "M. Fatih Syarif Al Mishri",
+      "jenisKelamin": "Putra",
+      "kelas": "VIII Putra",
+      "sekolahAsal": "SMP Tahfidz Arrobbani Wanasaba",
+      "asrama": "-",
+      "minatBakat": [],
+      "potensiUtama": "",
+      "namaWali": "-",
+      "noWaWali": "",
+      "programIds": [
+        "prg-mxm1aj2b-mewk"
+      ],
+      "catatanKhusus": ""
+    },
+    {
+      "id": "str-030",
+      "nis": "2026030",
+      "nama": "M. Khaerul Azhar",
+      "jenisKelamin": "Putra",
+      "kelas": "VIII Putra",
+      "sekolahAsal": "SMP Tahfidz Arrobbani Wanasaba",
+      "asrama": "-",
+      "minatBakat": [],
+      "potensiUtama": "",
+      "namaWali": "-",
+      "noWaWali": "",
+      "programIds": [],
+      "catatanKhusus": ""
+    },
+    {
+      "id": "str-031",
+      "nis": "2026031",
+      "nama": "M. Sadaruddin Amrullah",
+      "jenisKelamin": "Putra",
+      "kelas": "VIII Putra",
+      "sekolahAsal": "SMP Tahfidz Arrobbani Wanasaba",
+      "asrama": "-",
+      "minatBakat": [],
+      "potensiUtama": "",
+      "namaWali": "-",
+      "noWaWali": "",
+      "programIds": [
+        "prg-mxm18hux-vrn8"
+      ],
+      "catatanKhusus": ""
+    },
+    {
+      "id": "str-032",
+      "nis": "2026032",
+      "nama": "Maulihidir Abdul Wahid",
+      "jenisKelamin": "Putra",
+      "kelas": "VIII Putra",
+      "sekolahAsal": "SMP Tahfidz Arrobbani Wanasaba",
+      "asrama": "-",
+      "minatBakat": [],
+      "potensiUtama": "",
+      "namaWali": "-",
+      "noWaWali": "",
+      "programIds": [],
+      "catatanKhusus": ""
+    },
+    {
+      "id": "str-033",
+      "nis": "2026033",
+      "nama": "Moh. Zakir Daroji",
+      "jenisKelamin": "Putra",
+      "kelas": "VIII Putra",
+      "sekolahAsal": "SMP Tahfidz Arrobbani Wanasaba",
+      "asrama": "-",
+      "minatBakat": [],
+      "potensiUtama": "",
+      "namaWali": "-",
+      "noWaWali": "",
+      "programIds": [],
+      "catatanKhusus": ""
+    },
+    {
+      "id": "str-034",
+      "nis": "2026034",
+      "nama": "Muh. Al Fatir Azzamy",
+      "jenisKelamin": "Putra",
+      "kelas": "VIII Putra",
+      "sekolahAsal": "SMP Tahfidz Arrobbani Wanasaba",
+      "asrama": "-",
+      "minatBakat": [],
+      "potensiUtama": "",
+      "namaWali": "-",
+      "noWaWali": "",
+      "programIds": [],
+      "catatanKhusus": ""
+    },
+    {
+      "id": "str-035",
+      "nis": "2026035",
+      "nama": "Rizki Juniadi",
+      "jenisKelamin": "Putra",
+      "kelas": "VIII Putra",
+      "sekolahAsal": "SMP Tahfidz Arrobbani Wanasaba",
+      "asrama": "-",
+      "minatBakat": [],
+      "potensiUtama": "",
+      "namaWali": "-",
+      "noWaWali": "",
+      "programIds": [],
+      "catatanKhusus": ""
+    },
+    {
+      "id": "str-036",
+      "nis": "2026036",
+      "nama": "Rizwan Affandi",
+      "jenisKelamin": "Putra",
+      "kelas": "VIII Putra",
+      "sekolahAsal": "SMP Tahfidz Arrobbani Wanasaba",
+      "asrama": "-",
+      "minatBakat": [],
+      "potensiUtama": "",
+      "namaWali": "-",
+      "noWaWali": "",
+      "programIds": [],
+      "catatanKhusus": ""
+    },
+    {
+      "id": "str-037",
+      "nis": "2026037",
+      "nama": "Wahidir Rahmat",
+      "jenisKelamin": "Putra",
+      "kelas": "VIII Putra",
+      "sekolahAsal": "SMP Tahfidz Arrobbani Wanasaba",
+      "asrama": "-",
+      "minatBakat": [],
+      "potensiUtama": "",
+      "namaWali": "-",
+      "noWaWali": "",
+      "programIds": [],
+      "catatanKhusus": ""
+    },
+    {
+      "id": "str-038",
+      "nis": "2026038",
+      "nama": "Afmi Alisya Ariyadi",
+      "jenisKelamin": "Putri",
+      "kelas": "VIII Putri",
+      "sekolahAsal": "SMP Tahfidz Arrobbani Wanasaba",
+      "asrama": "-",
+      "minatBakat": [],
+      "potensiUtama": "",
+      "namaWali": "-",
+      "noWaWali": "",
+      "programIds": [],
+      "catatanKhusus": ""
+    },
+    {
+      "id": "str-039",
+      "nis": "2026039",
+      "nama": "Amira Maswa Putri",
+      "jenisKelamin": "Putri",
+      "kelas": "VIII Putri",
+      "sekolahAsal": "SMP Tahfidz Arrobbani Wanasaba",
+      "asrama": "-",
+      "minatBakat": [],
+      "potensiUtama": "",
+      "namaWali": "-",
+      "noWaWali": "",
+      "programIds": [],
+      "catatanKhusus": ""
+    },
+    {
+      "id": "str-040",
+      "nis": "2026040",
+      "nama": "Baiq Ayu Patihillah",
+      "jenisKelamin": "Putri",
+      "kelas": "VIII Putri",
+      "sekolahAsal": "SMP Tahfidz Arrobbani Wanasaba",
+      "asrama": "-",
+      "minatBakat": [],
+      "potensiUtama": "",
+      "namaWali": "-",
+      "noWaWali": "",
+      "programIds": [],
+      "catatanKhusus": ""
+    },
+    {
+      "id": "str-041",
+      "nis": "2026041",
+      "nama": "Baiq Dina Asvia",
+      "jenisKelamin": "Putri",
+      "kelas": "VIII Putri",
+      "sekolahAsal": "SMP Tahfidz Arrobbani Wanasaba",
+      "asrama": "-",
+      "minatBakat": [],
+      "potensiUtama": "",
+      "namaWali": "-",
+      "noWaWali": "",
+      "programIds": [],
+      "catatanKhusus": ""
+    },
+    {
+      "id": "str-042",
+      "nis": "2026042",
+      "nama": "Haefi Alipa",
+      "jenisKelamin": "Putri",
+      "kelas": "VIII Putri",
+      "sekolahAsal": "SMP Tahfidz Arrobbani Wanasaba",
+      "asrama": "-",
+      "minatBakat": [],
+      "potensiUtama": "",
+      "namaWali": "-",
+      "noWaWali": "",
+      "programIds": [
+        "prg-mxm1fcy6-ppnd",
+        "prg-mxm1drt9-rlk0",
+        "prg-mxm1aj2b-mewk",
+        "prg-mxm18ujr-uq8n",
+        "prg-mxm18hux-vrn8"
+      ],
+      "catatanKhusus": ""
+    },
+    {
+      "id": "str-043",
+      "nis": "2026043",
+      "nama": "Halwa Humaera Jamalullail",
+      "jenisKelamin": "Putri",
+      "kelas": "VIII Putri",
+      "sekolahAsal": "SMP Tahfidz Arrobbani Wanasaba",
+      "asrama": "-",
+      "minatBakat": [],
+      "potensiUtama": "",
+      "namaWali": "-",
+      "noWaWali": "",
+      "programIds": [
+        "prg-mxm1drt9-rlk0"
+      ],
+      "catatanKhusus": ""
+    },
+    {
+      "id": "str-044",
+      "nis": "2026044",
+      "nama": "Humaera Maswa Putri",
+      "jenisKelamin": "Putri",
+      "kelas": "VIII Putri",
+      "sekolahAsal": "SMP Tahfidz Arrobbani Wanasaba",
+      "asrama": "-",
+      "minatBakat": [],
+      "potensiUtama": "",
+      "namaWali": "-",
+      "noWaWali": "",
+      "programIds": [],
+      "catatanKhusus": ""
+    },
+    {
+      "id": "str-045",
+      "nis": "2026045",
+      "nama": "Ika Aranda Azmi",
+      "jenisKelamin": "Putri",
+      "kelas": "VIII Putri",
+      "sekolahAsal": "SMP Tahfidz Arrobbani Wanasaba",
+      "asrama": "-",
+      "minatBakat": [],
+      "potensiUtama": "",
+      "namaWali": "-",
+      "noWaWali": "",
+      "programIds": [
+        "prg-mxm1euq3-58di"
+      ],
+      "catatanKhusus": ""
+    },
+    {
+      "id": "str-046",
+      "nis": "2026046",
+      "nama": "Latifa As Syifa",
+      "jenisKelamin": "Putri",
+      "kelas": "VIII Putri",
+      "sekolahAsal": "SMP Tahfidz Arrobbani Wanasaba",
+      "asrama": "-",
+      "minatBakat": [],
+      "potensiUtama": "",
+      "namaWali": "-",
+      "noWaWali": "",
+      "programIds": [
+        "prg-mxm17rba-n99z"
+      ],
+      "catatanKhusus": ""
+    },
+    {
+      "id": "str-047",
+      "nis": "2026047",
+      "nama": "Natasa Auliya",
+      "jenisKelamin": "Putri",
+      "kelas": "VIII Putri",
+      "sekolahAsal": "SMP Tahfidz Arrobbani Wanasaba",
+      "asrama": "-",
+      "minatBakat": [],
+      "potensiUtama": "",
+      "namaWali": "-",
+      "noWaWali": "",
+      "programIds": [],
+      "catatanKhusus": ""
+    },
+    {
+      "id": "str-048",
+      "nis": "2026048",
+      "nama": "Siti Nurmala Rizkiyah",
+      "jenisKelamin": "Putri",
+      "kelas": "VIII Putri",
+      "sekolahAsal": "SMP Tahfidz Arrobbani Wanasaba",
+      "asrama": "-",
+      "minatBakat": [],
+      "potensiUtama": "",
+      "namaWali": "-",
+      "noWaWali": "",
+      "programIds": [],
+      "catatanKhusus": ""
+    },
+    {
+      "id": "str-049",
+      "nis": "2026049",
+      "nama": "Zahra Amelia Putri",
+      "jenisKelamin": "Putri",
+      "kelas": "VIII Putri",
+      "sekolahAsal": "SMP Tahfidz Arrobbani Wanasaba",
+      "asrama": "-",
+      "minatBakat": [],
+      "potensiUtama": "",
+      "namaWali": "-",
+      "noWaWali": "",
+      "programIds": [
+        "prg-mxm1drt9-rlk0"
+      ],
+      "catatanKhusus": ""
+    },
+    {
+      "id": "str-050",
+      "nis": "2026050",
+      "nama": "Ahmad Kurniawan",
+      "jenisKelamin": "Putra",
+      "kelas": "IX Putra",
+      "sekolahAsal": "SMP Tahfidz Arrobbani Wanasaba",
+      "asrama": "-",
+      "minatBakat": [],
+      "potensiUtama": "",
+      "namaWali": "-",
+      "noWaWali": "",
+      "programIds": [],
+      "catatanKhusus": ""
+    },
+    {
+      "id": "str-051",
+      "nis": "2026051",
+      "nama": "Arsadi",
+      "jenisKelamin": "Putra",
+      "kelas": "IX Putra",
+      "sekolahAsal": "SMP Tahfidz Arrobbani Wanasaba",
+      "asrama": "-",
+      "minatBakat": [],
+      "potensiUtama": "",
+      "namaWali": "-",
+      "noWaWali": "",
+      "programIds": [],
+      "catatanKhusus": ""
+    },
+    {
+      "id": "str-052",
+      "nis": "2026052",
+      "nama": "Dhia Mirza Aprilian",
+      "jenisKelamin": "Putra",
+      "kelas": "IX Putra",
+      "sekolahAsal": "SMP Tahfidz Arrobbani Wanasaba",
+      "asrama": "-",
+      "minatBakat": [],
+      "potensiUtama": "",
+      "namaWali": "-",
+      "noWaWali": "",
+      "programIds": [],
+      "catatanKhusus": ""
+    },
+    {
+      "id": "str-053",
+      "nis": "2026053",
+      "nama": "M. Arif Fadlurahman",
+      "jenisKelamin": "Putra",
+      "kelas": "IX Putra",
+      "sekolahAsal": "SMP Tahfidz Arrobbani Wanasaba",
+      "asrama": "-",
+      "minatBakat": [],
+      "potensiUtama": "",
+      "namaWali": "-",
+      "noWaWali": "",
+      "programIds": [],
+      "catatanKhusus": ""
+    },
+    {
+      "id": "str-054",
+      "nis": "2026054",
+      "nama": "Mu'azzim",
+      "jenisKelamin": "Putra",
+      "kelas": "IX Putra",
+      "sekolahAsal": "SMP Tahfidz Arrobbani Wanasaba",
+      "asrama": "-",
+      "minatBakat": [],
+      "potensiUtama": "",
+      "namaWali": "-",
+      "noWaWali": "",
+      "programIds": [],
+      "catatanKhusus": ""
+    },
+    {
+      "id": "str-055",
+      "nis": "2026055",
+      "nama": "M. Yuspi",
+      "jenisKelamin": "Putra",
+      "kelas": "IX Putra",
+      "sekolahAsal": "SMP Tahfidz Arrobbani Wanasaba",
+      "asrama": "-",
+      "minatBakat": [],
+      "potensiUtama": "",
+      "namaWali": "-",
+      "noWaWali": "",
+      "programIds": [],
+      "catatanKhusus": ""
+    },
+    {
+      "id": "str-056",
+      "nis": "2026056",
+      "nama": "Muh. Aria Semba Saputra",
+      "jenisKelamin": "Putra",
+      "kelas": "IX Putra",
+      "sekolahAsal": "SMP Tahfidz Arrobbani Wanasaba",
+      "asrama": "-",
+      "minatBakat": [],
+      "potensiUtama": "",
+      "namaWali": "-",
+      "noWaWali": "",
+      "programIds": [
+        "prg-mxm1euq3-58di",
+        "prg-mxm1drt9-rlk0",
+        "prg-mxm1aj2b-mewk",
+        "prg-mxm18hux-vrn8",
+        "prg-mxm17rba-n99z"
+      ],
+      "catatanKhusus": ""
+    },
+    {
+      "id": "str-057",
+      "nis": "2026057",
+      "nama": "Muhammad Ragil Arman",
+      "jenisKelamin": "Putra",
+      "kelas": "IX Putra",
+      "sekolahAsal": "SMP Tahfidz Arrobbani Wanasaba",
+      "asrama": "-",
+      "minatBakat": [],
+      "potensiUtama": "",
+      "namaWali": "-",
+      "noWaWali": "",
+      "programIds": [],
+      "catatanKhusus": ""
+    },
+    {
+      "id": "str-058",
+      "nis": "2026058",
+      "nama": "Muhammad Bintang",
+      "jenisKelamin": "Putra",
+      "kelas": "IX Putra",
+      "sekolahAsal": "SMP Tahfidz Arrobbani Wanasaba",
+      "asrama": "-",
+      "minatBakat": [],
+      "potensiUtama": "",
+      "namaWali": "-",
+      "noWaWali": "",
+      "programIds": [],
+      "catatanKhusus": ""
+    },
+    {
+      "id": "str-059",
+      "nis": "2026059",
+      "nama": "Muhammad Riad Al Madani",
+      "jenisKelamin": "Putra",
+      "kelas": "IX Putra",
+      "sekolahAsal": "SMP Tahfidz Arrobbani Wanasaba",
+      "asrama": "-",
+      "minatBakat": [],
+      "potensiUtama": "",
+      "namaWali": "-",
+      "noWaWali": "",
+      "programIds": [],
+      "catatanKhusus": ""
+    },
+    {
+      "id": "str-060",
+      "nis": "2026060",
+      "nama": "Putra Mohammad Yusuf S.",
+      "jenisKelamin": "Putra",
+      "kelas": "IX Putra",
+      "sekolahAsal": "SMP Tahfidz Arrobbani Wanasaba",
+      "asrama": "-",
+      "minatBakat": [],
+      "potensiUtama": "",
+      "namaWali": "-",
+      "noWaWali": "",
+      "programIds": [],
+      "catatanKhusus": ""
+    },
+    {
+      "id": "str-061",
+      "nis": "2026061",
+      "nama": "Zhafif Nizam Pranaja",
+      "jenisKelamin": "Putra",
+      "kelas": "IX Putra",
+      "sekolahAsal": "SMP Tahfidz Arrobbani Wanasaba",
+      "asrama": "-",
+      "minatBakat": [],
+      "potensiUtama": "",
+      "namaWali": "-",
+      "noWaWali": "",
+      "programIds": [],
+      "catatanKhusus": ""
+    },
+    {
+      "id": "str-062",
+      "nis": "2026062",
+      "nama": "Baiq Fihrianti Maulida",
+      "jenisKelamin": "Putri",
+      "kelas": "IX Putri",
+      "sekolahAsal": "SMP Tahfidz Arrobbani Wanasaba",
+      "asrama": "-",
+      "minatBakat": [],
+      "potensiUtama": "",
+      "namaWali": "-",
+      "noWaWali": "",
+      "programIds": [
+        "prg-mxm1fcy6-ppnd",
+        "prg-mxm1aj2b-mewk",
+        "prg-mxm1drt9-rlk0",
+        "prg-mxm1cvw6-ebaw",
+        "prg-mxm18hux-vrn8",
+        "prg-mxm17rba-n99z"
+      ],
+      "catatanKhusus": ""
+    },
+    {
+      "id": "str-063",
+      "nis": "2026063",
+      "nama": "Baiq Nurmandalika",
+      "jenisKelamin": "Putri",
+      "kelas": "IX Putri",
+      "sekolahAsal": "SMP Tahfidz Arrobbani Wanasaba",
+      "asrama": "-",
+      "minatBakat": [],
+      "potensiUtama": "",
+      "namaWali": "-",
+      "noWaWali": "",
+      "programIds": [
+        "prg-mxm1ef4s-ortp",
+        "prg-mxm18hux-vrn8",
+        "prg-mxm18ujr-uq8n"
+      ],
+      "catatanKhusus": ""
+    },
+    {
+      "id": "str-064",
+      "nis": "2026064",
+      "nama": "Baiq Putri Azura",
+      "jenisKelamin": "Putri",
+      "kelas": "IX Putri",
+      "sekolahAsal": "SMP Tahfidz Arrobbani Wanasaba",
+      "asrama": "-",
+      "minatBakat": [],
+      "potensiUtama": "",
+      "namaWali": "-",
+      "noWaWali": "",
+      "programIds": [],
+      "catatanKhusus": ""
+    },
+    {
+      "id": "str-065",
+      "nis": "2026065",
+      "nama": "Baiq Yulia Wati Fitri",
+      "jenisKelamin": "Putri",
+      "kelas": "IX Putri",
+      "sekolahAsal": "SMP Tahfidz Arrobbani Wanasaba",
+      "asrama": "-",
+      "minatBakat": [],
+      "potensiUtama": "",
+      "namaWali": "-",
+      "noWaWali": "",
+      "programIds": [],
+      "catatanKhusus": ""
+    },
+    {
+      "id": "str-066",
+      "nis": "2026066",
+      "nama": "Dinda Lutfia Hilyatul Aulia",
+      "jenisKelamin": "Putri",
+      "kelas": "IX Putri",
+      "sekolahAsal": "SMP Tahfidz Arrobbani Wanasaba",
+      "asrama": "-",
+      "minatBakat": [],
+      "potensiUtama": "",
+      "namaWali": "-",
+      "noWaWali": "",
+      "programIds": [
+        "prg-mxm1fcy6-ppnd",
+        "prg-mxm1drt9-rlk0",
+        "prg-mxm1aj2b-mewk",
+        "prg-mxm18hux-vrn8",
+        "prg-mxm17rba-n99z"
+      ],
+      "catatanKhusus": ""
+    },
+    {
+      "id": "str-067",
+      "nis": "2026067",
+      "nama": "Dwi Uswani",
+      "jenisKelamin": "Putri",
+      "kelas": "IX Putri",
+      "sekolahAsal": "SMP Tahfidz Arrobbani Wanasaba",
+      "asrama": "-",
+      "minatBakat": [],
+      "potensiUtama": "",
+      "namaWali": "-",
+      "noWaWali": "",
+      "programIds": [],
+      "catatanKhusus": ""
+    },
+    {
+      "id": "str-068",
+      "nis": "2026068",
+      "nama": "Elshirazi Laluna Atfal",
+      "jenisKelamin": "Putri",
+      "kelas": "IX Putri",
+      "sekolahAsal": "SMP Tahfidz Arrobbani Wanasaba",
+      "asrama": "-",
+      "minatBakat": [],
+      "potensiUtama": "",
+      "namaWali": "-",
+      "noWaWali": "",
+      "programIds": [
+        "prg-mxm18ujr-uq8n",
+        "prg-mxm18hux-vrn8"
+      ],
+      "catatanKhusus": ""
+    },
+    {
+      "id": "str-069",
+      "nis": "2026069",
+      "nama": "Meisa Astuti",
+      "jenisKelamin": "Putri",
+      "kelas": "IX Putri",
+      "sekolahAsal": "SMP Tahfidz Arrobbani Wanasaba",
+      "asrama": "-",
+      "minatBakat": [],
+      "potensiUtama": "",
+      "namaWali": "-",
+      "noWaWali": "",
+      "programIds": [],
+      "catatanKhusus": ""
+    },
+    {
+      "id": "str-070",
+      "nis": "2026070",
+      "nama": "Putri Sani Fatihatul Falah",
+      "jenisKelamin": "Putri",
+      "kelas": "IX Putri",
+      "sekolahAsal": "SMP Tahfidz Arrobbani Wanasaba",
+      "asrama": "-",
+      "minatBakat": [],
+      "potensiUtama": "",
+      "namaWali": "-",
+      "noWaWali": "",
+      "programIds": [
+        "prg-mxm18hux-vrn8"
+      ],
+      "catatanKhusus": ""
+    },
+    {
+      "id": "str-071",
+      "nis": "2026071",
+      "nama": "R. Sulasmita",
+      "jenisKelamin": "Putri",
+      "kelas": "IX Putri",
+      "sekolahAsal": "SMP Tahfidz Arrobbani Wanasaba",
+      "asrama": "-",
+      "minatBakat": [],
+      "potensiUtama": "",
+      "namaWali": "-",
+      "noWaWali": "",
+      "programIds": [],
+      "catatanKhusus": ""
+    },
+    {
+      "id": "str-072",
+      "nis": "2026072",
+      "nama": "Raniya Herdah",
+      "jenisKelamin": "Putri",
+      "kelas": "IX Putri",
+      "sekolahAsal": "SMP Tahfidz Arrobbani Wanasaba",
+      "asrama": "-",
+      "minatBakat": [],
+      "potensiUtama": "",
+      "namaWali": "-",
+      "noWaWali": "",
+      "programIds": [
+        "prg-mxm1fcy6-ppnd",
+        "prg-mxm1euq3-58di",
+        "prg-mxm1drt9-rlk0",
+        "prg-mxm1aj2b-mewk",
+        "prg-mxm194vc-j0rp",
+        "prg-mxm18hux-vrn8",
+        "prg-mxm18ujr-uq8n"
+      ],
+      "catatanKhusus": ""
+    },
+    {
+      "id": "str-073",
+      "nis": "2026073",
+      "nama": "Sophiyatun Sholehah",
+      "jenisKelamin": "Putri",
+      "kelas": "IX Putri",
+      "sekolahAsal": "SMP Tahfidz Arrobbani Wanasaba",
+      "asrama": "-",
+      "minatBakat": [],
+      "potensiUtama": "",
+      "namaWali": "-",
+      "noWaWali": "",
+      "programIds": [
+        "prg-mxm18hux-vrn8"
+      ],
+      "catatanKhusus": ""
+    },
+    {
+      "id": "str-074",
+      "nis": "2026074",
+      "nama": "Wahyuni Syifaun Najah",
+      "jenisKelamin": "Putri",
+      "kelas": "IX Putri",
+      "sekolahAsal": "SMP Tahfidz Arrobbani Wanasaba",
+      "asrama": "-",
+      "minatBakat": [],
+      "potensiUtama": "",
+      "namaWali": "-",
+      "noWaWali": "",
+      "programIds": [
+        "prg-mxm1ef4s-ortp"
+      ],
+      "catatanKhusus": ""
+    },
+    {
+      "id": "str-075",
+      "nis": "2026075",
+      "nama": "Yeni Ayu Purnama Sari",
+      "jenisKelamin": "Putri",
+      "kelas": "IX Putri",
+      "sekolahAsal": "SMP Tahfidz Arrobbani Wanasaba",
+      "asrama": "-",
+      "minatBakat": [],
+      "potensiUtama": "",
+      "namaWali": "-",
+      "noWaWali": "",
+      "programIds": [],
+      "catatanKhusus": ""
+    },
+    {
+      "id": "str-076",
+      "nis": "2026076",
+      "nama": "Yunita Dwi Handayani",
+      "jenisKelamin": "Putri",
+      "kelas": "IX Putri",
+      "sekolahAsal": "SMP Tahfidz Arrobbani Wanasaba",
+      "asrama": "-",
+      "minatBakat": [],
+      "potensiUtama": "",
+      "namaWali": "-",
+      "noWaWali": "",
+      "programIds": [],
+      "catatanKhusus": ""
+    },
+    {
+      "id": "str-077",
+      "nis": "2026077",
+      "nama": "Syifaatul Mubin",
+      "jenisKelamin": "Putri",
+      "kelas": "IX Putri",
+      "sekolahAsal": "SMP Tahfidz Arrobbani Wanasaba",
+      "asrama": "-",
+      "minatBakat": [],
+      "potensiUtama": "",
+      "namaWali": "-",
+      "noWaWali": "",
+      "programIds": [],
+      "catatanKhusus": ""
+    },
+    {
+      "id": "str-078",
+      "nis": "2026078",
+      "nama": "Santri SMK 1",
+      "jenisKelamin": "Putra",
+      "kelas": "X Putra",
+      "sekolahAsal": "SMK Tahfidz Arrobbani Wanasaba",
+      "asrama": "-",
+      "minatBakat": [],
+      "potensiUtama": "",
+      "namaWali": "-",
+      "noWaWali": "",
+      "programIds": [],
+      "catatanKhusus": ""
+    },
+    {
+      "id": "str-079",
+      "nis": "2026079",
+      "nama": "Santri SMK 2",
+      "jenisKelamin": "Putra",
+      "kelas": "X Putra",
+      "sekolahAsal": "SMK Tahfidz Arrobbani Wanasaba",
+      "asrama": "-",
+      "minatBakat": [],
+      "potensiUtama": "",
+      "namaWali": "-",
+      "noWaWali": "",
+      "programIds": [],
+      "catatanKhusus": ""
+    },
+    {
+      "id": "str-080",
+      "nis": "2026080",
+      "nama": "Santri SMK 3",
+      "jenisKelamin": "Putra",
+      "kelas": "X Putra",
+      "sekolahAsal": "SMK Tahfidz Arrobbani Wanasaba",
+      "asrama": "-",
+      "minatBakat": [],
+      "potensiUtama": "",
+      "namaWali": "-",
+      "noWaWali": "",
+      "programIds": [],
+      "catatanKhusus": ""
+    },
+    {
+      "id": "str-081",
+      "nis": "2026081",
+      "nama": "Santri SMK 4",
+      "jenisKelamin": "Putra",
+      "kelas": "X Putra",
+      "sekolahAsal": "SMK Tahfidz Arrobbani Wanasaba",
+      "asrama": "-",
+      "minatBakat": [],
+      "potensiUtama": "",
+      "namaWali": "-",
+      "noWaWali": "",
+      "programIds": [],
+      "catatanKhusus": ""
+    },
+    {
+      "id": "str-082",
+      "nis": "2026082",
+      "nama": "Santri SMK 5",
+      "jenisKelamin": "Putra",
+      "kelas": "X Putri",
+      "sekolahAsal": "SMK Tahfidz Arrobbani Wanasaba",
+      "asrama": "-",
+      "minatBakat": [],
+      "potensiUtama": "",
+      "namaWali": "-",
+      "noWaWali": "",
+      "programIds": [],
+      "catatanKhusus": ""
+    },
+    {
+      "id": "str-083",
+      "nis": "2026083",
+      "nama": "Santri SMK 6",
+      "jenisKelamin": "Putra",
+      "kelas": "XI Putra",
+      "sekolahAsal": "SMK Tahfidz Arrobbani Wanasaba",
+      "asrama": "-",
+      "minatBakat": [],
+      "potensiUtama": "",
+      "namaWali": "-",
+      "noWaWali": "",
+      "programIds": [],
+      "catatanKhusus": ""
+    },
+    {
+      "id": "str-084",
+      "nis": "2026084",
+      "nama": "Santri SMK 7",
+      "jenisKelamin": "Putra",
+      "kelas": "XI Putra",
+      "sekolahAsal": "SMK Tahfidz Arrobbani Wanasaba",
+      "asrama": "-",
+      "minatBakat": [],
+      "potensiUtama": "",
+      "namaWali": "-",
+      "noWaWali": "",
+      "programIds": [],
+      "catatanKhusus": ""
+    },
+    {
+      "id": "str-085",
+      "nis": "2026085",
+      "nama": "Santri SMK 8",
+      "jenisKelamin": "Putra",
+      "kelas": "XI Putra",
+      "sekolahAsal": "SMK Tahfidz Arrobbani Wanasaba",
+      "asrama": "-",
+      "minatBakat": [],
+      "potensiUtama": "",
+      "namaWali": "-",
+      "noWaWali": "",
+      "programIds": [],
+      "catatanKhusus": ""
+    },
+    {
+      "id": "str-086",
+      "nis": "2026086",
+      "nama": "Santri SMK 9",
+      "jenisKelamin": "Putra",
+      "kelas": "XI Putra",
+      "sekolahAsal": "SMK Tahfidz Arrobbani Wanasaba",
+      "asrama": "-",
+      "minatBakat": [],
+      "potensiUtama": "",
+      "namaWali": "-",
+      "noWaWali": "",
+      "programIds": [],
+      "catatanKhusus": ""
+    },
+    {
+      "id": "str-087",
+      "nis": "2026087",
+      "nama": "Santri SMK 10",
+      "jenisKelamin": "Putra",
+      "kelas": "XI Putra",
+      "sekolahAsal": "SMK Tahfidz Arrobbani Wanasaba",
+      "asrama": "-",
+      "minatBakat": [],
+      "potensiUtama": "",
+      "namaWali": "-",
+      "noWaWali": "",
+      "programIds": [],
+      "catatanKhusus": ""
+    },
+    {
+      "id": "str-088",
+      "nis": "2026088",
+      "nama": "Santri SMK 11",
+      "jenisKelamin": "Putra",
+      "kelas": "XI Putra",
+      "sekolahAsal": "SMK Tahfidz Arrobbani Wanasaba",
+      "asrama": "-",
+      "minatBakat": [],
+      "potensiUtama": "",
+      "namaWali": "-",
+      "noWaWali": "",
+      "programIds": [],
+      "catatanKhusus": ""
+    },
+    {
+      "id": "str-089",
+      "nis": "2026089",
+      "nama": "Santri SMK 12",
+      "jenisKelamin": "Putra",
+      "kelas": "XI Putra",
+      "sekolahAsal": "SMK Tahfidz Arrobbani Wanasaba",
+      "asrama": "-",
+      "minatBakat": [],
+      "potensiUtama": "",
+      "namaWali": "-",
+      "noWaWali": "",
+      "programIds": [],
+      "catatanKhusus": ""
+    },
+    {
+      "id": "str-090",
+      "nis": "2026090",
+      "nama": "Santri SMK 13",
+      "jenisKelamin": "Putra",
+      "kelas": "XI Putra",
+      "sekolahAsal": "SMK Tahfidz Arrobbani Wanasaba",
+      "asrama": "-",
+      "minatBakat": [],
+      "potensiUtama": "",
+      "namaWali": "-",
+      "noWaWali": "",
+      "programIds": [],
+      "catatanKhusus": ""
+    },
+    {
+      "id": "str-091",
+      "nis": "2026091",
+      "nama": "Santri SMK 14",
+      "jenisKelamin": "Putra",
+      "kelas": "XI Putri",
+      "sekolahAsal": "SMK Tahfidz Arrobbani Wanasaba",
+      "asrama": "-",
+      "minatBakat": [],
+      "potensiUtama": "",
+      "namaWali": "-",
+      "noWaWali": "",
+      "programIds": [],
+      "catatanKhusus": ""
+    },
+    {
+      "id": "str-092",
+      "nis": "2026092",
+      "nama": "Santri SMK 15",
+      "jenisKelamin": "Putra",
+      "kelas": "XI Putri",
+      "sekolahAsal": "SMK Tahfidz Arrobbani Wanasaba",
+      "asrama": "-",
+      "minatBakat": [],
+      "potensiUtama": "",
+      "namaWali": "-",
+      "noWaWali": "",
+      "programIds": [],
+      "catatanKhusus": ""
+    },
+    {
+      "id": "str-093",
+      "nis": "2026093",
+      "nama": "Santri SMK 16",
+      "jenisKelamin": "Putri",
+      "kelas": "XI Putri",
+      "sekolahAsal": "SMK Tahfidz Arrobbani Wanasaba",
+      "asrama": "-",
+      "minatBakat": [],
+      "potensiUtama": "",
+      "namaWali": "-",
+      "noWaWali": "",
+      "programIds": [],
+      "catatanKhusus": ""
+    },
+    {
+      "id": "str-094",
+      "nis": "2026094",
+      "nama": "Santri SMK 17",
+      "jenisKelamin": "Putri",
+      "kelas": "XI Putri",
+      "sekolahAsal": "SMK Tahfidz Arrobbani Wanasaba",
+      "asrama": "-",
+      "minatBakat": [],
+      "potensiUtama": "",
+      "namaWali": "-",
+      "noWaWali": "",
+      "programIds": [],
+      "catatanKhusus": ""
+    },
+    {
+      "id": "str-095",
+      "nis": "2026095",
+      "nama": "Santri SMK 18",
+      "jenisKelamin": "Putri",
+      "kelas": "XI Putri",
+      "sekolahAsal": "SMK Tahfidz Arrobbani Wanasaba",
+      "asrama": "-",
+      "minatBakat": [],
+      "potensiUtama": "",
+      "namaWali": "-",
+      "noWaWali": "",
+      "programIds": [],
+      "catatanKhusus": ""
+    },
+    {
+      "id": "str-096",
+      "nis": "2026096",
+      "nama": "Santri SMK 19",
+      "jenisKelamin": "Putri",
+      "kelas": "XII Putra",
+      "sekolahAsal": "SMK Tahfidz Arrobbani Wanasaba",
+      "asrama": "-",
+      "minatBakat": [],
+      "potensiUtama": "",
+      "namaWali": "-",
+      "noWaWali": "",
+      "programIds": [],
+      "catatanKhusus": ""
+    },
+    {
+      "id": "str-097",
+      "nis": "2026097",
+      "nama": "Santri SMK 20",
+      "jenisKelamin": "Putri",
+      "kelas": "XII Putra",
+      "sekolahAsal": "SMK Tahfidz Arrobbani Wanasaba",
+      "asrama": "-",
+      "minatBakat": [],
+      "potensiUtama": "",
+      "namaWali": "-",
+      "noWaWali": "",
+      "programIds": [],
+      "catatanKhusus": ""
+    },
+    {
+      "id": "str-098",
+      "nis": "2026098",
+      "nama": "Santri SMK 21",
+      "jenisKelamin": "Putri",
+      "kelas": "XII Putra",
+      "sekolahAsal": "SMK Tahfidz Arrobbani Wanasaba",
+      "asrama": "-",
+      "minatBakat": [],
+      "potensiUtama": "",
+      "namaWali": "-",
+      "noWaWali": "",
+      "programIds": [],
+      "catatanKhusus": ""
+    },
+    {
+      "id": "str-099",
+      "nis": "2026099",
+      "nama": "Santri SMK 22",
+      "jenisKelamin": "Putri",
+      "kelas": "XII Putra",
+      "sekolahAsal": "SMK Tahfidz Arrobbani Wanasaba",
+      "asrama": "-",
+      "minatBakat": [],
+      "potensiUtama": "",
+      "namaWali": "-",
+      "noWaWali": "",
+      "programIds": [],
+      "catatanKhusus": ""
+    },
+    {
+      "id": "str-100",
+      "nis": "2026100",
+      "nama": "Santri SMK 23",
+      "jenisKelamin": "Putri",
+      "kelas": "XII Putra",
+      "sekolahAsal": "SMK Tahfidz Arrobbani Wanasaba",
+      "asrama": "-",
+      "minatBakat": [],
+      "potensiUtama": "",
+      "namaWali": "-",
+      "noWaWali": "",
+      "programIds": [],
+      "catatanKhusus": ""
+    },
+    {
+      "id": "str-101",
+      "nis": "2026101",
+      "nama": "Santri SMK 24",
+      "jenisKelamin": "Putri",
+      "kelas": "XII Putra",
+      "sekolahAsal": "SMK Tahfidz Arrobbani Wanasaba",
+      "asrama": "-",
+      "minatBakat": [],
+      "potensiUtama": "",
+      "namaWali": "-",
+      "noWaWali": "",
+      "programIds": [],
+      "catatanKhusus": ""
+    },
+    {
+      "id": "str-102",
+      "nis": "2026102",
+      "nama": "Santri SMK 25",
+      "jenisKelamin": "Putri",
+      "kelas": "XII Putri",
+      "sekolahAsal": "SMK Tahfidz Arrobbani Wanasaba",
+      "asrama": "-",
+      "minatBakat": [],
+      "potensiUtama": "",
+      "namaWali": "-",
+      "noWaWali": "",
+      "programIds": [],
+      "catatanKhusus": ""
+    },
+    {
+      "id": "str-103",
+      "nis": "2026103",
+      "nama": "Santri SMK 26",
+      "jenisKelamin": "Putri",
+      "kelas": "XII Putri",
+      "sekolahAsal": "SMK Tahfidz Arrobbani Wanasaba",
+      "asrama": "-",
+      "minatBakat": [],
+      "potensiUtama": "",
+      "namaWali": "-",
+      "noWaWali": "",
+      "programIds": [],
+      "catatanKhusus": ""
+    },
+    {
+      "id": "str-104",
+      "nis": "2026104",
+      "nama": "Santri SMK 27",
+      "jenisKelamin": "Putri",
+      "kelas": "XII Putri",
+      "sekolahAsal": "SMK Tahfidz Arrobbani Wanasaba",
+      "asrama": "-",
+      "minatBakat": [],
+      "potensiUtama": "",
+      "namaWali": "-",
+      "noWaWali": "",
+      "programIds": [],
+      "catatanKhusus": ""
+    },
+    {
+      "id": "str-105",
+      "nis": "2026105",
+      "nama": "Santri SMK 28",
+      "jenisKelamin": "Putri",
+      "kelas": "XII Putri",
+      "sekolahAsal": "SMK Tahfidz Arrobbani Wanasaba",
+      "asrama": "-",
+      "minatBakat": [],
+      "potensiUtama": "",
+      "namaWali": "-",
+      "noWaWali": "",
+      "programIds": [],
+      "catatanKhusus": ""
+    },
+    {
+      "id": "str-106",
+      "nis": "2026106",
+      "nama": "Santri SMK 29",
+      "jenisKelamin": "Putri",
+      "kelas": "XII Putri",
+      "sekolahAsal": "SMK Tahfidz Arrobbani Wanasaba",
+      "asrama": "-",
+      "minatBakat": [],
+      "potensiUtama": "",
+      "namaWali": "-",
+      "noWaWali": "",
+      "programIds": [],
+      "catatanKhusus": ""
+    },
+    {
+      "id": "str-107",
+      "nis": "2026107",
+      "nama": "Santri SMK 30",
+      "jenisKelamin": "Putri",
+      "kelas": "XII Putri",
+      "sekolahAsal": "SMK Tahfidz Arrobbani Wanasaba",
+      "asrama": "-",
+      "minatBakat": [],
+      "potensiUtama": "",
+      "namaWali": "-",
+      "noWaWali": "",
+      "programIds": [],
+      "catatanKhusus": ""
+    }
+  ],
+  "inovasi": [
+    {
+      "id": "inv-1",
+      "kodeKarya": "INV-2026-01",
+      "judul": "Si-Siram IoT: Otomasi Penyiraman & Monitoring Kelembaban Kebun Santri",
+      "kategori": "Teknologi & IoT",
+      "deskripsi": "Sistem sensor kelembaban tanah berbasis ESP32 yang terintegrasi dengan pompa tenaga surya untuk efisiensi air di kebun produktif pondok.",
+      "programId": "prg-1",
+      "pembinaId": "pbn-1",
+      "santriIds": [
+        "str-001",
+        "str-050"
+      ],
+      "tahap": "Kompetisi",
+      "tahun": "2026",
+      "dampakKarya": "Menghemat penggunaan air siram hingga 42% pada lahan hidroponik dan tabulampot asrama."
+    },
+    {
+      "id": "inv-2",
+      "kodeKarya": "INV-2026-02",
+      "judul": "Komik Edukasi Fiqih Remaja & Akhlak Digital Berbasis Ilustrasi Kaligrafi",
+      "kategori": "Media & Dakwah",
+      "deskripsi": "Buku visual digital dan cetak yang memadukan estetika khat Islam dengan ilustrasi keseharian santri menghadapi adab bermedia sosial.",
+      "programId": "prg-4",
+      "pembinaId": "pbn-4",
+      "santriIds": [
+        "str-062",
+        "str-015"
+      ],
+      "tahap": "Implementasi",
+      "tahun": "2026",
+      "dampakKarya": "Digunakan sebagai materi bacaan wajib pekan orientasi santri baru SMP & SMK Arrobbani."
+    },
+    {
+      "id": "inv-3",
+      "kodeKarya": "INV-2026-03",
+      "judul": "Bio-Filter Limbah Wudhu Terintegrasi Kolam Lele Asrama",
+      "kategori": "Lingkungan & Sains",
+      "deskripsi": "Riset penjernihan air bekas wudhu menggunakan media zeolit, arang aktif batok kelapa, dan bio-ball untuk budidaya ikan asrama.",
+      "programId": "prg-1",
+      "pembinaId": "pbn-1",
+      "santriIds": [
+        "str-024",
+        "str-078"
+      ],
+      "tahap": "Prototipe",
+      "tahun": "2026",
+      "dampakKarya": "Sedang diuji kualitas pH dan kekeruhan air untuk skala pilot di masjid putra."
+    }
+  ],
+  "jadwal": [
+    {
+      "id": "jdw-1",
+      "programId": "prg-1",
+      "pembinaId": "pbn-1",
+      "hari": "Selasa",
+      "jamMulai": "15:30",
+      "jamSelesai": "17:15",
+      "lokasi": "Lab Inovasi & Komputer ARTIC",
+      "fokusMateri": "Perakitan sensor IoT & penulisan BAB III metodologi riset",
+      "frekuensi": "Mingguan"
+    },
+    {
+      "id": "jdw-2",
+      "programId": "prg-2",
+      "pembinaId": "pbn-2",
+      "hari": "Rabu",
+      "jamMulai": "16:00",
+      "jamSelesai": "17:30",
+      "lokasi": "Aula Tahfidz Putri Arrobbani",
+      "fokusMateri": "Pembinaan Maqam Bayyati, Hijaz & setoran murajaah juz 1-15",
+      "frekuensi": "Mingguan"
+    },
+    {
+      "id": "jdw-3",
+      "programId": "prg-3",
+      "pembinaId": "pbn-3",
+      "hari": "Kamis",
+      "jamMulai": "19:45",
+      "jamSelesai": "21:15",
+      "lokasi": "Serambi Masjid Agung Arrobbani",
+      "fokusMateri": "Latihan baca kitab Fathul Qarib bab Muamalah & bedah i'rab",
+      "frekuensi": "Mingguan"
+    },
+    {
+      "id": "jdw-4",
+      "programId": "prg-4",
+      "pembinaId": "pbn-4",
+      "hari": "Sabtu",
+      "jamMulai": "14:00",
+      "jamSelesai": "16:00",
+      "lokasi": "Sanggar Seni & Kaligrafi Lt. 2",
+      "fokusMateri": "Khat Tsuluts komposisi simetris dan pewarnaan akrilik kanvas",
+      "frekuensi": "Mingguan"
+    },
+    {
+      "id": "jdw-5",
+      "programId": "prg-5",
+      "pembinaId": "pbn-5",
+      "hari": "Ahad",
+      "jamMulai": "07:00",
+      "jamSelesai": "09:30",
+      "lokasi": "Lapangan Utama Pondok Pesantren",
+      "fokusMateri": "Latihan PBB formasi, pionering menara pandang & jurus tunggal",
+      "frekuensi": "Mingguan"
+    }
+  ],
+  "kehadiran": [
+    {
+      "id": "khd-1",
+      "tanggal": "2026-12-01",
+      "programId": "prg-1",
+      "pembinaId": "pbn-1",
+      "materiPertemuan": "Kalibrasi sensor kelembaban & penyusunan proposal lomba",
+      "records": [
+        {
+          "santriId": "str-001",
+          "status": "Hadir"
+        },
+        {
+          "santriId": "str-008",
+          "status": "Hadir"
+        },
+        {
+          "santriId": "str-024",
+          "status": "Hadir"
+        },
+        {
+          "santriId": "str-050",
+          "status": "Hadir"
+        },
+        {
+          "santriId": "str-078",
+          "status": "Hadir"
+        }
+      ]
+    },
+    {
+      "id": "khd-2",
+      "tanggal": "2026-12-08",
+      "programId": "prg-1",
+      "pembinaId": "pbn-1",
+      "materiPertemuan": "Uji coba daya panel surya dan presentasi abstrak",
+      "records": [
+        {
+          "santriId": "str-001",
+          "status": "Hadir"
+        },
+        {
+          "santriId": "str-008",
+          "status": "Izin",
+          "keterangan": "Agenda piket kesehatan asrama"
+        },
+        {
+          "santriId": "str-024",
+          "status": "Hadir"
+        },
+        {
+          "santriId": "str-050",
+          "status": "Hadir"
+        },
+        {
+          "santriId": "str-078",
+          "status": "Hadir"
+        }
+      ]
+    },
+    {
+      "id": "khd-3",
+      "tanggal": "2026-12-02",
+      "programId": "prg-2",
+      "pembinaId": "pbn-2",
+      "materiPertemuan": "Tahsin makhraj huruf halqiyah dan lagu Nahawand",
+      "records": [
+        {
+          "santriId": "str-015",
+          "status": "Hadir"
+        },
+        {
+          "santriId": "str-040",
+          "status": "Hadir"
+        },
+        {
+          "santriId": "str-062",
+          "status": "Hadir"
+        }
+      ]
+    },
+    {
+      "id": "khd-4",
+      "tanggal": "2026-12-09",
+      "programId": "prg-2",
+      "pembinaId": "pbn-2",
+      "materiPertemuan": "Simulasi panggung MTQ 10 menit dan sambung ayat",
+      "records": [
+        {
+          "santriId": "str-015",
+          "status": "Hadir"
+        },
+        {
+          "santriId": "str-040",
+          "status": "Hadir"
+        },
+        {
+          "santriId": "str-062",
+          "status": "Hadir"
+        }
+      ]
+    },
+    {
+      "id": "khd-5",
+      "tanggal": "2026-12-05",
+      "programId": "prg-4",
+      "pembinaId": "pbn-4",
+      "materiPertemuan": "Sketsa ornamen mushaf dan proporsi huruf Naskhi",
+      "records": [
+        {
+          "santriId": "str-015",
+          "status": "Sakit",
+          "keterangan": "Istirahat di UKP pondok"
+        },
+        {
+          "santriId": "str-062",
+          "status": "Hadir"
+        }
+      ]
+    },
+    {
+      "id": "khd-6",
+      "tanggal": "2026-12-06",
+      "programId": "prg-5",
+      "pembinaId": "pbn-5",
+      "materiPertemuan": "Latihan ketangkasan regu dan jurus dasar pencak silat",
+      "records": [
+        {
+          "santriId": "str-001",
+          "status": "Hadir"
+        },
+        {
+          "santriId": "str-050",
+          "status": "Hadir"
+        }
+      ]
+    }
+  ],
+  "perkembangan": [
+    {
+      "id": "pkb-1",
+      "tanggal": "2026-12-08",
+      "santriId": "str-001",
+      "programId": "prg-1",
+      "pembinaId": "pbn-1",
+      "aspekDiamati": "Pemrograman Mikrokontroler & Komunikasi Presentasi",
+      "levelCapaian": "Sangat Berkembang",
+      "catatan": "Berhasil menyempurnakan pembacaan data sensor real-time tanpa noise dan mampu menjelaskan diagram alir sistem dengan runtut.",
+      "tindakLanjut": "Siapkan simulasi tanya-jawab dewan juri untuk pengutusan MYRES Nasional."
+    },
+    {
+      "id": "pkb-2",
+      "tanggal": "2026-12-09",
+      "santriId": "str-015",
+      "programId": "prg-2",
+      "pembinaId": "pbn-2",
+      "aspekDiamati": "Kontrol Napas & Transisi Maqam Nahawand ke Rast",
+      "levelCapaian": "Sangat Berkembang",
+      "catatan": "Transisi nada sudah halus dan makhraj terjaga rapi hingga akhir ayat panjang.",
+      "tindakLanjut": "Pertahankan latihan pernapasan diafragma 15 menit setiap ba'da Subuh."
+    },
+    {
+      "id": "pkb-3",
+      "tanggal": "2026-12-10",
+      "santriId": "str-011",
+      "programId": "prg-3",
+      "pembinaId": "pbn-3",
+      "aspekDiamati": "Ketepatan I'rab & Penguasaan Dalil Fiqih",
+      "levelCapaian": "Berkembang Sesuai Target",
+      "catatan": "Pemahaman struktur kalimat sudah sangat kuat, perlu peningkatan ketenangan saat menjawab sanggahan.",
+      "tindakLanjut": "Ikutkan forum simulasi debat kitab kuning mingguan."
+    },
+    {
+      "id": "pkb-4",
+      "tanggal": "2026-12-05",
+      "santriId": "str-062",
+      "programId": "prg-4",
+      "pembinaId": "pbn-4",
+      "aspekDiamati": "Goresan Qalam Khat Tsuluts & Pewarnaan Ornamen",
+      "levelCapaian": "Sangat Berkembang",
+      "catatan": "Keseimbangan huruf vertical-horizontal sangat proporsional; gradasi warna akrilik rapi.",
+      "tindakLanjut": "Lanjutkan penyusunan karya kanvas 60x80cm untuk pameran Haflatul Imtihan."
+    }
+  ],
+  "events": [
+    {
+      "id": "evt-2",
+      "namaEvent": "MTQ Tingkat Kabupaten Lombok Timur",
+      "jenis": "Lomba",
+      "penyelenggara": "LPTQ Kab. Lombok Timur",
+      "jenisPenyelenggara": "Resmi Pemerintah",
+      "tingkat": "Kabupaten",
+      "tanggalMulai": "2026-11-20",
+      "tanggalSelesai": "2026-11-26",
+      "lokasi": "Selong, Lombok Timur",
+      "programId": "prg-mxm1aj2b-mewk",
+      "delegasiSantriIds": [
+        "str-029"
+      ],
+      "pembinaPendampingId": "pbn-mxm16pfi-ezvg",
+      "status": "Selesai",
+      "targetHasil": ""
+    }
+  ],
+  "prestasi": [
+    {
+      "id": "prs-1",
+      "santriId": "str-015",
+      "eventId": "evt-2",
+      "programId": "prg-2",
+      "pembinaId": "pbn-2",
+      "judulPrestasi": "MTQ Cabang Tilawah Remaja Putri",
+      "peringkat": "Juara 1",
+      "tingkat": "Kabupaten",
+      "kategori": "Tilawah Al-Quran",
+      "penyelenggara": "LPTQ Kab. Lombok Timur",
+      "jenisPenyelenggara": "Resmi Pemerintah",
+      "tanggal": "2026-11-21",
+      "noSertifikat": "LPTQ-LT/XI/2026/014"
+    },
+    {
+      "id": "prs-2",
+      "santriId": "str-001",
+      "programId": "prg-1",
+      "pembinaId": "pbn-1",
+      "judulPrestasi": "Kompetisi Inovasi Teknologi Tepat Guna NTB",
+      "peringkat": "Juara 2",
+      "tingkat": "Provinsi",
+      "kategori": "Robotika & IoT",
+      "penyelenggara": "BRIDA Provinsi NTB",
+      "jenisPenyelenggara": "Resmi Pemerintah",
+      "tanggal": "2026-10-14",
+      "noSertifikat": "RISTEK-NTB/2026/088"
+    },
+    {
+      "id": "prs-3",
+      "santriId": "str-011",
+      "programId": "prg-3",
+      "pembinaId": "pbn-3",
+      "judulPrestasi": "Musabaqah Qiraatul Kutub (MQK) Fathul Qarib",
+      "peringkat": "Juara 1",
+      "tingkat": "Provinsi",
+      "kategori": "Kitab Kuning",
+      "penyelenggara": "Kanwil Kemenag Provinsi NTB",
+      "jenisPenyelenggara": "Resmi Pemerintah",
+      "tanggal": "2026-09-28",
+      "noSertifikat": "MQK-NTB/2026/032"
+    },
+    {
+      "id": "prs-4",
+      "santriId": "str-062",
+      "programId": "prg-4",
+      "pembinaId": "pbn-4",
+      "judulPrestasi": "Festival Kaligrafi Kontemporer Pelajar",
+      "peringkat": "Juara 2",
+      "tingkat": "Kabupaten",
+      "kategori": "Kaligrafi Islam",
+      "penyelenggara": "Bank NTB Syariah & Komunitas Seni Lombok",
+      "jenisPenyelenggara": "Swasta",
+      "tanggal": "2026-10-03",
+      "noSertifikat": "FKK-SW/2026/105"
+    },
+    {
+      "id": "prs-5",
+      "santriId": "str-050",
+      "programId": "prg-5",
+      "pembinaId": "pbn-5",
+      "judulPrestasi": "Lomba Pionering & PBB Pramuka Penggalang",
+      "peringkat": "Juara 1",
+      "tingkat": "Kecamatan",
+      "kategori": "Kepanduan",
+      "penyelenggara": "Kwarran Kec. Wanasaba",
+      "jenisPenyelenggara": "Resmi Pemerintah",
+      "tanggal": "2026-08-17",
+      "noSertifikat": "KWR-WNS/2026/021"
+    },
+    {
+      "id": "prs-6",
+      "santriId": "str-040",
+      "eventId": "evt-4",
+      "programId": "prg-2",
+      "pembinaId": "pbn-2",
+      "judulPrestasi": "Seleksi STQ Cabang Hifdzil Quran 5 Juz",
+      "peringkat": "Juara 1",
+      "tingkat": "Desa",
+      "kategori": "Tahfidz Al-Quran",
+      "penyelenggara": "Pemerintah Desa Wanasaba",
+      "jenisPenyelenggara": "Resmi Pemerintah",
+      "tanggal": "2026-10-11",
+      "noSertifikat": "STQ-DS/2026/007"
+    },
+    {
+      "id": "prs-7",
+      "santriId": "str-078",
+      "programId": "prg-1",
+      "pembinaId": "pbn-1",
+      "judulPrestasi": "Santri Tech Olympiad & Karya Ilmiah Remaja",
+      "peringkat": "Juara 3",
+      "tingkat": "Nasional",
+      "kategori": "Sains Terapan",
+      "penyelenggara": "Institut Teknologi Sepuluh Nopember (ITS)",
+      "jenisPenyelenggara": "Lembaga Pendidikan",
+      "tanggal": "2026-11-05",
+      "noSertifikat": "STO-ITS/2026/219"
+    }
+  ],
+  "penilaian": [
+    {
+      "id": "nl-mxm238ic-gxms",
+      "santriId": "str-074",
+      "programId": "prg-mxm1ef4s-ortp",
+      "semester": "Ganjil",
+      "tahunAjaran": "2026/2027",
+      "skorIndikator": {
+        "ind-mxm1e1kq-htqp": 100,
+        "ind-mxm1e1kq-opzo": 88,
+        "ind-mxm1e1kq-lxgp": 88,
+        "ind-mxm1e1kq-px0w": 88
+      },
+      "nilaiAkhir": 92,
+      "predikat": "A",
+      "kualifikasiDipilih": "sangat baik",
+      "selectedIndikatorIds": [
+        "ind-mxm1e1kq-htqp",
+        "ind-mxm1e1kq-opzo"
+      ],
+      "selectedEventIds": [],
+      "includeKualifikasi": true,
+      "includeIndikator": false,
+      "includeKehadiran": false,
+      "includePengutusan": false,
+      "gayaKalimat": "padat",
+      "deskripsiOtomatis": "Mengikuti pembinaan OSN IPS dengan sangat baik.",
+      "deskripsiFinal": "Mengikuti pembinaan OSN IPS dengan sangat baik.",
+      "catatanPembina": "",
+      "tanggalUpdate": "2026-12-13"
+    },
+    {
+      "id": "nl-mxm238ic-cywt",
+      "santriId": "str-073",
+      "programId": "prg-mxm18hux-vrn8",
+      "semester": "Ganjil",
+      "tahunAjaran": "2026/2027",
+      "skorIndikator": {
+        "ind-mxm17ym3-tdj5": 100,
+        "ind-mxm17ym3-dv40": 88,
+        "ind-mxm17ym3-3xhb": 88,
+        "ind-mxm17ym3-vrzw": 88
+      },
+      "nilaiAkhir": 92,
+      "predikat": "A",
+      "kualifikasiDipilih": "sangat baik",
+      "selectedIndikatorIds": [
+        "ind-mxm17ym3-tdj5",
+        "ind-mxm17ym3-dv40"
+      ],
+      "selectedEventIds": [],
+      "includeKualifikasi": true,
+      "includeIndikator": false,
+      "includeKehadiran": false,
+      "includePengutusan": false,
+      "gayaKalimat": "padat",
+      "deskripsiOtomatis": "Mengikuti pembinaan TiMKA Academy dengan sangat baik.",
+      "deskripsiFinal": "Mengikuti pembinaan TiMKA Academy dengan sangat baik.",
+      "catatanPembina": "",
+      "tanggalUpdate": "2026-12-13"
+    },
+    {
+      "id": "nl-mxm238ic-uswl",
+      "santriId": "str-072",
+      "programId": "prg-mxm18ujr-uq8n",
+      "semester": "Ganjil",
+      "tahunAjaran": "2026/2027",
+      "skorIndikator": {
+        "ind-mxm18jd1-b1xz": 100,
+        "ind-mxm18jd1-sdxz": 88,
+        "ind-mxm18jd1-hbxj": 88,
+        "ind-mxm18jd1-nhmv": 88
+      },
+      "nilaiAkhir": 92,
+      "predikat": "A",
+      "kualifikasiDipilih": "sangat baik",
+      "selectedIndikatorIds": [
+        "ind-mxm18jd1-b1xz",
+        "ind-mxm18jd1-sdxz"
+      ],
+      "selectedEventIds": [],
+      "includeKualifikasi": true,
+      "includeIndikator": false,
+      "includeKehadiran": false,
+      "includePengutusan": false,
+      "gayaKalimat": "padat",
+      "deskripsiOtomatis": "Mengikuti pembinaan Komunika dengan sangat baik.",
+      "deskripsiFinal": "Mengikuti pembinaan Komunika dengan sangat baik.",
+      "catatanPembina": "",
+      "tanggalUpdate": "2026-12-13"
+    },
+    {
+      "id": "nl-mxm238ic-ng5x",
+      "santriId": "str-072",
+      "programId": "prg-mxm18hux-vrn8",
+      "semester": "Ganjil",
+      "tahunAjaran": "2026/2027",
+      "skorIndikator": {
+        "ind-mxm17ym3-tdj5": 100,
+        "ind-mxm17ym3-dv40": 88,
+        "ind-mxm17ym3-3xhb": 88,
+        "ind-mxm17ym3-vrzw": 88
+      },
+      "nilaiAkhir": 92,
+      "predikat": "A",
+      "kualifikasiDipilih": "sangat baik",
+      "selectedIndikatorIds": [
+        "ind-mxm17ym3-tdj5",
+        "ind-mxm17ym3-dv40"
+      ],
+      "selectedEventIds": [],
+      "includeKualifikasi": true,
+      "includeIndikator": false,
+      "includeKehadiran": false,
+      "includePengutusan": false,
+      "gayaKalimat": "padat",
+      "deskripsiOtomatis": "Mengikuti pembinaan TiMKA Academy dengan sangat baik.",
+      "deskripsiFinal": "Mengikuti pembinaan TiMKA Academy dengan sangat baik.",
+      "catatanPembina": "",
+      "tanggalUpdate": "2026-12-13"
+    },
+    {
+      "id": "nl-mxm238ic-k0c4",
+      "santriId": "str-072",
+      "programId": "prg-mxm194vc-j0rp",
+      "semester": "Ganjil",
+      "tahunAjaran": "2026/2027",
+      "skorIndikator": {
+        "ind-mxm18vl3-0qfy": 100,
+        "ind-mxm18vl3-yt38": 88,
+        "ind-mxm18vl3-h4pz": 88,
+        "ind-mxm18vl3-ndvb": 88
+      },
+      "nilaiAkhir": 92,
+      "predikat": "A",
+      "kualifikasiDipilih": "sangat baik",
+      "selectedIndikatorIds": [
+        "ind-mxm18vl3-0qfy",
+        "ind-mxm18vl3-yt38"
+      ],
+      "selectedEventIds": [],
+      "includeKualifikasi": true,
+      "includeIndikator": false,
+      "includeKehadiran": false,
+      "includePengutusan": false,
+      "gayaKalimat": "padat",
+      "deskripsiOtomatis": "Mengikuti pembinaan HNA Academy dengan sangat baik.",
+      "deskripsiFinal": "Mengikuti pembinaan HNA Academy dengan sangat baik.",
+      "catatanPembina": "",
+      "tanggalUpdate": "2026-12-13"
+    },
+    {
+      "id": "nl-mxm238ic-arty",
+      "santriId": "str-072",
+      "programId": "prg-mxm1aj2b-mewk",
+      "semester": "Ganjil",
+      "tahunAjaran": "2026/2027",
+      "skorIndikator": {
+        "ind-mxm19v27-0qpa": 100,
+        "ind-mxm19v27-pk9f": 88,
+        "ind-mxm19v27-a6zn": 88,
+        "ind-mxm19v27-3zk2": 88
+      },
+      "nilaiAkhir": 92,
+      "predikat": "A",
+      "kualifikasiDipilih": "sangat baik",
+      "selectedIndikatorIds": [
+        "ind-mxm19v27-0qpa",
+        "ind-mxm19v27-pk9f"
+      ],
+      "selectedEventIds": [],
+      "includeKualifikasi": true,
+      "includeIndikator": false,
+      "includeKehadiran": false,
+      "includePengutusan": false,
+      "gayaKalimat": "padat",
+      "deskripsiOtomatis": "Mengikuti pembinaan Tahfizh Al-Qur'an dengan sangat baik.",
+      "deskripsiFinal": "Mengikuti pembinaan Tahfizh Al-Qur'an dengan sangat baik.",
+      "catatanPembina": "",
+      "tanggalUpdate": "2026-12-13"
+    },
+    {
+      "id": "nl-mxm238ic-orj4",
+      "santriId": "str-072",
+      "programId": "prg-mxm1euq3-58di",
+      "semester": "Ganjil",
+      "tahunAjaran": "2026/2027",
+      "skorIndikator": {
+        "ind-mxm1egfe-lr8z": 100,
+        "ind-mxm1egfe-e2o8": 88,
+        "ind-mxm1egfe-v0x4": 88,
+        "ind-mxm1egfe-rxhp": 88
+      },
+      "nilaiAkhir": 92,
+      "predikat": "A",
+      "kualifikasiDipilih": "sangat baik",
+      "selectedIndikatorIds": [
+        "ind-mxm1egfe-lr8z",
+        "ind-mxm1egfe-e2o8"
+      ],
+      "selectedEventIds": [],
+      "includeKualifikasi": true,
+      "includeIndikator": false,
+      "includeKehadiran": false,
+      "includePengutusan": false,
+      "gayaKalimat": "padat",
+      "deskripsiOtomatis": "Mengikuti pembinaan OSN Matematika dengan sangat baik.",
+      "deskripsiFinal": "Mengikuti pembinaan OSN Matematika dengan sangat baik.",
+      "catatanPembina": "",
+      "tanggalUpdate": "2026-12-13"
+    },
+    {
+      "id": "nl-mxm238ic-2k7a",
+      "santriId": "str-072",
+      "programId": "prg-mxm1fcy6-ppnd",
+      "semester": "Ganjil",
+      "tahunAjaran": "2026/2027",
+      "skorIndikator": {
+        "ind-mxm1f1ok-ja5q": 100,
+        "ind-mxm1f1ok-63gp": 88,
+        "ind-mxm1f1ok-hdev": 88,
+        "ind-mxm1f1ok-wku9": 88
+      },
+      "nilaiAkhir": 92,
+      "predikat": "A",
+      "kualifikasiDipilih": "sangat baik",
+      "selectedIndikatorIds": [
+        "ind-mxm1f1ok-ja5q",
+        "ind-mxm1f1ok-63gp"
+      ],
+      "selectedEventIds": [],
+      "includeKualifikasi": true,
+      "includeIndikator": false,
+      "includeKehadiran": false,
+      "includePengutusan": false,
+      "gayaKalimat": "padat",
+      "deskripsiOtomatis": "Mengikuti pembinaan OSN IPA dengan sangat baik.",
+      "deskripsiFinal": "Mengikuti pembinaan OSN IPA dengan sangat baik.",
+      "catatanPembina": "",
+      "tanggalUpdate": "2026-12-13"
+    },
+    {
+      "id": "nl-mxm238ic-wy8j",
+      "santriId": "str-070",
+      "programId": "prg-mxm18hux-vrn8",
+      "semester": "Ganjil",
+      "tahunAjaran": "2026/2027",
+      "skorIndikator": {
+        "ind-mxm17ym3-tdj5": 100,
+        "ind-mxm17ym3-dv40": 88,
+        "ind-mxm17ym3-3xhb": 88,
+        "ind-mxm17ym3-vrzw": 88
+      },
+      "nilaiAkhir": 92,
+      "predikat": "A",
+      "kualifikasiDipilih": "sangat baik",
+      "selectedIndikatorIds": [
+        "ind-mxm17ym3-tdj5",
+        "ind-mxm17ym3-dv40"
+      ],
+      "selectedEventIds": [],
+      "includeKualifikasi": true,
+      "includeIndikator": false,
+      "includeKehadiran": false,
+      "includePengutusan": false,
+      "gayaKalimat": "padat",
+      "deskripsiOtomatis": "Mengikuti pembinaan TiMKA Academy dengan sangat baik.",
+      "deskripsiFinal": "Mengikuti pembinaan TiMKA Academy dengan sangat baik.",
+      "catatanPembina": "",
+      "tanggalUpdate": "2026-12-13"
+    },
+    {
+      "id": "nl-mxm238ic-mxfb",
+      "santriId": "str-068",
+      "programId": "prg-mxm18hux-vrn8",
+      "semester": "Ganjil",
+      "tahunAjaran": "2026/2027",
+      "skorIndikator": {
+        "ind-mxm17ym3-tdj5": 100,
+        "ind-mxm17ym3-dv40": 88,
+        "ind-mxm17ym3-3xhb": 88,
+        "ind-mxm17ym3-vrzw": 88
+      },
+      "nilaiAkhir": 92,
+      "predikat": "A",
+      "kualifikasiDipilih": "sangat baik",
+      "selectedIndikatorIds": [
+        "ind-mxm17ym3-tdj5",
+        "ind-mxm17ym3-dv40"
+      ],
+      "selectedEventIds": [],
+      "includeKualifikasi": true,
+      "includeIndikator": false,
+      "includeKehadiran": false,
+      "includePengutusan": false,
+      "gayaKalimat": "padat",
+      "deskripsiOtomatis": "Mengikuti pembinaan TiMKA Academy dengan sangat baik.",
+      "deskripsiFinal": "Mengikuti pembinaan TiMKA Academy dengan sangat baik.",
+      "catatanPembina": "",
+      "tanggalUpdate": "2026-12-13"
+    },
+    {
+      "id": "nl-mxm238ic-1tnz",
+      "santriId": "str-068",
+      "programId": "prg-mxm18ujr-uq8n",
+      "semester": "Ganjil",
+      "tahunAjaran": "2026/2027",
+      "skorIndikator": {
+        "ind-mxm18jd1-b1xz": 100,
+        "ind-mxm18jd1-sdxz": 88,
+        "ind-mxm18jd1-hbxj": 88,
+        "ind-mxm18jd1-nhmv": 88
+      },
+      "nilaiAkhir": 92,
+      "predikat": "A",
+      "kualifikasiDipilih": "sangat baik",
+      "selectedIndikatorIds": [
+        "ind-mxm18jd1-b1xz",
+        "ind-mxm18jd1-sdxz"
+      ],
+      "selectedEventIds": [],
+      "includeKualifikasi": true,
+      "includeIndikator": false,
+      "includeKehadiran": false,
+      "includePengutusan": false,
+      "gayaKalimat": "padat",
+      "deskripsiOtomatis": "Mengikuti pembinaan Komunika dengan sangat baik.",
+      "deskripsiFinal": "Mengikuti pembinaan Komunika dengan sangat baik.",
+      "catatanPembina": "",
+      "tanggalUpdate": "2026-12-13"
+    },
+    {
+      "id": "nl-mxm238ic-ei34",
+      "santriId": "str-066",
+      "programId": "prg-mxm17rba-n99z",
+      "semester": "Ganjil",
+      "tahunAjaran": "2026/2027",
+      "skorIndikator": {
+        "ind-mxm172a9-x9yu": 100,
+        "ind-mxm172a9-5j4v": 88,
+        "ind-mxm172a9-nfg7": 88,
+        "ind-mxm172a9-2rlg": 88
+      },
+      "nilaiAkhir": 92,
+      "predikat": "A",
+      "kualifikasiDipilih": "sangat baik",
+      "selectedIndikatorIds": [
+        "ind-mxm172a9-x9yu",
+        "ind-mxm172a9-5j4v"
+      ],
+      "selectedEventIds": [],
+      "includeKualifikasi": true,
+      "includeIndikator": false,
+      "includeKehadiran": false,
+      "includePengutusan": false,
+      "gayaKalimat": "padat",
+      "deskripsiOtomatis": "Mengikuti pembinaan Robotika Arrobbani dengan sangat baik.",
+      "deskripsiFinal": "Mengikuti pembinaan Robotika Arrobbani dengan sangat baik.",
+      "catatanPembina": "",
+      "tanggalUpdate": "2026-12-13"
+    },
+    {
+      "id": "nl-mxm238ic-rl0k",
+      "santriId": "str-066",
+      "programId": "prg-mxm18hux-vrn8",
+      "semester": "Ganjil",
+      "tahunAjaran": "2026/2027",
+      "skorIndikator": {
+        "ind-mxm17ym3-tdj5": 100,
+        "ind-mxm17ym3-dv40": 88,
+        "ind-mxm17ym3-3xhb": 88,
+        "ind-mxm17ym3-vrzw": 88
+      },
+      "nilaiAkhir": 92,
+      "predikat": "A",
+      "kualifikasiDipilih": "sangat baik",
+      "selectedIndikatorIds": [
+        "ind-mxm17ym3-tdj5",
+        "ind-mxm17ym3-dv40"
+      ],
+      "selectedEventIds": [],
+      "includeKualifikasi": true,
+      "includeIndikator": false,
+      "includeKehadiran": false,
+      "includePengutusan": false,
+      "gayaKalimat": "padat",
+      "deskripsiOtomatis": "Mengikuti pembinaan TiMKA Academy dengan sangat baik.",
+      "deskripsiFinal": "Mengikuti pembinaan TiMKA Academy dengan sangat baik.",
+      "catatanPembina": "",
+      "tanggalUpdate": "2026-12-13"
+    },
+    {
+      "id": "nl-mxm238ic-c5tb",
+      "santriId": "str-066",
+      "programId": "prg-mxm1aj2b-mewk",
+      "semester": "Ganjil",
+      "tahunAjaran": "2026/2027",
+      "skorIndikator": {
+        "ind-mxm19v27-0qpa": 100,
+        "ind-mxm19v27-pk9f": 88,
+        "ind-mxm19v27-a6zn": 88,
+        "ind-mxm19v27-3zk2": 88
+      },
+      "nilaiAkhir": 92,
+      "predikat": "A",
+      "kualifikasiDipilih": "sangat baik",
+      "selectedIndikatorIds": [
+        "ind-mxm19v27-0qpa",
+        "ind-mxm19v27-pk9f"
+      ],
+      "selectedEventIds": [],
+      "includeKualifikasi": true,
+      "includeIndikator": false,
+      "includeKehadiran": false,
+      "includePengutusan": false,
+      "gayaKalimat": "padat",
+      "deskripsiOtomatis": "Mengikuti pembinaan Tahfizh Al-Qur'an dengan sangat baik.",
+      "deskripsiFinal": "Mengikuti pembinaan Tahfizh Al-Qur'an dengan sangat baik.",
+      "catatanPembina": "",
+      "tanggalUpdate": "2026-12-13"
+    },
+    {
+      "id": "nl-mxm238ic-38b3",
+      "santriId": "str-066",
+      "programId": "prg-mxm1fcy6-ppnd",
+      "semester": "Ganjil",
+      "tahunAjaran": "2026/2027",
+      "skorIndikator": {
+        "ind-mxm1f1ok-ja5q": 100,
+        "ind-mxm1f1ok-63gp": 88,
+        "ind-mxm1f1ok-hdev": 88,
+        "ind-mxm1f1ok-wku9": 88
+      },
+      "nilaiAkhir": 92,
+      "predikat": "A",
+      "kualifikasiDipilih": "sangat baik",
+      "selectedIndikatorIds": [
+        "ind-mxm1f1ok-ja5q",
+        "ind-mxm1f1ok-63gp"
+      ],
+      "selectedEventIds": [],
+      "includeKualifikasi": true,
+      "includeIndikator": false,
+      "includeKehadiran": false,
+      "includePengutusan": false,
+      "gayaKalimat": "padat",
+      "deskripsiOtomatis": "Mengikuti pembinaan OSN IPA dengan sangat baik.",
+      "deskripsiFinal": "Mengikuti pembinaan OSN IPA dengan sangat baik.",
+      "catatanPembina": "",
+      "tanggalUpdate": "2026-12-13"
+    },
+    {
+      "id": "nl-mxm238ic-2qzt",
+      "santriId": "str-063",
+      "programId": "prg-mxm18ujr-uq8n",
+      "semester": "Ganjil",
+      "tahunAjaran": "2026/2027",
+      "skorIndikator": {
+        "ind-mxm18jd1-b1xz": 100,
+        "ind-mxm18jd1-sdxz": 88,
+        "ind-mxm18jd1-hbxj": 88,
+        "ind-mxm18jd1-nhmv": 88
+      },
+      "nilaiAkhir": 92,
+      "predikat": "A",
+      "kualifikasiDipilih": "sangat baik",
+      "selectedIndikatorIds": [
+        "ind-mxm18jd1-b1xz",
+        "ind-mxm18jd1-sdxz"
+      ],
+      "selectedEventIds": [],
+      "includeKualifikasi": true,
+      "includeIndikator": false,
+      "includeKehadiran": false,
+      "includePengutusan": false,
+      "gayaKalimat": "padat",
+      "deskripsiOtomatis": "Mengikuti pembinaan Komunika dengan sangat baik.",
+      "deskripsiFinal": "Mengikuti pembinaan Komunika dengan sangat baik.",
+      "catatanPembina": "",
+      "tanggalUpdate": "2026-12-13"
+    },
+    {
+      "id": "nl-mxm238ic-u97w",
+      "santriId": "str-063",
+      "programId": "prg-mxm18hux-vrn8",
+      "semester": "Ganjil",
+      "tahunAjaran": "2026/2027",
+      "skorIndikator": {
+        "ind-mxm17ym3-tdj5": 100,
+        "ind-mxm17ym3-dv40": 88,
+        "ind-mxm17ym3-3xhb": 88,
+        "ind-mxm17ym3-vrzw": 88
+      },
+      "nilaiAkhir": 92,
+      "predikat": "A",
+      "kualifikasiDipilih": "sangat baik",
+      "selectedIndikatorIds": [
+        "ind-mxm17ym3-tdj5",
+        "ind-mxm17ym3-dv40"
+      ],
+      "selectedEventIds": [],
+      "includeKualifikasi": true,
+      "includeIndikator": false,
+      "includeKehadiran": false,
+      "includePengutusan": false,
+      "gayaKalimat": "padat",
+      "deskripsiOtomatis": "Mengikuti pembinaan TiMKA Academy dengan sangat baik.",
+      "deskripsiFinal": "Mengikuti pembinaan TiMKA Academy dengan sangat baik.",
+      "catatanPembina": "",
+      "tanggalUpdate": "2026-12-13"
+    },
+    {
+      "id": "nl-mxm238ic-4oac",
+      "santriId": "str-063",
+      "programId": "prg-mxm1ef4s-ortp",
+      "semester": "Ganjil",
+      "tahunAjaran": "2026/2027",
+      "skorIndikator": {
+        "ind-mxm1e1kq-htqp": 100,
+        "ind-mxm1e1kq-opzo": 88,
+        "ind-mxm1e1kq-lxgp": 88,
+        "ind-mxm1e1kq-px0w": 88
+      },
+      "nilaiAkhir": 92,
+      "predikat": "A",
+      "kualifikasiDipilih": "sangat baik",
+      "selectedIndikatorIds": [
+        "ind-mxm1e1kq-htqp",
+        "ind-mxm1e1kq-opzo"
+      ],
+      "selectedEventIds": [],
+      "includeKualifikasi": true,
+      "includeIndikator": false,
+      "includeKehadiran": false,
+      "includePengutusan": false,
+      "gayaKalimat": "padat",
+      "deskripsiOtomatis": "Mengikuti pembinaan OSN IPS dengan sangat baik.",
+      "deskripsiFinal": "Mengikuti pembinaan OSN IPS dengan sangat baik.",
+      "catatanPembina": "",
+      "tanggalUpdate": "2026-12-13"
+    },
+    {
+      "id": "nl-mxm238ic-khko",
+      "santriId": "str-062",
+      "programId": "prg-mxm17rba-n99z",
+      "semester": "Ganjil",
+      "tahunAjaran": "2026/2027",
+      "skorIndikator": {
+        "ind-mxm172a9-x9yu": 100,
+        "ind-mxm172a9-5j4v": 88,
+        "ind-mxm172a9-nfg7": 88,
+        "ind-mxm172a9-2rlg": 88
+      },
+      "nilaiAkhir": 92,
+      "predikat": "A",
+      "kualifikasiDipilih": "sangat baik",
+      "selectedIndikatorIds": [
+        "ind-mxm172a9-x9yu",
+        "ind-mxm172a9-5j4v"
+      ],
+      "selectedEventIds": [
+        "evt-6",
+        "evt-4"
+      ],
+      "includeKualifikasi": true,
+      "includeIndikator": false,
+      "includeKehadiran": false,
+      "includePengutusan": false,
+      "gayaKalimat": "padat",
+      "deskripsiOtomatis": "Mengikuti pembinaan Robotika Arrobbani dengan sangat baik.",
+      "deskripsiFinal": "Mengikuti pembinaan Robotika Arrobbani dengan sangat baik.",
+      "catatanPembina": "",
+      "tanggalUpdate": "2026-12-13"
+    },
+    {
+      "id": "nl-mxm238ic-xydl",
+      "santriId": "str-062",
+      "programId": "prg-mxm18hux-vrn8",
+      "semester": "Ganjil",
+      "tahunAjaran": "2026/2027",
+      "skorIndikator": {
+        "ind-mxm17ym3-tdj5": 100,
+        "ind-mxm17ym3-dv40": 88,
+        "ind-mxm17ym3-3xhb": 88,
+        "ind-mxm17ym3-vrzw": 88
+      },
+      "nilaiAkhir": 92,
+      "predikat": "A",
+      "kualifikasiDipilih": "sangat baik",
+      "selectedIndikatorIds": [
+        "ind-mxm17ym3-tdj5",
+        "ind-mxm17ym3-dv40"
+      ],
+      "selectedEventIds": [
+        "evt-6",
+        "evt-4"
+      ],
+      "includeKualifikasi": true,
+      "includeIndikator": false,
+      "includeKehadiran": false,
+      "includePengutusan": false,
+      "gayaKalimat": "padat",
+      "deskripsiOtomatis": "Mengikuti pembinaan TiMKA Academy dengan sangat baik.",
+      "deskripsiFinal": "Mengikuti pembinaan TiMKA Academy dengan sangat baik.",
+      "catatanPembina": "",
+      "tanggalUpdate": "2026-12-13"
+    },
+    {
+      "id": "nl-mxm238ic-02hf",
+      "santriId": "str-062",
+      "programId": "prg-mxm1cvw6-ebaw",
+      "semester": "Ganjil",
+      "tahunAjaran": "2026/2027",
+      "skorIndikator": {
+        "ind-mxm1cjex-wtlg": 100,
+        "ind-mxm1cjex-vpl5": 88,
+        "ind-mxm1cjex-o60a": 88,
+        "ind-mxm1cjex-6pyg": 88
+      },
+      "nilaiAkhir": 92,
+      "predikat": "A",
+      "kualifikasiDipilih": "sangat baik",
+      "selectedIndikatorIds": [
+        "ind-mxm1cjex-wtlg",
+        "ind-mxm1cjex-vpl5"
+      ],
+      "selectedEventIds": [
+        "evt-6",
+        "evt-4"
+      ],
+      "includeKualifikasi": true,
+      "includeIndikator": false,
+      "includeKehadiran": false,
+      "includePengutusan": false,
+      "gayaKalimat": "padat",
+      "deskripsiOtomatis": "Mengikuti pembinaan Kaligrafi dengan sangat baik.",
+      "deskripsiFinal": "Mengikuti pembinaan Kaligrafi dengan sangat baik.",
+      "catatanPembina": "",
+      "tanggalUpdate": "2026-12-13"
+    },
+    {
+      "id": "nl-mxm238ic-h1m3",
+      "santriId": "str-062",
+      "programId": "prg-mxm1aj2b-mewk",
+      "semester": "Ganjil",
+      "tahunAjaran": "2026/2027",
+      "skorIndikator": {
+        "ind-mxm19v27-0qpa": 100,
+        "ind-mxm19v27-pk9f": 88,
+        "ind-mxm19v27-a6zn": 88,
+        "ind-mxm19v27-3zk2": 88
+      },
+      "nilaiAkhir": 92,
+      "predikat": "A",
+      "kualifikasiDipilih": "sangat baik",
+      "selectedIndikatorIds": [
+        "ind-mxm19v27-0qpa",
+        "ind-mxm19v27-pk9f"
+      ],
+      "selectedEventIds": [
+        "evt-6",
+        "evt-4"
+      ],
+      "includeKualifikasi": true,
+      "includeIndikator": false,
+      "includeKehadiran": false,
+      "includePengutusan": false,
+      "gayaKalimat": "padat",
+      "deskripsiOtomatis": "Mengikuti pembinaan Tahfizh Al-Qur'an dengan sangat baik.",
+      "deskripsiFinal": "Mengikuti pembinaan Tahfizh Al-Qur'an dengan sangat baik.",
+      "catatanPembina": "",
+      "tanggalUpdate": "2026-12-13"
+    },
+    {
+      "id": "nl-mxm238ic-u2yr",
+      "santriId": "str-062",
+      "programId": "prg-mxm1fcy6-ppnd",
+      "semester": "Ganjil",
+      "tahunAjaran": "2026/2027",
+      "skorIndikator": {
+        "ind-mxm1f1ok-ja5q": 100,
+        "ind-mxm1f1ok-63gp": 88,
+        "ind-mxm1f1ok-hdev": 88,
+        "ind-mxm1f1ok-wku9": 88
+      },
+      "nilaiAkhir": 92,
+      "predikat": "A",
+      "kualifikasiDipilih": "sangat baik",
+      "selectedIndikatorIds": [
+        "ind-mxm1f1ok-ja5q",
+        "ind-mxm1f1ok-63gp"
+      ],
+      "selectedEventIds": [
+        "evt-6",
+        "evt-4"
+      ],
+      "includeKualifikasi": true,
+      "includeIndikator": false,
+      "includeKehadiran": false,
+      "includePengutusan": false,
+      "gayaKalimat": "padat",
+      "deskripsiOtomatis": "Mengikuti pembinaan OSN IPA dengan sangat baik.",
+      "deskripsiFinal": "Mengikuti pembinaan OSN IPA dengan sangat baik.",
+      "catatanPembina": "",
+      "tanggalUpdate": "2026-12-13"
+    },
+    {
+      "id": "nl-mxm238ic-2bhu",
+      "santriId": "str-056",
+      "programId": "prg-mxm17rba-n99z",
+      "semester": "Ganjil",
+      "tahunAjaran": "2026/2027",
+      "skorIndikator": {
+        "ind-mxm172a9-x9yu": 100,
+        "ind-mxm172a9-5j4v": 88,
+        "ind-mxm172a9-nfg7": 88,
+        "ind-mxm172a9-2rlg": 88
+      },
+      "nilaiAkhir": 92,
+      "predikat": "A",
+      "kualifikasiDipilih": "sangat baik",
+      "selectedIndikatorIds": [
+        "ind-mxm172a9-x9yu",
+        "ind-mxm172a9-5j4v"
+      ],
+      "selectedEventIds": [],
+      "includeKualifikasi": true,
+      "includeIndikator": false,
+      "includeKehadiran": false,
+      "includePengutusan": false,
+      "gayaKalimat": "padat",
+      "deskripsiOtomatis": "Mengikuti pembinaan Robotika Arrobbani dengan sangat baik.",
+      "deskripsiFinal": "Mengikuti pembinaan Robotika Arrobbani dengan sangat baik.",
+      "catatanPembina": "",
+      "tanggalUpdate": "2026-12-13"
+    },
+    {
+      "id": "nl-mxm238ic-i8hp",
+      "santriId": "str-056",
+      "programId": "prg-mxm18hux-vrn8",
+      "semester": "Ganjil",
+      "tahunAjaran": "2026/2027",
+      "skorIndikator": {
+        "ind-mxm17ym3-tdj5": 100,
+        "ind-mxm17ym3-dv40": 88,
+        "ind-mxm17ym3-3xhb": 88,
+        "ind-mxm17ym3-vrzw": 88
+      },
+      "nilaiAkhir": 92,
+      "predikat": "A",
+      "kualifikasiDipilih": "sangat baik",
+      "selectedIndikatorIds": [
+        "ind-mxm17ym3-tdj5",
+        "ind-mxm17ym3-dv40"
+      ],
+      "selectedEventIds": [],
+      "includeKualifikasi": true,
+      "includeIndikator": false,
+      "includeKehadiran": false,
+      "includePengutusan": false,
+      "gayaKalimat": "padat",
+      "deskripsiOtomatis": "Mengikuti pembinaan TiMKA Academy dengan sangat baik.",
+      "deskripsiFinal": "Mengikuti pembinaan TiMKA Academy dengan sangat baik.",
+      "catatanPembina": "",
+      "tanggalUpdate": "2026-12-13"
+    },
+    {
+      "id": "nl-mxm238ic-er0p",
+      "santriId": "str-056",
+      "programId": "prg-mxm1aj2b-mewk",
+      "semester": "Ganjil",
+      "tahunAjaran": "2026/2027",
+      "skorIndikator": {
+        "ind-mxm19v27-0qpa": 100,
+        "ind-mxm19v27-pk9f": 88,
+        "ind-mxm19v27-a6zn": 88,
+        "ind-mxm19v27-3zk2": 88
+      },
+      "nilaiAkhir": 92,
+      "predikat": "A",
+      "kualifikasiDipilih": "sangat baik",
+      "selectedIndikatorIds": [
+        "ind-mxm19v27-0qpa",
+        "ind-mxm19v27-pk9f"
+      ],
+      "selectedEventIds": [],
+      "includeKualifikasi": true,
+      "includeIndikator": false,
+      "includeKehadiran": false,
+      "includePengutusan": false,
+      "gayaKalimat": "padat",
+      "deskripsiOtomatis": "Mengikuti pembinaan Tahfizh Al-Qur'an dengan sangat baik.",
+      "deskripsiFinal": "Mengikuti pembinaan Tahfizh Al-Qur'an dengan sangat baik.",
+      "catatanPembina": "",
+      "tanggalUpdate": "2026-12-13"
+    },
+    {
+      "id": "nl-mxm238ic-pkur",
+      "santriId": "str-056",
+      "programId": "prg-mxm1euq3-58di",
+      "semester": "Ganjil",
+      "tahunAjaran": "2026/2027",
+      "skorIndikator": {
+        "ind-mxm1egfe-lr8z": 100,
+        "ind-mxm1egfe-e2o8": 88,
+        "ind-mxm1egfe-v0x4": 88,
+        "ind-mxm1egfe-rxhp": 88
+      },
+      "nilaiAkhir": 92,
+      "predikat": "A",
+      "kualifikasiDipilih": "sangat baik",
+      "selectedIndikatorIds": [
+        "ind-mxm1egfe-lr8z",
+        "ind-mxm1egfe-e2o8"
+      ],
+      "selectedEventIds": [],
+      "includeKualifikasi": true,
+      "includeIndikator": false,
+      "includeKehadiran": false,
+      "includePengutusan": false,
+      "gayaKalimat": "padat",
+      "deskripsiOtomatis": "Mengikuti pembinaan OSN Matematika dengan sangat baik.",
+      "deskripsiFinal": "Mengikuti pembinaan OSN Matematika dengan sangat baik.",
+      "catatanPembina": "",
+      "tanggalUpdate": "2026-12-13"
+    },
+    {
+      "id": "nl-mxm238ib-vlnk",
+      "santriId": "str-049",
+      "programId": "prg-mxm1drt9-rlk0",
+      "semester": "Ganjil",
+      "tahunAjaran": "2026/2027",
+      "skorIndikator": {
+        "ind-mxm1d7wc-492g": 100,
+        "ind-mxm1d7wc-s3da": 88,
+        "ind-mxm1d7wc-lu4l": 88,
+        "ind-mxm1d7wc-4pxj": 88
+      },
+      "nilaiAkhir": 92,
+      "predikat": "A",
+      "kualifikasiDipilih": "sangat baik",
+      "selectedIndikatorIds": [
+        "ind-mxm1d7wc-492g",
+        "ind-mxm1d7wc-s3da"
+      ],
+      "selectedEventIds": [],
+      "includeKualifikasi": true,
+      "includeIndikator": false,
+      "includeKehadiran": false,
+      "includePengutusan": false,
+      "gayaKalimat": "padat",
+      "deskripsiOtomatis": "Mengikuti pembinaan Tilawatil Qur'an dengan sangat baik.",
+      "deskripsiFinal": "Mengikuti pembinaan Tilawatil Qur'an dengan sangat baik.",
+      "catatanPembina": "",
+      "tanggalUpdate": "2026-12-13"
+    },
+    {
+      "id": "nl-mxm238ib-l82g",
+      "santriId": "str-046",
+      "programId": "prg-mxm17rba-n99z",
+      "semester": "Ganjil",
+      "tahunAjaran": "2026/2027",
+      "skorIndikator": {
+        "ind-mxm172a9-x9yu": 100,
+        "ind-mxm172a9-5j4v": 88,
+        "ind-mxm172a9-nfg7": 88,
+        "ind-mxm172a9-2rlg": 88
+      },
+      "nilaiAkhir": 92,
+      "predikat": "A",
+      "kualifikasiDipilih": "sangat baik",
+      "selectedIndikatorIds": [
+        "ind-mxm172a9-x9yu",
+        "ind-mxm172a9-5j4v"
+      ],
+      "selectedEventIds": [],
+      "includeKualifikasi": true,
+      "includeIndikator": false,
+      "includeKehadiran": false,
+      "includePengutusan": false,
+      "gayaKalimat": "padat",
+      "deskripsiOtomatis": "Mengikuti pembinaan Robotika Arrobbani dengan sangat baik.",
+      "deskripsiFinal": "Mengikuti pembinaan Robotika Arrobbani dengan sangat baik.",
+      "catatanPembina": "",
+      "tanggalUpdate": "2026-12-13"
+    },
+    {
+      "id": "nl-mxm238ib-vlc5",
+      "santriId": "str-045",
+      "programId": "prg-mxm1euq3-58di",
+      "semester": "Ganjil",
+      "tahunAjaran": "2026/2027",
+      "skorIndikator": {
+        "ind-mxm1egfe-lr8z": 100,
+        "ind-mxm1egfe-e2o8": 88,
+        "ind-mxm1egfe-v0x4": 88,
+        "ind-mxm1egfe-rxhp": 88
+      },
+      "nilaiAkhir": 92,
+      "predikat": "A",
+      "kualifikasiDipilih": "sangat baik",
+      "selectedIndikatorIds": [
+        "ind-mxm1egfe-lr8z",
+        "ind-mxm1egfe-e2o8"
+      ],
+      "selectedEventIds": [],
+      "includeKualifikasi": true,
+      "includeIndikator": false,
+      "includeKehadiran": false,
+      "includePengutusan": false,
+      "gayaKalimat": "padat",
+      "deskripsiOtomatis": "Mengikuti pembinaan OSN Matematika dengan sangat baik.",
+      "deskripsiFinal": "Mengikuti pembinaan OSN Matematika dengan sangat baik.",
+      "catatanPembina": "",
+      "tanggalUpdate": "2026-12-13"
+    },
+    {
+      "id": "nl-mxm238ib-kvli",
+      "santriId": "str-043",
+      "programId": "prg-mxm1drt9-rlk0",
+      "semester": "Ganjil",
+      "tahunAjaran": "2026/2027",
+      "skorIndikator": {
+        "ind-mxm1d7wc-492g": 100,
+        "ind-mxm1d7wc-s3da": 88,
+        "ind-mxm1d7wc-lu4l": 88,
+        "ind-mxm1d7wc-4pxj": 88
+      },
+      "nilaiAkhir": 92,
+      "predikat": "A",
+      "kualifikasiDipilih": "sangat baik",
+      "selectedIndikatorIds": [
+        "ind-mxm1d7wc-492g",
+        "ind-mxm1d7wc-s3da"
+      ],
+      "selectedEventIds": [],
+      "includeKualifikasi": true,
+      "includeIndikator": false,
+      "includeKehadiran": false,
+      "includePengutusan": false,
+      "gayaKalimat": "padat",
+      "deskripsiOtomatis": "Mengikuti pembinaan Tilawatil Qur'an dengan sangat baik.",
+      "deskripsiFinal": "Mengikuti pembinaan Tilawatil Qur'an dengan sangat baik.",
+      "catatanPembina": "",
+      "tanggalUpdate": "2026-12-13"
+    },
+    {
+      "id": "nl-mxm238ib-wd3k",
+      "santriId": "str-042",
+      "programId": "prg-mxm18hux-vrn8",
+      "semester": "Ganjil",
+      "tahunAjaran": "2026/2027",
+      "skorIndikator": {
+        "ind-mxm17ym3-tdj5": 100,
+        "ind-mxm17ym3-dv40": 88,
+        "ind-mxm17ym3-3xhb": 88,
+        "ind-mxm17ym3-vrzw": 88
+      },
+      "nilaiAkhir": 92,
+      "predikat": "A",
+      "kualifikasiDipilih": "sangat baik",
+      "selectedIndikatorIds": [
+        "ind-mxm17ym3-tdj5",
+        "ind-mxm17ym3-dv40"
+      ],
+      "selectedEventIds": [],
+      "includeKualifikasi": true,
+      "includeIndikator": false,
+      "includeKehadiran": false,
+      "includePengutusan": false,
+      "gayaKalimat": "padat",
+      "deskripsiOtomatis": "Mengikuti pembinaan TiMKA Academy dengan sangat baik.",
+      "deskripsiFinal": "Mengikuti pembinaan TiMKA Academy dengan sangat baik.",
+      "catatanPembina": "",
+      "tanggalUpdate": "2026-12-13"
+    },
+    {
+      "id": "nl-mxm238ib-od63",
+      "santriId": "str-042",
+      "programId": "prg-mxm18ujr-uq8n",
+      "semester": "Ganjil",
+      "tahunAjaran": "2026/2027",
+      "skorIndikator": {
+        "ind-mxm18jd1-b1xz": 100,
+        "ind-mxm18jd1-sdxz": 88,
+        "ind-mxm18jd1-hbxj": 88,
+        "ind-mxm18jd1-nhmv": 88
+      },
+      "nilaiAkhir": 92,
+      "predikat": "A",
+      "kualifikasiDipilih": "sangat baik",
+      "selectedIndikatorIds": [
+        "ind-mxm18jd1-b1xz",
+        "ind-mxm18jd1-sdxz"
+      ],
+      "selectedEventIds": [],
+      "includeKualifikasi": true,
+      "includeIndikator": false,
+      "includeKehadiran": false,
+      "includePengutusan": false,
+      "gayaKalimat": "padat",
+      "deskripsiOtomatis": "Mengikuti pembinaan Komunika dengan sangat baik.",
+      "deskripsiFinal": "Mengikuti pembinaan Komunika dengan sangat baik.",
+      "catatanPembina": "",
+      "tanggalUpdate": "2026-12-13"
+    },
+    {
+      "id": "nl-mxm238ib-j85d",
+      "santriId": "str-042",
+      "programId": "prg-mxm1aj2b-mewk",
+      "semester": "Ganjil",
+      "tahunAjaran": "2026/2027",
+      "skorIndikator": {
+        "ind-mxm19v27-0qpa": 100,
+        "ind-mxm19v27-pk9f": 88,
+        "ind-mxm19v27-a6zn": 88,
+        "ind-mxm19v27-3zk2": 88
+      },
+      "nilaiAkhir": 92,
+      "predikat": "A",
+      "kualifikasiDipilih": "sangat baik",
+      "selectedIndikatorIds": [
+        "ind-mxm19v27-0qpa",
+        "ind-mxm19v27-pk9f"
+      ],
+      "selectedEventIds": [],
+      "includeKualifikasi": true,
+      "includeIndikator": false,
+      "includeKehadiran": false,
+      "includePengutusan": false,
+      "gayaKalimat": "padat",
+      "deskripsiOtomatis": "Mengikuti pembinaan Tahfizh Al-Qur'an dengan sangat baik.",
+      "deskripsiFinal": "Mengikuti pembinaan Tahfizh Al-Qur'an dengan sangat baik.",
+      "catatanPembina": "",
+      "tanggalUpdate": "2026-12-13"
+    },
+    {
+      "id": "nl-mxm238ib-z6m5",
+      "santriId": "str-042",
+      "programId": "prg-mxm1drt9-rlk0",
+      "semester": "Ganjil",
+      "tahunAjaran": "2026/2027",
+      "skorIndikator": {
+        "ind-mxm1d7wc-492g": 100,
+        "ind-mxm1d7wc-s3da": 88,
+        "ind-mxm1d7wc-lu4l": 88,
+        "ind-mxm1d7wc-4pxj": 88
+      },
+      "nilaiAkhir": 92,
+      "predikat": "A",
+      "kualifikasiDipilih": "sangat baik",
+      "selectedIndikatorIds": [
+        "ind-mxm1d7wc-492g",
+        "ind-mxm1d7wc-s3da"
+      ],
+      "selectedEventIds": [],
+      "includeKualifikasi": true,
+      "includeIndikator": false,
+      "includeKehadiran": false,
+      "includePengutusan": false,
+      "gayaKalimat": "padat",
+      "deskripsiOtomatis": "Mengikuti pembinaan Tilawatil Qur'an dengan sangat baik.",
+      "deskripsiFinal": "Mengikuti pembinaan Tilawatil Qur'an dengan sangat baik.",
+      "catatanPembina": "",
+      "tanggalUpdate": "2026-12-13"
+    },
+    {
+      "id": "nl-mxm238ib-x2h1",
+      "santriId": "str-042",
+      "programId": "prg-mxm1fcy6-ppnd",
+      "semester": "Ganjil",
+      "tahunAjaran": "2026/2027",
+      "skorIndikator": {
+        "ind-mxm1f1ok-ja5q": 100,
+        "ind-mxm1f1ok-63gp": 88,
+        "ind-mxm1f1ok-hdev": 88,
+        "ind-mxm1f1ok-wku9": 88
+      },
+      "nilaiAkhir": 92,
+      "predikat": "A",
+      "kualifikasiDipilih": "sangat baik",
+      "selectedIndikatorIds": [
+        "ind-mxm1f1ok-ja5q",
+        "ind-mxm1f1ok-63gp"
+      ],
+      "selectedEventIds": [],
+      "includeKualifikasi": true,
+      "includeIndikator": false,
+      "includeKehadiran": false,
+      "includePengutusan": false,
+      "gayaKalimat": "padat",
+      "deskripsiOtomatis": "Mengikuti pembinaan OSN IPA dengan sangat baik.",
+      "deskripsiFinal": "Mengikuti pembinaan OSN IPA dengan sangat baik.",
+      "catatanPembina": "",
+      "tanggalUpdate": "2026-12-13"
+    },
+    {
+      "id": "nl-mxm238ib-nb4s",
+      "santriId": "str-031",
+      "programId": "prg-mxm18hux-vrn8",
+      "semester": "Ganjil",
+      "tahunAjaran": "2026/2027",
+      "skorIndikator": {
+        "ind-mxm17ym3-tdj5": 100,
+        "ind-mxm17ym3-dv40": 88,
+        "ind-mxm17ym3-3xhb": 88,
+        "ind-mxm17ym3-vrzw": 88
+      },
+      "nilaiAkhir": 92,
+      "predikat": "A",
+      "kualifikasiDipilih": "sangat baik",
+      "selectedIndikatorIds": [
+        "ind-mxm17ym3-tdj5",
+        "ind-mxm17ym3-dv40"
+      ],
+      "selectedEventIds": [],
+      "includeKualifikasi": true,
+      "includeIndikator": false,
+      "includeKehadiran": false,
+      "includePengutusan": false,
+      "gayaKalimat": "padat",
+      "deskripsiOtomatis": "Mengikuti pembinaan TiMKA Academy dengan sangat baik.",
+      "deskripsiFinal": "Mengikuti pembinaan TiMKA Academy dengan sangat baik.",
+      "catatanPembina": "",
+      "tanggalUpdate": "2026-12-13"
+    },
+    {
+      "id": "nl-mxm238ib-umeo",
+      "santriId": "str-029",
+      "programId": "prg-mxm1aj2b-mewk",
+      "semester": "Ganjil",
+      "tahunAjaran": "2026/2027",
+      "skorIndikator": {
+        "ind-mxm19v27-0qpa": 100,
+        "ind-mxm19v27-pk9f": 88,
+        "ind-mxm19v27-a6zn": 88,
+        "ind-mxm19v27-3zk2": 88
+      },
+      "nilaiAkhir": 92,
+      "predikat": "A",
+      "kualifikasiDipilih": "sangat baik",
+      "selectedIndikatorIds": [
+        "ind-mxm19v27-0qpa",
+        "ind-mxm19v27-pk9f"
+      ],
+      "selectedEventIds": [],
+      "includeKualifikasi": true,
+      "includeIndikator": false,
+      "includeKehadiran": false,
+      "includePengutusan": false,
+      "gayaKalimat": "padat",
+      "deskripsiOtomatis": "Mengikuti pembinaan Tahfizh Al-Qur'an dengan sangat baik.",
+      "deskripsiFinal": "Mengikuti pembinaan Tahfizh Al-Qur'an dengan sangat baik.",
+      "catatanPembina": "",
+      "tanggalUpdate": "2026-12-13"
+    },
+    {
+      "id": "nl-mxm1qy8n-teyr",
+      "santriId": "str-072",
+      "programId": "prg-mxm1drt9-rlk0",
+      "semester": "Ganjil",
+      "tahunAjaran": "2026/2027",
+      "skorIndikator": {
+        "ind-mxm1d7wc-492g": 100,
+        "ind-mxm1d7wc-s3da": 88,
+        "ind-mxm1d7wc-lu4l": 88,
+        "ind-mxm1d7wc-4pxj": 88
+      },
+      "nilaiAkhir": 92,
+      "predikat": "A",
+      "kualifikasiDipilih": "sangat baik",
+      "selectedIndikatorIds": [
+        "ind-mxm1d7wc-492g",
+        "ind-mxm1d7wc-s3da"
+      ],
+      "selectedEventIds": [],
+      "includeKualifikasi": true,
+      "includeIndikator": false,
+      "includeKehadiran": false,
+      "includePengutusan": false,
+      "gayaKalimat": "padat",
+      "deskripsiOtomatis": "Mengikuti pembinaan Tilawatil Qur'an dengan sangat baik.",
+      "deskripsiFinal": "Mengikuti pembinaan Tilawatil Qur'an dengan sangat baik.",
+      "catatanPembina": "",
+      "tanggalUpdate": "2026-12-13"
+    },
+    {
+      "id": "nl-mxm1qy8n-cazj",
+      "santriId": "str-066",
+      "programId": "prg-mxm1drt9-rlk0",
+      "semester": "Ganjil",
+      "tahunAjaran": "2026/2027",
+      "skorIndikator": {
+        "ind-mxm1d7wc-492g": 100,
+        "ind-mxm1d7wc-s3da": 88,
+        "ind-mxm1d7wc-lu4l": 88,
+        "ind-mxm1d7wc-4pxj": 88
+      },
+      "nilaiAkhir": 92,
+      "predikat": "A",
+      "kualifikasiDipilih": "sangat baik",
+      "selectedIndikatorIds": [
+        "ind-mxm1d7wc-492g",
+        "ind-mxm1d7wc-s3da"
+      ],
+      "selectedEventIds": [],
+      "includeKualifikasi": true,
+      "includeIndikator": false,
+      "includeKehadiran": false,
+      "includePengutusan": false,
+      "gayaKalimat": "padat",
+      "deskripsiOtomatis": "Mengikuti pembinaan Tilawatil Qur'an dengan sangat baik.",
+      "deskripsiFinal": "Mengikuti pembinaan Tilawatil Qur'an dengan sangat baik.",
+      "catatanPembina": "",
+      "tanggalUpdate": "2026-12-13"
+    },
+    {
+      "id": "nl-mxm1qy8n-f9qd",
+      "santriId": "str-062",
+      "programId": "prg-mxm1drt9-rlk0",
+      "semester": "Ganjil",
+      "tahunAjaran": "2026/2027",
+      "skorIndikator": {
+        "ind-mxm1d7wc-492g": 100,
+        "ind-mxm1d7wc-s3da": 88,
+        "ind-mxm1d7wc-lu4l": 88,
+        "ind-mxm1d7wc-4pxj": 88
+      },
+      "nilaiAkhir": 92,
+      "predikat": "A",
+      "kualifikasiDipilih": "sangat baik",
+      "selectedIndikatorIds": [
+        "ind-mxm1d7wc-492g",
+        "ind-mxm1d7wc-s3da"
+      ],
+      "selectedEventIds": [],
+      "includeKualifikasi": true,
+      "includeIndikator": false,
+      "includeKehadiran": false,
+      "includePengutusan": false,
+      "gayaKalimat": "padat",
+      "deskripsiOtomatis": "Mengikuti pembinaan Tilawatil Qur'an dengan sangat baik.",
+      "deskripsiFinal": "Mengikuti pembinaan Tilawatil Qur'an dengan sangat baik.",
+      "catatanPembina": "",
+      "tanggalUpdate": "2026-12-13"
+    },
+    {
+      "id": "nl-mxm1qy8n-fqci",
+      "santriId": "str-056",
+      "programId": "prg-mxm1drt9-rlk0",
+      "semester": "Ganjil",
+      "tahunAjaran": "2026/2027",
+      "skorIndikator": {
+        "ind-mxm1d7wc-492g": 100,
+        "ind-mxm1d7wc-s3da": 88,
+        "ind-mxm1d7wc-lu4l": 88,
+        "ind-mxm1d7wc-4pxj": 88
+      },
+      "nilaiAkhir": 92,
+      "predikat": "A",
+      "kualifikasiDipilih": "sangat baik",
+      "selectedIndikatorIds": [
+        "ind-mxm1d7wc-492g",
+        "ind-mxm1d7wc-s3da"
+      ],
+      "selectedEventIds": [],
+      "includeKualifikasi": true,
+      "includeIndikator": false,
+      "includeKehadiran": false,
+      "includePengutusan": false,
+      "gayaKalimat": "padat",
+      "deskripsiOtomatis": "Mengikuti pembinaan Tilawatil Qur'an dengan sangat baik.",
+      "deskripsiFinal": "Mengikuti pembinaan Tilawatil Qur'an dengan sangat baik.",
+      "catatanPembina": "",
+      "tanggalUpdate": "2026-12-13"
+    },
+    {
+      "id": "nl-1",
+      "santriId": "str-001",
+      "programId": "prg-1",
+      "semester": "Ganjil",
+      "tahunAjaran": "2026/2027",
+      "skorIndikator": {
+        "ind-101": 95,
+        "ind-102": 92,
+        "ind-103": 94,
+        "ind-104": 89
+      },
+      "nilaiAkhir": 92,
+      "predikat": "A",
+      "kualifikasiDipilih": "sangat baik",
+      "selectedIndikatorIds": [
+        "ind-101",
+        "ind-102"
+      ],
+      "selectedEventIds": [
+        "evt-1"
+      ],
+      "includeKualifikasi": true,
+      "includeIndikator": true,
+      "includeKehadiran": false,
+      "includePengutusan": true,
+      "gayaKalimat": "padat",
+      "deskripsiOtomatis": "Mengikuti pembinaan Karya Tulis Ilmiah & Robotika Santri dengan sangat baik; unggul dalam kehadiran & kedisiplinan riset & penguasaan konsep & metodologi. Diutus mengikuti Madrasah Young Researchers Supercamp (MYRES) 2026 Tingkat Nasional.",
+      "deskripsiFinal": "Mengikuti pembinaan Karya Tulis Ilmiah & Robotika Santri dengan sangat baik; unggul dalam kehadiran & kedisiplinan riset & penguasaan konsep & metodologi. Diutus mengikuti Madrasah Young Researchers Supercamp (MYRES) 2026 Tingkat Nasional.",
+      "catatanPembina": "Pertahankan kepemimpinan tim menuju final MYRES Nasional.",
+      "tanggalUpdate": "2026-12-10"
+    },
+    {
+      "id": "nl-2",
+      "santriId": "str-015",
+      "programId": "prg-2",
+      "semester": "Ganjil",
+      "tahunAjaran": "2026/2027",
+      "skorIndikator": {
+        "ind-201": 94,
+        "ind-202": 90,
+        "ind-203": 95,
+        "ind-204": 96
+      },
+      "nilaiAkhir": 92,
+      "predikat": "A",
+      "kualifikasiDipilih": "sangat baik",
+      "selectedIndikatorIds": [
+        "ind-201",
+        "ind-202"
+      ],
+      "selectedEventIds": [
+        "evt-2"
+      ],
+      "includeKualifikasi": true,
+      "includeIndikator": true,
+      "includeKehadiran": false,
+      "includePengutusan": true,
+      "gayaKalimat": "padat",
+      "deskripsiOtomatis": "Mengikuti pembinaan Tahfidz Intensif & Qiraah Sab'ah dengan sangat baik; unggul dalam ketepatan makhraj & tajwid & kelancaran hafalan & murajaah. Diutus mengikuti MTQ Tingkat Kabupaten Lombok Timur Tingkat Kabupaten.",
+      "deskripsiFinal": "Mengikuti pembinaan Tahfidz Intensif & Qiraah Sab'ah dengan sangat baik; unggul dalam ketepatan makhraj & tajwid & kelancaran hafalan & murajaah. Diutus mengikuti MTQ Tingkat Kabupaten Lombok Timur Tingkat Kabupaten.",
+      "catatanPembina": "Siap mewakili kabupaten pada MTQ tingkat Provinsi.",
+      "tanggalUpdate": "2026-12-10"
+    }
+  ],
+  "riwayatWa": [
+    {
+      "id": "wa-1",
+      "tanggalKirim": "2026-12-09",
+      "santriId": "str-001",
+      "namaWali": "Wali Adwa Rayhan Ayyasi",
+      "noWaWali": "081907112201",
+      "periodeLaporan": "Mingguan",
+      "ringkasanPesan": "Laporan kehadiran 100% & persiapan pengutusan MYRES Nasional.",
+      "statusKirim": "Terkirim via WA"
+    },
+    {
+      "id": "wa-2",
+      "tanggalKirim": "2026-12-09",
+      "santriId": "str-015",
+      "namaWali": "Wali Aqila Widya Ramdhani",
+      "noWaWali": "081907112202",
+      "periodeLaporan": "Rapor Semester",
+      "ringkasanPesan": "Laporan Tahfidz Intensif (Sangat Baik) & keikutsertaan MTQ Kabupaten.",
+      "statusKirim": "Terkirim via WA"
+    }
+  ],
+  "accounts": [
+    {
+      "id": "acc-superadmin",
+      "username": "superadmin",
+      "nama": "Administrator Utama Pesantren",
+      "role": "superadmin",
+      "jabatan": "Superadmin Sistem ARTIC",
+      "passHash": "56c36251a96bf38e53dd2e65d82792203683e7ad1365f7a5290c82b73551ef36",
+      "aktif": true
+    },
+    {
+      "id": "acc-mxm27ii5-cqfv",
+      "username": "direktur",
+      "nama": "M. Helmi Hariadi, S.Si., M.Pd.",
+      "role": "direktur",
+      "jabatan": "Direktur ARTIC",
+      "passHash": "0771e73586fb02435ca0df6ba60f3e7432ee05336d00afdff56751491605b98c",
+      "aktif": true
+    },
+    {
+      "id": "acc-mxm285xd-gft7",
+      "username": "mhhariadi",
+      "nama": "M. Helmi Hariadi, S.Si., M.Pd.",
+      "role": "pembina",
+      "jabatan": "Pembina Ekskul & Prestasi",
+      "pembinaId": "pbn-mxm140t7-3hpz",
+      "passHash": "ebaa230e9a5e9ea50502c6f5a02f96d818952b55f6bc6ed65a6a695b9afdb632",
+      "aktif": true
+    }
+  ]
+}

@@ -1,0 +1,362 @@
+{
+  "entities": {
+    "StaffUser": {
+      "title": "StaffUser",
+      "description": "Authenticated staff user role mapping (superadmin, direktur, pembina) stored by Firebase UID.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "nama": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "role": { "type": "string", "enum": ["superadmin", "pimpinan", "direktur", "pembina"] },
+        "jabatan": { "type": "string", "maxLength": 160 },
+        "pembinaId": { "type": "string", "maxLength": 128 },
+        "aktif": { "type": "boolean" },
+        "updatedAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["uid", "email", "nama", "role", "aktif"]
+    },
+    "StaffInvite": {
+      "title": "StaffInvite",
+      "description": "Trusted invitation mapping a Google email address to an ARTIC staff role.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "nama": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "role": { "type": "string", "enum": ["superadmin", "pimpinan", "direktur", "pembina"] },
+        "jabatan": { "type": "string", "maxLength": 160 },
+        "pembinaId": { "type": "string", "maxLength": 128 },
+        "aktif": { "type": "boolean" },
+        "updatedAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["id", "email", "nama", "role", "aktif"]
+    },
+    "InstitutionSettings": {
+      "title": "InstitutionSettings",
+      "description": "Pondok Pesantren Arrobbani Wanasaba institutional configuration and active semester.",
+      "type": "object",
+      "properties": {
+        "namaPesantren": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "alamatPesantren": { "type": "string", "maxLength": 400 },
+        "namaPimpinan": { "type": "string", "maxLength": 160 },
+        "namaKoordinatorArtic": { "type": "string", "maxLength": 160 },
+        "semesterAktif": { "type": "string", "enum": ["Ganjil", "Genap"] },
+        "tahunAjaranAktif": { "type": "string", "maxLength": 32 },
+        "templateWaMingguan": { "type": "string", "maxLength": 1000 },
+        "templateWaRapor": { "type": "string", "maxLength": 1000 },
+        "showTempCredentials": { "type": "boolean" },
+        "updatedAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["namaPesantren", "semesterAktif", "tahunAjaranAktif"]
+    },
+    "Pembina": {
+      "title": "Pembina",
+      "description": "Full pembina/pelatih record including WhatsApp contact (staff-only due to PII).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "nip": { "type": "string", "maxLength": 64 },
+        "nama": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "bidangKeahlian": { "type": "string", "maxLength": 200 },
+        "peran": { "type": "string", "maxLength": 100 },
+        "noWa": { "type": "string", "maxLength": 32 },
+        "pendidikan": { "type": "string", "maxLength": 160 },
+        "statusAktif": { "type": "boolean" },
+        "programIds": { "type": "array" }
+      },
+      "required": ["id", "nip", "nama", "peran", "statusAktif"]
+    },
+    "PembinaPublic": {
+      "title": "PembinaPublic",
+      "description": "Public non-PII mentor directory profile without phone numbers.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "nama": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "bidangKeahlian": { "type": "string", "maxLength": 200 },
+        "peran": { "type": "string", "maxLength": 100 },
+        "pendidikan": { "type": "string", "maxLength": 160 },
+        "statusAktif": { "type": "boolean" },
+        "programIds": { "type": "array" }
+      },
+      "required": ["id", "nama", "peran", "statusAktif"]
+    },
+    "Program": {
+      "title": "Program",
+      "description": "Pembinaan prestasi or ekstrakurikuler program with weighted assessment indicators.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "kode": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "nama": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "jenis": { "type": "string", "enum": ["pembinaan", "ekstrakurikuler"] },
+        "bidang": { "type": "string", "maxLength": 120 },
+        "deskripsi": { "type": "string", "maxLength": 1500 },
+        "pembinaId": { "type": "string", "maxLength": 128 },
+        "kuota": { "type": "number" },
+        "targetCapaian": { "type": "string", "maxLength": 600 },
+        "statusAktif": { "type": "boolean" },
+        "indikatorPenilaian": { "type": "array" }
+      },
+      "required": ["id", "kode", "nama", "jenis", "bidang", "statusAktif"]
+    },
+    "Santri": {
+      "title": "Santri",
+      "description": "Santri talent profile including guardian contact (staff-only due to PII).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "nis": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "nama": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "jenisKelamin": { "type": "string", "enum": ["Putra", "Putri"] },
+        "kelas": { "type": "string", "maxLength": 64 },
+        "sekolahAsal": { "type": "string", "maxLength": 160 },
+        "asrama": { "type": "string", "maxLength": 120 },
+        "minatBakat": { "type": "array" },
+        "potensiUtama": { "type": "string", "maxLength": 240 },
+        "namaWali": { "type": "string", "maxLength": 160 },
+        "noWaWali": { "type": "string", "maxLength": 32 },
+        "programIds": { "type": "array" },
+        "catatanKhusus": { "type": "string", "maxLength": 1000 }
+      },
+      "required": ["id", "nis", "nama", "jenisKelamin", "kelas"]
+    },
+    "Inovasi": {
+      "title": "Inovasi",
+      "description": "Santri innovation, research, and creative project showcase.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "kodeKarya": { "type": "string", "maxLength": 64 },
+        "judul": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "kategori": { "type": "string", "maxLength": 120 },
+        "deskripsi": { "type": "string", "maxLength": 2000 },
+        "programId": { "type": "string", "maxLength": 128 },
+        "pembinaId": { "type": "string", "maxLength": 128 },
+        "santriIds": { "type": "array" },
+        "tahap": { "type": "string", "enum": ["Ideasi", "Prototipe", "Implementasi", "Kompetisi"] },
+        "tahun": { "type": "string", "maxLength": 16 },
+        "dampakKarya": { "type": "string", "maxLength": 1000 }
+      },
+      "required": ["id", "kodeKarya", "judul", "kategori", "tahap", "tahun"]
+    },
+    "Jadwal": {
+      "title": "Jadwal",
+      "description": "Weekly coaching and extracurricular schedule.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "programId": { "type": "string", "maxLength": 128 },
+        "pembinaId": { "type": "string", "maxLength": 128 },
+        "hari": { "type": "string", "maxLength": 32 },
+        "jamMulai": { "type": "string", "maxLength": 16 },
+        "jamSelesai": { "type": "string", "maxLength": 16 },
+        "lokasi": { "type": "string", "maxLength": 200 },
+        "fokusMateri": { "type": "string", "maxLength": 500 },
+        "frekuensi": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "programId", "hari", "jamMulai", "jamSelesai", "lokasi"]
+    },
+    "Kehadiran": {
+      "title": "Kehadiran",
+      "description": "Session attendance record for a program meeting (staff-only).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tanggal": { "type": "string", "maxLength": 32 },
+        "programId": { "type": "string", "maxLength": 128 },
+        "pembinaId": { "type": "string", "maxLength": 128 },
+        "materiPertemuan": { "type": "string", "maxLength": 600 },
+        "records": { "type": "array" }
+      },
+      "required": ["id", "tanggal", "programId", "materiPertemuan"]
+    },
+    "Perkembangan": {
+      "title": "Perkembangan",
+      "description": "Coaching and progress observation note for a santri (staff-only).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tanggal": { "type": "string", "maxLength": 32 },
+        "santriId": { "type": "string", "maxLength": 128 },
+        "programId": { "type": "string", "maxLength": 128 },
+        "pembinaId": { "type": "string", "maxLength": 128 },
+        "aspekDiamati": { "type": "string", "maxLength": 240 },
+        "levelCapaian": { "type": "string", "maxLength": 100 },
+        "catatan": { "type": "string", "maxLength": 1500 },
+        "tindakLanjut": { "type": "string", "maxLength": 1000 }
+      },
+      "required": ["id", "tanggal", "santriId", "programId", "aspekDiamati", "levelCapaian"]
+    },
+    "Event": {
+      "title": "Event",
+      "description": "Competition, delegation, or internal talent event.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "namaEvent": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "jenis": { "type": "string", "maxLength": 64 },
+        "penyelenggara": { "type": "string", "maxLength": 200 },
+        "jenisPenyelenggara": { "type": "string", "maxLength": 100 },
+        "tingkat": { "type": "string", "maxLength": 64 },
+        "tanggalMulai": { "type": "string", "maxLength": 32 },
+        "tanggalSelesai": { "type": "string", "maxLength": 32 },
+        "lokasi": { "type": "string", "maxLength": 240 },
+        "programId": { "type": "string", "maxLength": 128 },
+        "delegasiSantriIds": { "type": "array" },
+        "pembinaPendampingId": { "type": "string", "maxLength": 128 },
+        "pembinaIds": { "type": "array" },
+        "status": { "type": "string", "enum": ["Terjadwal", "Persiapan", "Berlangsung", "Selesai"] },
+        "targetHasil": { "type": "string", "maxLength": 400 },
+        "deskripsi": { "type": "string", "maxLength": 1500 },
+        "tampilDiPublik": { "type": "boolean" }
+      },
+      "required": ["id", "namaEvent", "jenis", "tingkat", "tanggalMulai", "status"]
+    },
+    "Prestasi": {
+      "title": "Prestasi",
+      "description": "Verified santri competition achievement and certificate record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "santriId": { "type": "string", "maxLength": 128 },
+        "eventId": { "type": "string", "maxLength": 128 },
+        "programId": { "type": "string", "maxLength": 128 },
+        "pembinaId": { "type": "string", "maxLength": 128 },
+        "judulPrestasi": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "peringkat": { "type": "string", "maxLength": 80 },
+        "tingkat": { "type": "string", "maxLength": 64 },
+        "kategori": { "type": "string", "maxLength": 120 },
+        "penyelenggara": { "type": "string", "maxLength": 200 },
+        "jenisPenyelenggara": { "type": "string", "maxLength": 100 },
+        "tanggal": { "type": "string", "maxLength": 32 },
+        "noSertifikat": { "type": "string", "maxLength": 120 }
+      },
+      "required": ["id", "santriId", "judulPrestasi", "peringkat", "tingkat", "tanggal"]
+    },
+    "Penilaian": {
+      "title": "Penilaian",
+      "description": "Semester indicator scoring and automated rapor description (staff-only).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "santriId": { "type": "string", "maxLength": 128 },
+        "programId": { "type": "string", "maxLength": 128 },
+        "semester": { "type": "string", "enum": ["Ganjil", "Genap"] },
+        "tahunAjaran": { "type": "string", "maxLength": 32 },
+        "skorIndikator": { "type": "object" },
+        "nilaiAkhir": { "type": "number" },
+        "predikat": { "type": "string", "enum": ["A", "B", "C", "D"] },
+        "kualifikasiDipilih": { "type": "string", "maxLength": 40 },
+        "selectedIndikatorIds": { "type": "array" },
+        "selectedEventIds": { "type": "array" },
+        "includeKualifikasi": { "type": "boolean" },
+        "includeIndikator": { "type": "boolean" },
+        "includeKehadiran": { "type": "boolean" },
+        "includePengutusan": { "type": "boolean" },
+        "gayaKalimat": { "type": "string", "enum": ["padat", "naratif"] },
+        "deskripsiOtomatis": { "type": "string", "maxLength": 2000 },
+        "deskripsiFinal": { "type": "string", "maxLength": 2000 },
+        "catatanPembina": { "type": "string", "maxLength": 1000 },
+        "tanggalUpdate": { "type": "string", "maxLength": 32 }
+      },
+      "required": ["id", "santriId", "programId", "semester", "tahunAjaran", "nilaiAkhir", "predikat"]
+    },
+    "RiwayatWa": {
+      "title": "RiwayatWa",
+      "description": "WhatsApp guardian report history log (staff-only due to PII).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tanggalKirim": { "type": "string", "maxLength": 32 },
+        "santriId": { "type": "string", "maxLength": 128 },
+        "namaWali": { "type": "string", "maxLength": 160 },
+        "noWaWali": { "type": "string", "maxLength": 32 },
+        "periodeLaporan": { "type": "string", "maxLength": 64 },
+        "ringkasanPesan": { "type": "string", "maxLength": 1500 },
+        "statusKirim": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "tanggalKirim", "santriId", "namaWali", "periodeLaporan", "statusKirim"]
+    },
+    "PublicMetadata": {
+      "title": "PublicMetadata",
+      "description": "Aggregate non-PII metrics and cloud seed sentinel for ARTIC.",
+      "type": "object",
+      "properties": {
+        "seeded": { "type": "boolean" },
+        "totalSantri": { "type": "number" },
+        "totalPutra": { "type": "number" },
+        "totalPutri": { "type": "number" },
+        "seededAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["seeded", "totalSantri"]
+    }
+  },
+  "firestore": {
+    "/staffUsers/{uid}": {
+      "schema": { "$ref": "#/entities/StaffUser" },
+      "description": "Authenticated staff accounts and RBAC roles keyed by Firebase Auth UID."
+    },
+    "/staffInvites/{inviteId}": {
+      "schema": { "$ref": "#/entities/StaffInvite" },
+      "description": "Admin-managed role invitations keyed by normalized email identifier."
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/InstitutionSettings" },
+      "description": "Pesantren institutional configuration and WA templates."
+    },
+    "/pembina/{pembinaId}": {
+      "schema": { "$ref": "#/entities/Pembina" },
+      "description": "Full mentor and coach records (PII protected)."
+    },
+    "/pembinaPublic/{pembinaId}": {
+      "schema": { "$ref": "#/entities/PembinaPublic" },
+      "description": "Public mentor directory without WhatsApp numbers."
+    },
+    "/programs/{programId}": {
+      "schema": { "$ref": "#/entities/Program" },
+      "description": "Talent coaching and extracurricular programs."
+    },
+    "/santri/{santriId}": {
+      "schema": { "$ref": "#/entities/Santri" },
+      "description": "Santri talent profiles and guardian contacts (PII protected)."
+    },
+    "/inovasi/{inovasiId}": {
+      "schema": { "$ref": "#/entities/Inovasi" },
+      "description": "Santri research and innovation portfolio."
+    },
+    "/jadwal/{jadwalId}": {
+      "schema": { "$ref": "#/entities/Jadwal" },
+      "description": "Weekly coaching schedules."
+    },
+    "/kehadiran/{kehadiranId}": {
+      "schema": { "$ref": "#/entities/Kehadiran" },
+      "description": "Session attendance records (staff-only)."
+    },
+    "/perkembangan/{perkembanganId}": {
+      "schema": { "$ref": "#/entities/Perkembangan" },
+      "description": "Coaching progress observations (staff-only)."
+    },
+    "/events/{eventId}": {
+      "schema": { "$ref": "#/entities/Event" },
+      "description": "Competitions, delegations, and pondok events."
+    },
+    "/prestasi/{prestasiId}": {
+      "schema": { "$ref": "#/entities/Prestasi" },
+      "description": "Achievement and certificate records."
+    },
+    "/penilaian/{penilaianId}": {
+      "schema": { "$ref": "#/entities/Penilaian" },
+      "description": "Semester indicator grades and rapor narratives (staff-only)."
+    },
+    "/riwayatWa/{riwayatId}": {
+      "schema": { "$ref": "#/entities/RiwayatWa" },
+      "description": "WhatsApp guardian communication log (staff-only)."
+    },
+    "/metadata/{docId}": {
+      "schema": { "$ref": "#/entities/PublicMetadata" },
+      "description": "Non-PII aggregate stats and seed sentinel."
+    }
+  }
+}

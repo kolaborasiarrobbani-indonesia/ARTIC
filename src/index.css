@@ -1,0 +1,212 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  body {
+    font-family: var(--font-sans);
+    background-color: #ffffff;
+    color: #0f172a;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@keyframes waveFlowSlow {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes waveFlowReverse {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes waveBob {
+  0%, 100% {
+    transform: translate3d(0, 0px, 0);
+  }
+  50% {
+    transform: translate3d(0, -4px, 0);
+  }
+}
+
+@keyframes galaxyNebulaDrift {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.72;
+  }
+  50% {
+    transform: translate3d(-18px, 6px, 0) scale(1.06);
+    opacity: 0.96;
+  }
+}
+
+@keyframes galaxyDustPan {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes starTwinkle {
+  0%, 100% {
+    opacity: 0.25;
+    transform: scale(0.8);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.25);
+  }
+}
+
+@keyframes shootingStar {
+  0% {
+    transform: translate3d(140px, -40px, 0) rotate(-22deg) scaleX(0.4);
+    opacity: 0;
+  }
+  8% {
+    opacity: 0.9;
+  }
+  26% {
+    transform: translate3d(-240px, 90px, 0) rotate(-22deg) scaleX(1.1);
+    opacity: 0;
+  }
+  100% {
+    transform: translate3d(-240px, 90px, 0) rotate(-22deg) scaleX(1.1);
+    opacity: 0;
+  }
+}
+
+@keyframes articFloat {
+  0%, 100% {
+    transform: translate3d(0, 0px, 0);
+  }
+  50% {
+    transform: translate3d(0, -5px, 0);
+  }
+}
+
+@keyframes articOrbitSpin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes articShimmer {
+  0% {
+    transform: translateX(-140%) skewX(-18deg);
+  }
+  45%, 100% {
+    transform: translateX(240%) skewX(-18deg);
+  }
+}
+
+.animate-wave-slow {
+  animation: waveFlowSlow 16s linear infinite;
+}
+
+.animate-wave-medium {
+  animation: waveFlowReverse 11s linear infinite;
+}
+
+.animate-wave-fast {
+  animation: waveFlowSlow 8s linear infinite;
+}
+
+.animate-wave-bob {
+  animation: waveBob 5s ease-in-out infinite;
+}
+
+.animate-galaxy-nebula {
+  animation: galaxyNebulaDrift 14s ease-in-out infinite;
+}
+
+.animate-galaxy-pan {
+  animation: galaxyDustPan 42s linear infinite;
+}
+
+.animate-star-twinkle {
+  animation: starTwinkle var(--twinkle-duration, 3.6s) ease-in-out var(--twinkle-delay, 0s) infinite;
+}
+
+.animate-shooting-star {
+  animation: shootingStar 9s ease-out infinite;
+}
+
+.animate-artic-float {
+  animation: articFloat 4.6s ease-in-out infinite;
+}
+
+.animate-artic-orbit {
+  animation: articOrbitSpin 22s linear infinite;
+}
+
+.animate-artic-orbit-reverse {
+  animation: articOrbitSpin 32s linear infinite reverse;
+}
+
+.animate-artic-shimmer {
+  animation: articShimmer 4.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-wave-slow,
+  .animate-wave-medium,
+  .animate-wave-fast,
+  .animate-wave-bob,
+  .animate-galaxy-nebula,
+  .animate-galaxy-pan,
+  .animate-star-twinkle,
+  .animate-shooting-star,
+  .animate-artic-float,
+  .animate-artic-orbit,
+  .animate-artic-orbit-reverse,
+  .animate-artic-shimmer {
+    animation: none !important;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+
+  .print-container {
+    box-shadow: none !important;
+    border: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+  }
+}

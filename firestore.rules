@@ -1,0 +1,574 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 4.1: Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ==================== PRIMITIVES & IDENTITY ====================
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerifiedUser() && 'email' in request.auth.token && request.auth.token.email.lower() == 'kolaborasiarrobbani@gmail.com';
+    }
+
+    function staffUserExists() {
+      return isVerifiedUser() && exists(/databases/$(database)/documents/staffUsers/$(request.auth.uid));
+    }
+
+    function staffUserData() {
+      return get(/databases/$(database)/documents/staffUsers/$(request.auth.uid)).data;
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin() || (
+        staffUserExists() &&
+        staffUserData().aktif == true &&
+        staffUserData().role == 'superadmin'
+      );
+    }
+
+    function isAdminOrDirector() {
+      return isAdmin() || (
+        staffUserExists() &&
+        staffUserData().aktif == true &&
+        staffUserData().role in ['pimpinan', 'direktur']
+      );
+    }
+
+    function isVerifiedStaff() {
+      return isAdmin() || (
+        staffUserExists() &&
+        staffUserData().aktif == true &&
+        staffUserData().role in ['superadmin', 'pimpinan', 'direktur', 'pembina']
+      );
+    }
+
+    function isBoundedString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isOptionalString(data, field, maxLen) {
+      return !(field in data) || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isBoundedList(val, maxLen) {
+      return val is list && val.size() <= maxLen;
+    }
+
+    // ==================== ENTITY VALIDATORS ====================
+    function isValidStaffUser(data) {
+      return data.keys().hasAll(['uid', 'email', 'nama', 'role', 'aktif']) &&
+        data.keys().hasOnly(['uid', 'email', 'nama', 'role', 'jabatan', 'pembinaId', 'aktif', 'updatedAt']) &&
+        isValidId(data.uid) &&
+        isBoundedString(data.email, 3, 160) &&
+        isBoundedString(data.nama, 1, 160) &&
+        data.role in ['superadmin', 'pimpinan', 'direktur', 'pembina'] &&
+        data.aktif is bool &&
+        isOptionalString(data, 'jabatan', 160) &&
+        isOptionalString(data, 'pembinaId', 128) &&
+        isOptionalString(data, 'updatedAt', 40);
+    }
+
+    function isValidStaffInvite(data) {
+      return data.keys().hasAll(['id', 'email', 'nama', 'role', 'aktif']) &&
+        data.keys().hasOnly(['id', 'email', 'nama', 'role', 'jabatan', 'pembinaId', 'aktif', 'updatedAt']) &&
+        isValidId(data.id) &&
+        isBoundedString(data.email, 3, 160) &&
+        isBoundedString(data.nama, 1, 160) &&
+        data.role in ['superadmin', 'pimpinan', 'direktur', 'pembina'] &&
+        data.aktif is bool &&
+        isOptionalString(data, 'jabatan', 160) &&
+        isOptionalString(data, 'pembinaId', 128) &&
+        isOptionalString(data, 'updatedAt', 40);
+    }
+
+    function isValidSettings(data) {
+      return data.keys().hasAll(['namaPesantren', 'semesterAktif', 'tahunAjaranAktif']) &&
+        data.keys().hasOnly([
+          'namaPesantren', 'alamatPesantren', 'namaPimpinan', 'namaKoordinatorArtic',
+          'semesterAktif', 'tahunAjaranAktif', 'templateWaMingguan', 'templateWaRapor',
+          'showTempCredentials', 'updatedAt'
+        ]) &&
+        isBoundedString(data.namaPesantren, 1, 200) &&
+        data.semesterAktif in ['Ganjil', 'Genap'] &&
+        isBoundedString(data.tahunAjaranAktif, 4, 32) &&
+        isOptionalString(data, 'alamatPesantren', 400) &&
+        isOptionalString(data, 'namaPimpinan', 160) &&
+        isOptionalString(data, 'namaKoordinatorArtic', 160) &&
+        isOptionalString(data, 'templateWaMingguan', 1000) &&
+        isOptionalString(data, 'templateWaRapor', 1000) &&
+        (!('showTempCredentials' in data) || data.showTempCredentials is bool) &&
+        isOptionalString(data, 'updatedAt', 40);
+    }
+
+    function isValidPembina(data) {
+      return data.keys().hasAll(['id', 'nip', 'nama', 'peran', 'statusAktif']) &&
+        data.keys().hasOnly(['id', 'nip', 'nama', 'bidangKeahlian', 'peran', 'noWa', 'pendidikan', 'statusAktif', 'programIds']) &&
+        isValidId(data.id) &&
+        isBoundedString(data.nip, 1, 64) &&
+        isBoundedString(data.nama, 1, 160) &&
+        isBoundedString(data.peran, 1, 100) &&
+        data.statusAktif is bool &&
+        isOptionalString(data, 'bidangKeahlian', 200) &&
+        isOptionalString(data, 'noWa', 32) &&
+        isOptionalString(data, 'pendidikan', 160) &&
+        (!('programIds' in data) || (isBoundedList(data.programIds, 25) && (data.programIds.size() == 0 || data.programIds[0] is string)));
+    }
+
+    function isValidPembinaPublic(data) {
+      return data.keys().hasAll(['id', 'nama', 'peran', 'statusAktif']) &&
+        data.keys().hasOnly(['id', 'nama', 'bidangKeahlian', 'peran', 'pendidikan', 'statusAktif', 'programIds']) &&
+        isValidId(data.id) &&
+        isBoundedString(data.nama, 1, 160) &&
+        isBoundedString(data.peran, 1, 100) &&
+        data.statusAktif is bool &&
+        isOptionalString(data, 'bidangKeahlian', 200) &&
+        isOptionalString(data, 'pendidikan', 160) &&
+        (!('programIds' in data) || (isBoundedList(data.programIds, 25) && (data.programIds.size() == 0 || data.programIds[0] is string)));
+    }
+
+    function isValidProgram(data) {
+      return data.keys().hasAll(['id', 'kode', 'nama', 'jenis', 'bidang', 'statusAktif']) &&
+        data.keys().hasOnly(['id', 'kode', 'nama', 'jenis', 'bidang', 'deskripsi', 'pembinaId', 'kuota', 'targetCapaian', 'statusAktif', 'indikatorPenilaian']) &&
+        isValidId(data.id) &&
+        isBoundedString(data.kode, 1, 40) &&
+        isBoundedString(data.nama, 1, 200) &&
+        data.jenis in ['pembinaan', 'ekstrakurikuler'] &&
+        isBoundedString(data.bidang, 1, 120) &&
+        data.statusAktif is bool &&
+        isOptionalString(data, 'deskripsi', 1500) &&
+        isOptionalString(data, 'pembinaId', 128) &&
+        (!('kuota' in data) || (data.kuota is number && data.kuota >= 0 && data.kuota <= 1000)) &&
+        isOptionalString(data, 'targetCapaian', 600) &&
+        (!('indikatorPenilaian' in data) || (isBoundedList(data.indikatorPenilaian, 20) && (data.indikatorPenilaian.size() == 0 || data.indikatorPenilaian[0] is map)));
+    }
+
+    function isValidSantri(data) {
+      return data.keys().hasAll(['id', 'nis', 'nama', 'jenisKelamin', 'kelas']) &&
+        data.keys().hasOnly([
+          'id', 'nis', 'nama', 'jenisKelamin', 'kelas', 'sekolahAsal', 'asrama',
+          'minatBakat', 'potensiUtama', 'namaWali', 'noWaWali', 'programIds', 'catatanKhusus'
+        ]) &&
+        isValidId(data.id) &&
+        isBoundedString(data.nis, 1, 40) &&
+        isBoundedString(data.nama, 1, 160) &&
+        data.jenisKelamin in ['Putra', 'Putri'] &&
+        isBoundedString(data.kelas, 1, 64) &&
+        isOptionalString(data, 'sekolahAsal', 160) &&
+        isOptionalString(data, 'asrama', 120) &&
+        (!('minatBakat' in data) || (isBoundedList(data.minatBakat, 20) && (data.minatBakat.size() == 0 || data.minatBakat[0] is string))) &&
+        isOptionalString(data, 'potensiUtama', 240) &&
+        isOptionalString(data, 'namaWali', 160) &&
+        isOptionalString(data, 'noWaWali', 32) &&
+        (!('programIds' in data) || (isBoundedList(data.programIds, 25) && (data.programIds.size() == 0 || data.programIds[0] is string))) &&
+        isOptionalString(data, 'catatanKhusus', 1000);
+    }
+
+    function isValidInovasi(data) {
+      return data.keys().hasAll(['id', 'kodeKarya', 'judul', 'kategori', 'tahap', 'tahun']) &&
+        data.keys().hasOnly([
+          'id', 'kodeKarya', 'judul', 'kategori', 'deskripsi', 'programId',
+          'pembinaId', 'santriIds', 'tahap', 'tahun', 'dampakKarya'
+        ]) &&
+        isValidId(data.id) &&
+        isBoundedString(data.kodeKarya, 1, 64) &&
+        isBoundedString(data.judul, 1, 240) &&
+        isBoundedString(data.kategori, 1, 120) &&
+        data.tahap in ['Ideasi', 'Prototipe', 'Implementasi', 'Kompetisi'] &&
+        isBoundedString(data.tahun, 4, 16) &&
+        isOptionalString(data, 'deskripsi', 2000) &&
+        isOptionalString(data, 'programId', 128) &&
+        isOptionalString(data, 'pembinaId', 128) &&
+        (!('santriIds' in data) || (isBoundedList(data.santriIds, 30) && (data.santriIds.size() == 0 || data.santriIds[0] is string))) &&
+        isOptionalString(data, 'dampakKarya', 1000);
+    }
+
+    function isValidJadwal(data) {
+      return data.keys().hasAll(['id', 'programId', 'hari', 'jamMulai', 'jamSelesai', 'lokasi']) &&
+        data.keys().hasOnly(['id', 'programId', 'pembinaId', 'hari', 'jamMulai', 'jamSelesai', 'lokasi', 'fokusMateri', 'frekuensi']) &&
+        isValidId(data.id) &&
+        isBoundedString(data.programId, 1, 128) &&
+        isBoundedString(data.hari, 1, 32) &&
+        isBoundedString(data.jamMulai, 1, 16) &&
+        isBoundedString(data.jamSelesai, 1, 16) &&
+        isBoundedString(data.lokasi, 1, 200) &&
+        isOptionalString(data, 'pembinaId', 128) &&
+        isOptionalString(data, 'fokusMateri', 500) &&
+        isOptionalString(data, 'frekuensi', 64);
+    }
+
+    function isValidKehadiran(data) {
+      return data.keys().hasAll(['id', 'tanggal', 'programId', 'materiPertemuan']) &&
+        data.keys().hasOnly(['id', 'tanggal', 'programId', 'pembinaId', 'materiPertemuan', 'records']) &&
+        isValidId(data.id) &&
+        isBoundedString(data.tanggal, 4, 32) &&
+        isBoundedString(data.programId, 1, 128) &&
+        isBoundedString(data.materiPertemuan, 0, 600) &&
+        isOptionalString(data, 'pembinaId', 128) &&
+        (!('records' in data) || (isBoundedList(data.records, 200) && (data.records.size() == 0 || data.records[0] is map)));
+    }
+
+    function isValidPerkembangan(data) {
+      return data.keys().hasAll(['id', 'tanggal', 'santriId', 'programId', 'aspekDiamati', 'levelCapaian']) &&
+        data.keys().hasOnly(['id', 'tanggal', 'santriId', 'programId', 'pembinaId', 'aspekDiamati', 'levelCapaian', 'catatan', 'tindakLanjut']) &&
+        isValidId(data.id) &&
+        isBoundedString(data.tanggal, 4, 32) &&
+        isBoundedString(data.santriId, 1, 128) &&
+        isBoundedString(data.programId, 1, 128) &&
+        isBoundedString(data.aspekDiamati, 1, 240) &&
+        isBoundedString(data.levelCapaian, 1, 100) &&
+        isOptionalString(data, 'pembinaId', 128) &&
+        isOptionalString(data, 'catatan', 1500) &&
+        isOptionalString(data, 'tindakLanjut', 1000);
+    }
+
+    function isValidEvent(data) {
+      return data.keys().hasAll(['id', 'namaEvent', 'jenis', 'tingkat', 'tanggalMulai', 'status']) &&
+        data.keys().hasOnly([
+          'id', 'namaEvent', 'jenis', 'penyelenggara', 'jenisPenyelenggara', 'tingkat',
+          'tanggalMulai', 'tanggalSelesai', 'lokasi', 'programId', 'delegasiSantriIds',
+          'pembinaPendampingId', 'pembinaIds', 'status', 'targetHasil', 'deskripsi', 'tampilDiPublik'
+        ]) &&
+        isValidId(data.id) &&
+        isBoundedString(data.namaEvent, 1, 240) &&
+        isBoundedString(data.jenis, 1, 64) &&
+        isBoundedString(data.tingkat, 1, 64) &&
+        isBoundedString(data.tanggalMulai, 4, 32) &&
+        data.status in ['Terjadwal', 'Persiapan', 'Berlangsung', 'Selesai'] &&
+        isOptionalString(data, 'penyelenggara', 200) &&
+        isOptionalString(data, 'jenisPenyelenggara', 100) &&
+        isOptionalString(data, 'tanggalSelesai', 32) &&
+        isOptionalString(data, 'lokasi', 240) &&
+        isOptionalString(data, 'programId', 128) &&
+        (!('delegasiSantriIds' in data) || (isBoundedList(data.delegasiSantriIds, 100) && (data.delegasiSantriIds.size() == 0 || data.delegasiSantriIds[0] is string))) &&
+        isOptionalString(data, 'pembinaPendampingId', 128) &&
+        (!('pembinaIds' in data) || (isBoundedList(data.pembinaIds, 30) && (data.pembinaIds.size() == 0 || data.pembinaIds[0] is string))) &&
+        isOptionalString(data, 'targetHasil', 400) &&
+        isOptionalString(data, 'deskripsi', 1500) &&
+        (!('tampilDiPublik' in data) || data.tampilDiPublik is bool);
+    }
+
+    function isValidPrestasi(data) {
+      return data.keys().hasAll(['id', 'santriId', 'judulPrestasi', 'peringkat', 'tingkat', 'tanggal']) &&
+        data.keys().hasOnly([
+          'id', 'santriId', 'eventId', 'programId', 'pembinaId', 'judulPrestasi',
+          'peringkat', 'tingkat', 'kategori', 'penyelenggara', 'jenisPenyelenggara',
+          'tanggal', 'noSertifikat'
+        ]) &&
+        isValidId(data.id) &&
+        isBoundedString(data.santriId, 1, 128) &&
+        isBoundedString(data.judulPrestasi, 1, 240) &&
+        isBoundedString(data.peringkat, 1, 80) &&
+        isBoundedString(data.tingkat, 1, 64) &&
+        isBoundedString(data.tanggal, 4, 32) &&
+        isOptionalString(data, 'eventId', 128) &&
+        isOptionalString(data, 'programId', 128) &&
+        isOptionalString(data, 'pembinaId', 128) &&
+        isOptionalString(data, 'kategori', 120) &&
+        isOptionalString(data, 'penyelenggara', 200) &&
+        isOptionalString(data, 'jenisPenyelenggara', 100) &&
+        isOptionalString(data, 'noSertifikat', 120);
+    }
+
+    function isValidPenilaian(data) {
+      return data.keys().hasAll(['id', 'santriId', 'programId', 'semester', 'tahunAjaran', 'nilaiAkhir', 'predikat']) &&
+        data.keys().hasOnly([
+          'id', 'santriId', 'programId', 'semester', 'tahunAjaran', 'skorIndikator',
+          'nilaiAkhir', 'predikat', 'kualifikasiDipilih', 'selectedIndikatorIds',
+          'selectedEventIds', 'includeKualifikasi', 'includeIndikator', 'includeKehadiran',
+          'includePengutusan', 'gayaKalimat', 'deskripsiOtomatis', 'deskripsiFinal',
+          'catatanPembina', 'tanggalUpdate'
+        ]) &&
+        isValidId(data.id) &&
+        isBoundedString(data.santriId, 1, 128) &&
+        isBoundedString(data.programId, 1, 128) &&
+        data.semester in ['Ganjil', 'Genap'] &&
+        isBoundedString(data.tahunAjaran, 4, 32) &&
+        data.nilaiAkhir is number && data.nilaiAkhir >= 0 && data.nilaiAkhir <= 100 &&
+        data.predikat in ['A', 'B', 'C', 'D'] &&
+        (!('skorIndikator' in data) || data.skorIndikator is map) &&
+        isOptionalString(data, 'kualifikasiDipilih', 40) &&
+        (!('selectedIndikatorIds' in data) || (isBoundedList(data.selectedIndikatorIds, 20) && (data.selectedIndikatorIds.size() == 0 || data.selectedIndikatorIds[0] is string))) &&
+        (!('selectedEventIds' in data) || (isBoundedList(data.selectedEventIds, 20) && (data.selectedEventIds.size() == 0 || data.selectedEventIds[0] is string))) &&
+        (!('includeKualifikasi' in data) || data.includeKualifikasi is bool) &&
+        (!('includeIndikator' in data) || data.includeIndikator is bool) &&
+        (!('includeKehadiran' in data) || data.includeKehadiran is bool) &&
+        (!('includePengutusan' in data) || data.includePengutusan is bool) &&
+        (!('gayaKalimat' in data) || data.gayaKalimat in ['padat', 'naratif']) &&
+        isOptionalString(data, 'deskripsiOtomatis', 2000) &&
+        isOptionalString(data, 'deskripsiFinal', 2000) &&
+        isOptionalString(data, 'catatanPembina', 1000) &&
+        isOptionalString(data, 'tanggalUpdate', 32);
+    }
+
+    function isValidRiwayatWa(data) {
+      return data.keys().hasAll(['id', 'tanggalKirim', 'santriId', 'namaWali', 'periodeLaporan', 'statusKirim']) &&
+        data.keys().hasOnly(['id', 'tanggalKirim', 'santriId', 'namaWali', 'noWaWali', 'periodeLaporan', 'ringkasanPesan', 'statusKirim']) &&
+        isValidId(data.id) &&
+        isBoundedString(data.tanggalKirim, 4, 32) &&
+        isBoundedString(data.santriId, 1, 128) &&
+        isBoundedString(data.namaWali, 1, 160) &&
+        isBoundedString(data.periodeLaporan, 1, 64) &&
+        isBoundedString(data.statusKirim, 1, 64) &&
+        isOptionalString(data, 'noWaWali', 32) &&
+        isOptionalString(data, 'ringkasanPesan', 1500);
+    }
+
+    function isValidMetadata(data) {
+      return data.keys().hasAll(['seeded', 'totalSantri']) &&
+        data.keys().hasOnly(['seeded', 'totalSantri', 'totalPutra', 'totalPutri', 'seededAt']) &&
+        data.seeded is bool &&
+        data.totalSantri is number && data.totalSantri >= 0 && data.totalSantri <= 50000 &&
+        (!('totalPutra' in data) || data.totalPutra is number) &&
+        (!('totalPutri' in data) || data.totalPutri is number) &&
+        isOptionalString(data, 'seededAt', 64);
+    }
+
+    // ==================== COLLECTION MATCH BLOCKS ====================
+
+    function inviteDocIdForAuth() {
+      return request.auth.token.email.lower().replace('[^a-z0-9]', '_');
+    }
+
+    function hasMatchingActiveInvite(data) {
+      let invPath = /databases/$(database)/documents/staffInvites/$(inviteDocIdForAuth());
+      return exists(invPath) &&
+        get(invPath).data.aktif == true &&
+        get(invPath).data.email.lower() == request.auth.token.email.lower() &&
+        data.uid == request.auth.uid &&
+        data.email.lower() == request.auth.token.email.lower() &&
+        data.role == get(invPath).data.role &&
+        data.aktif == true;
+    }
+
+    match /staffUsers/{uid} {
+      allow get: if isValidId(uid) && isVerifiedUser() && (request.auth.uid == uid || isAdminOrDirector());
+      allow list: if isAdminOrDirector();
+      allow create: if isValidId(uid) && isVerifiedUser() && isValidStaffUser(incoming()) && (
+        isAdmin() ||
+        (request.auth.uid == uid && isBootstrappedAdmin() && incoming().uid == uid) ||
+        (request.auth.uid == uid && hasMatchingActiveInvite(incoming()))
+      );
+      allow update: if isValidId(uid) && isValidStaffUser(incoming()) && (
+        isAdmin() ||
+        (isVerifiedUser() && request.auth.uid == uid &&
+         incoming().diff(existing()).affectedKeys().hasOnly(['nama', 'updatedAt']) &&
+         incoming().uid == existing().uid &&
+         incoming().role == existing().role &&
+         incoming().aktif == existing().aktif)
+      );
+      allow delete: if isValidId(uid) && isAdmin();
+    }
+
+    match /staffInvites/{inviteId} {
+      allow get: if isValidId(inviteId) && isVerifiedUser() && (
+        isAdminOrDirector() || inviteId == inviteDocIdForAuth()
+      );
+      allow list: if isAdminOrDirector();
+      allow create: if isValidId(inviteId) && isAdmin() && isValidStaffInvite(incoming());
+      allow update: if isValidId(inviteId) && isAdmin() && isValidStaffInvite(incoming()) &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['nama', 'role', 'jabatan', 'pembinaId', 'aktif', 'updatedAt']);
+      allow delete: if isValidId(inviteId) && isAdmin();
+    }
+
+    match /settings/{settingId} {
+      allow get: if isValidId(settingId) && settingId == 'main' && isVerifiedStaff();
+      allow list: if isVerifiedStaff();
+      allow create: if isValidId(settingId) && isAdminOrDirector() && isValidSettings(incoming());
+      allow update: if isValidId(settingId) && isValidSettings(incoming()) && (
+        isAdminOrDirector() &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'namaPesantren', 'alamatPesantren', 'namaPimpinan', 'namaKoordinatorArtic',
+          'semesterAktif', 'tahunAjaranAktif', 'templateWaMingguan', 'templateWaRapor',
+          'showTempCredentials', 'updatedAt'
+        ]) &&
+        (!('showTempCredentials' in incoming().diff(existing()).affectedKeys()) || isAdmin())
+      );
+      allow delete: if isValidId(settingId) && isAdmin();
+    }
+
+    match /pembina/{pembinaId} {
+      allow get: if isValidId(pembinaId) && isVerifiedStaff();
+      allow list: if isVerifiedStaff();
+      allow create: if isValidId(pembinaId) && isAdminOrDirector() && isValidPembina(incoming()) && incoming().id == pembinaId;
+      allow update: if isValidId(pembinaId) && isValidPembina(incoming()) && isAdminOrDirector() &&
+        incoming().id == existing().id &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'nip', 'nama', 'bidangKeahlian', 'peran', 'noWa', 'pendidikan', 'statusAktif', 'programIds'
+        ]);
+      allow delete: if isValidId(pembinaId) && isAdmin();
+    }
+
+    match /pembinaPublic/{pembinaId} {
+      allow get: if isValidId(pembinaId) && isVerifiedStaff();
+      allow list: if isVerifiedStaff();
+      allow create: if isValidId(pembinaId) && isAdminOrDirector() && isValidPembinaPublic(incoming()) && incoming().id == pembinaId;
+      allow update: if isValidId(pembinaId) && isValidPembinaPublic(incoming()) && isAdminOrDirector() &&
+        incoming().id == existing().id &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'nama', 'bidangKeahlian', 'peran', 'pendidikan', 'statusAktif', 'programIds'
+        ]);
+      allow delete: if isValidId(pembinaId) && isAdmin();
+    }
+
+    match /programs/{programId} {
+      allow get: if isValidId(programId) && isVerifiedStaff();
+      allow list: if isVerifiedStaff();
+      allow create: if isValidId(programId) && isVerifiedStaff() && isValidProgram(incoming()) && incoming().id == programId;
+      allow update: if isValidId(programId) && isValidProgram(incoming()) && isVerifiedStaff() &&
+        incoming().id == existing().id &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'kode', 'nama', 'jenis', 'bidang', 'deskripsi', 'pembinaId', 'kuota', 'targetCapaian', 'statusAktif', 'indikatorPenilaian'
+        ]);
+      allow delete: if isValidId(programId) && isAdminOrDirector();
+    }
+
+    match /santri/{santriId} {
+      allow get: if isValidId(santriId) && isVerifiedStaff();
+      allow list: if isVerifiedStaff();
+      allow create: if isValidId(santriId) && isVerifiedStaff() && isValidSantri(incoming()) && incoming().id == santriId;
+      allow update: if isValidId(santriId) && isValidSantri(incoming()) && isVerifiedStaff() &&
+        incoming().id == existing().id &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'nis', 'nama', 'jenisKelamin', 'kelas', 'sekolahAsal', 'asrama',
+          'minatBakat', 'potensiUtama', 'namaWali', 'noWaWali', 'programIds', 'catatanKhusus'
+        ]);
+      allow delete: if isValidId(santriId) && isAdminOrDirector();
+    }
+
+    match /inovasi/{inovasiId} {
+      allow get: if isValidId(inovasiId) && isVerifiedStaff();
+      allow list: if isVerifiedStaff();
+      allow create: if isValidId(inovasiId) && isVerifiedStaff() && isValidInovasi(incoming()) && incoming().id == inovasiId;
+      allow update: if isValidId(inovasiId) && isValidInovasi(incoming()) && isVerifiedStaff() &&
+        incoming().id == existing().id &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'kodeKarya', 'judul', 'kategori', 'deskripsi', 'programId', 'pembinaId', 'santriIds', 'tahap', 'tahun', 'dampakKarya'
+        ]);
+      allow delete: if isValidId(inovasiId) && isAdminOrDirector();
+    }
+
+    match /jadwal/{jadwalId} {
+      allow get: if isValidId(jadwalId) && isVerifiedStaff();
+      allow list: if isVerifiedStaff();
+      allow create: if isValidId(jadwalId) && isVerifiedStaff() && isValidJadwal(incoming()) && incoming().id == jadwalId;
+      allow update: if isValidId(jadwalId) && isValidJadwal(incoming()) && isVerifiedStaff() &&
+        incoming().id == existing().id &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'programId', 'pembinaId', 'hari', 'jamMulai', 'jamSelesai', 'lokasi', 'fokusMateri', 'frekuensi'
+        ]);
+      allow delete: if isValidId(jadwalId) && isAdminOrDirector();
+    }
+
+    match /kehadiran/{kehadiranId} {
+      allow get: if isValidId(kehadiranId) && isVerifiedStaff();
+      allow list: if isVerifiedStaff();
+      allow create: if isValidId(kehadiranId) && isVerifiedStaff() && isValidKehadiran(incoming()) && incoming().id == kehadiranId;
+      allow update: if isValidId(kehadiranId) && isValidKehadiran(incoming()) && isVerifiedStaff() &&
+        incoming().id == existing().id &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'tanggal', 'programId', 'pembinaId', 'materiPertemuan', 'records'
+        ]);
+      allow delete: if isValidId(kehadiranId) && isAdminOrDirector();
+    }
+
+    match /perkembangan/{perkembanganId} {
+      allow get: if isValidId(perkembanganId) && isVerifiedStaff();
+      allow list: if isVerifiedStaff();
+      allow create: if isValidId(perkembanganId) && isVerifiedStaff() && isValidPerkembangan(incoming()) && incoming().id == perkembanganId;
+      allow update: if isValidId(perkembanganId) && isValidPerkembangan(incoming()) && isVerifiedStaff() &&
+        incoming().id == existing().id &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'tanggal', 'santriId', 'programId', 'pembinaId', 'aspekDiamati', 'levelCapaian', 'catatan', 'tindakLanjut'
+        ]);
+      allow delete: if isValidId(perkembanganId) && isAdminOrDirector();
+    }
+
+    match /events/{eventId} {
+      allow get: if isValidId(eventId) && isVerifiedStaff();
+      allow list: if isVerifiedStaff();
+      allow create: if isValidId(eventId) && isVerifiedStaff() && isValidEvent(incoming()) && incoming().id == eventId;
+      allow update: if isValidId(eventId) && isValidEvent(incoming()) && isVerifiedStaff() &&
+        incoming().id == existing().id &&
+        (
+          isAdmin() ||
+          (existing().status != 'Selesai' && incoming().diff(existing()).affectedKeys().hasOnly([
+            'namaEvent', 'jenis', 'penyelenggara', 'jenisPenyelenggara', 'tingkat',
+            'tanggalMulai', 'tanggalSelesai', 'lokasi', 'programId', 'delegasiSantriIds',
+            'pembinaPendampingId', 'pembinaIds', 'status', 'targetHasil', 'deskripsi', 'tampilDiPublik'
+          ]))
+        );
+      allow delete: if isValidId(eventId) && isAdminOrDirector();
+    }
+
+    match /prestasi/{prestasiId} {
+      allow get: if isValidId(prestasiId) && isVerifiedStaff();
+      allow list: if isVerifiedStaff();
+      allow create: if isValidId(prestasiId) && isVerifiedStaff() && isValidPrestasi(incoming()) && incoming().id == prestasiId;
+      allow update: if isValidId(prestasiId) && isValidPrestasi(incoming()) && isVerifiedStaff() &&
+        incoming().id == existing().id &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'santriId', 'eventId', 'programId', 'pembinaId', 'judulPrestasi', 'peringkat',
+          'tingkat', 'kategori', 'penyelenggara', 'jenisPenyelenggara', 'tanggal', 'noSertifikat'
+        ]);
+      allow delete: if isValidId(prestasiId) && isAdminOrDirector();
+    }
+
+    match /penilaian/{penilaianId} {
+      allow get: if isValidId(penilaianId) && isVerifiedStaff();
+      allow list: if isVerifiedStaff();
+      allow create: if isValidId(penilaianId) && isVerifiedStaff() && isValidPenilaian(incoming()) && incoming().id == penilaianId;
+      allow update: if isValidId(penilaianId) && isValidPenilaian(incoming()) && isVerifiedStaff() &&
+        incoming().id == existing().id &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'santriId', 'programId', 'semester', 'tahunAjaran', 'skorIndikator',
+          'nilaiAkhir', 'predikat', 'kualifikasiDipilih', 'selectedIndikatorIds',
+          'selectedEventIds', 'includeKualifikasi', 'includeIndikator', 'includeKehadiran',
+          'includePengutusan', 'gayaKalimat', 'deskripsiOtomatis', 'deskripsiFinal',
+          'catatanPembina', 'tanggalUpdate'
+        ]);
+      allow delete: if isValidId(penilaianId) && isAdminOrDirector();
+    }
+
+    match /riwayatWa/{riwayatId} {
+      allow get: if isValidId(riwayatId) && isVerifiedStaff();
+      allow list: if isVerifiedStaff();
+      allow create: if isValidId(riwayatId) && isVerifiedStaff() && isValidRiwayatWa(incoming()) && incoming().id == riwayatId;
+      allow update: if isValidId(riwayatId) && isValidRiwayatWa(incoming()) && isAdminOrDirector() &&
+        incoming().id == existing().id &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'tanggalKirim', 'santriId', 'namaWali', 'noWaWali', 'periodeLaporan', 'ringkasanPesan', 'statusKirim'
+        ]);
+      allow delete: if isValidId(riwayatId) && isAdmin();
+    }
+
+    match /metadata/{docId} {
+      allow get: if isValidId(docId) && isVerifiedStaff();
+      allow list: if isVerifiedStaff();
+      allow create: if isValidId(docId) && isAdminOrDirector() && isValidMetadata(incoming());
+      allow update: if isValidId(docId) && isValidMetadata(incoming()) && isAdminOrDirector() &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['seeded', 'totalSantri', 'totalPutra', 'totalPutri', 'seededAt']);
+      allow delete: if isValidId(docId) && isAdmin();
+    }
+  }
+}

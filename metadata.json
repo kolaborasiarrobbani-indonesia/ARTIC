@@ -1,0 +1,6 @@
+{
+  "name": "ARTIC Command Center",
+  "description": "Sistem Manajemen Talenta, Pembinaan Prestasi, Ekstrakurikuler, dan Inovasi Santri Pondok Pesantren Arrobbani Wanasaba.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
