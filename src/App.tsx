@@ -291,7 +291,7 @@ function ArticAppShell() {
     let mounted = true;
 
     async function bootstrap() {
-      await testFirestoreConnection();
+      void testFirestoreConnection();
       try {
         const cfg = await fetchLoginConfig();
         if (mounted) {
@@ -490,9 +490,6 @@ function ArticAppShell() {
 
   const handlePasswordLogin = async (username: string, password: string) => {
     const res = await loginWithUsernamePassword(username, password);
-    if (auth.currentUser) {
-      await signOutFirebase();
-    }
     authModeRef.current = 'password';
     setAuthMode('password');
     updatePasswordToken(res.token);
@@ -500,15 +497,19 @@ function ArticAppShell() {
     setUnauthorizedReason(null);
     setActiveTab('dashboard');
     setViewMode('workspace');
+    if (auth.currentUser) {
+      try {
+        await signOutFirebase();
+      } catch {
+        // Ignore Firebase sign-out cleanup error when switching to password session
+      }
+    }
     await refreshStaffWorkspace(res.user, 'password', res.token);
     pushToast('success', `Selamat datang, ${res.user.nama}.`);
   };
 
   const handleSuperadminShortcut = async () => {
     const res = await loginSuperadminShortcut();
-    if (auth.currentUser) {
-      await signOutFirebase();
-    }
     authModeRef.current = 'password';
     setAuthMode('password');
     updatePasswordToken(res.token);
@@ -516,6 +517,13 @@ function ArticAppShell() {
     setUnauthorizedReason(null);
     setActiveTab('dashboard');
     setViewMode('workspace');
+    if (auth.currentUser) {
+      try {
+        await signOutFirebase();
+      } catch {
+        // Ignore Firebase sign-out cleanup error when switching to superadmin shortcut session
+      }
+    }
     await refreshStaffWorkspace(res.user, 'password', res.token);
     pushToast('success', `Selamat datang, ${res.user.nama}.`);
   };

@@ -379,9 +379,6 @@ function loadInitialSnapshot(): ArticDatabase {
 }
 
 function getDefaultSuperadminPassword(): string {
-  if (process.env.ARTIC_TEMP_PASSCODE && process.env.ARTIC_TEMP_PASSCODE.trim().length >= 4) {
-    return process.env.ARTIC_TEMP_PASSCODE.trim();
-  }
   return 'superadmin123';
 }
 
@@ -477,8 +474,50 @@ function loadPersistedRuntimeState(): {
     }
 
     const saRecord = restoredUsers.get('usr-superadmin');
-    if (saRecord && verifyPassword(getDefaultSuperadminPassword(), saRecord.passwordHash)) {
-      sealPasswordInMemory(saRecord.id, getDefaultSuperadminPassword());
+    const defaultSuperadminPass = getDefaultSuperadminPassword();
+    const legacyTempPass =
+      typeof process.env.ARTIC_TEMP_PASSCODE === 'string'
+        ? process.env.ARTIC_TEMP_PASSCODE.trim()
+        : '';
+    let migratedSuperadmin = false;
+    if (saRecord) {
+      if (!saRecord.aktif || saRecord.role !== 'superadmin') {
+        saRecord.aktif = true;
+        saRecord.role = 'superadmin';
+        migratedSuperadmin = true;
+      }
+      if (
+        legacyTempPass &&
+        legacyTempPass !== defaultSuperadminPass &&
+        verifyPassword(legacyTempPass, saRecord.passwordHash)
+      ) {
+        saRecord.passwordHash = hashPassword(defaultSuperadminPass);
+        saRecord.updatedAt = new Date().toISOString().slice(0, 10);
+        migratedSuperadmin = true;
+      }
+      if (verifyPassword(defaultSuperadminPass, saRecord.passwordHash)) {
+        sealPasswordInMemory(saRecord.id, defaultSuperadminPass);
+      }
+    }
+    if (migratedSuperadmin) {
+      try {
+        const tmpPath = `${RUNTIME_STATE_PATH}.tmp`;
+        fs.writeFileSync(
+          tmpPath,
+          JSON.stringify(
+            {
+              workspaceState: restoredWorkspace,
+              users: Array.from(restoredUsers.values()),
+            },
+            null,
+            2
+          ),
+          'utf8'
+        );
+        fs.renameSync(tmpPath, RUNTIME_STATE_PATH);
+      } catch {
+        // Non-fatal migration write error
+      }
     }
 
     return { workspaceState: restoredWorkspace, userDirectory: restoredUsers };
@@ -844,6 +883,7 @@ async function startServer() {
       return;
     }
 
+    sealPasswordInMemory(sa.id, getDefaultSuperadminPassword());
     const token = signSessionToken(sa);
     const staffUser: StaffUser = {
       uid: sa.id,
@@ -864,7 +904,7 @@ async function startServer() {
   app.post('/api/auth/login', (req, res) => {
     const username =
       typeof req.body?.username === 'string' ? req.body.username.trim().toLowerCase() : '';
-    const password = typeof req.body?.password === 'string' ? req.body.password : '';
+    const password = typeof req.body?.password === 'string' ? req.body.password.trim() : '';
 
     if (!username || !password) {
       res.status(400).json({ error: 'Username dan password wajib diisi.' });

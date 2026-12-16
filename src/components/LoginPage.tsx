@@ -80,13 +80,13 @@ export function LoginPage({
   const handleUserSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErr(null);
-    if (!username.trim() || !password) {
+    if (!username.trim() || !password.trim()) {
       setErr('Username dan password wajib diisi.');
       return;
     }
     setLoading(true);
     try {
-      await onPasswordLogin(username.trim(), password);
+      await onPasswordLogin(username.trim(), password.trim());
     } catch (error) {
       setErr(error instanceof Error ? error.message : 'Gagal masuk dengan username dan password.');
     } finally {
@@ -101,7 +101,20 @@ export function LoginPage({
       await signInWithGooglePopup();
     } catch (error) {
       const msg = error instanceof Error ? error.message : 'Gagal masuk dengan Google.';
-      if (!msg.includes('popup-closed-by-user')) {
+      if (msg.includes('popup-closed-by-user') || msg.includes('cancelled-popup-request')) {
+        return;
+      }
+      if (msg.includes('popup-blocked')) {
+        setErr(
+          'Jendela popup Google diblokir oleh browser. Izinkan popup untuk situs ini atau gunakan formulir Login User / Pintasan Masuk Superadmin di atas.'
+        );
+      } else if (msg.includes('unauthorized-domain')) {
+        setErr(
+          'Domain belum terdaftar di Google Sign-In. Silakan masuk melalui formulir Login User atau Pintasan Masuk Superadmin di atas.'
+        );
+      } else if (msg.includes('network-request-failed')) {
+        setErr('Koneksi internet bermasalah saat menghubungi layanan Google.');
+      } else {
         setErr(msg);
       }
     } finally {
