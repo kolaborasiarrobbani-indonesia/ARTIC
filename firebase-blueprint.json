@@ -12,6 +12,7 @@
         "jabatan": { "type": "string", "maxLength": 160 },
         "pembinaId": { "type": "string", "maxLength": 128 },
         "aktif": { "type": "boolean" },
+        "allowedFeatures": { "type": "array" },
         "updatedAt": { "type": "string", "maxLength": 40 }
       },
       "required": ["uid", "email", "nama", "role", "aktif"]
@@ -28,6 +29,7 @@
         "jabatan": { "type": "string", "maxLength": 160 },
         "pembinaId": { "type": "string", "maxLength": 128 },
         "aktif": { "type": "boolean" },
+        "allowedFeatures": { "type": "array" },
         "updatedAt": { "type": "string", "maxLength": 40 }
       },
       "required": ["id", "email", "nama", "role", "aktif"]
@@ -45,7 +47,6 @@
         "tahunAjaranAktif": { "type": "string", "maxLength": 32 },
         "templateWaMingguan": { "type": "string", "maxLength": 1000 },
         "templateWaRapor": { "type": "string", "maxLength": 1000 },
-        "showTempCredentials": { "type": "boolean" },
         "updatedAt": { "type": "string", "maxLength": 40 }
       },
       "required": ["namaPesantren", "semesterAktif", "tahunAjaranAktif"]
@@ -108,6 +109,7 @@
       "properties": {
         "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
         "nis": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "nik": { "type": "string", "maxLength": 32 },
         "nama": { "type": "string", "minLength": 1, "maxLength": 160 },
         "jenisKelamin": { "type": "string", "enum": ["Putra", "Putri"] },
         "kelas": { "type": "string", "maxLength": 64 },
@@ -160,7 +162,7 @@
     },
     "Kehadiran": {
       "title": "Kehadiran",
-      "description": "Session attendance record for a program meeting (staff-only).",
+      "description": "Session attendance record and activity photo/video documentation for a program meeting (staff-only).",
       "type": "object",
       "properties": {
         "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
@@ -168,7 +170,8 @@
         "programId": { "type": "string", "maxLength": 128 },
         "pembinaId": { "type": "string", "maxLength": 128 },
         "materiPertemuan": { "type": "string", "maxLength": 600 },
-        "records": { "type": "array" }
+        "records": { "type": "array" },
+        "mediaDokumentasi": { "type": "array" }
       },
       "required": ["id", "tanggal", "programId", "materiPertemuan"]
     },
@@ -191,7 +194,7 @@
     },
     "Event": {
       "title": "Event",
-      "description": "Competition, delegation, or internal talent event.",
+      "description": "Competition, delegation, or internal talent event with activity media.",
       "type": "object",
       "properties": {
         "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
@@ -210,13 +213,14 @@
         "status": { "type": "string", "enum": ["Terjadwal", "Persiapan", "Berlangsung", "Selesai"] },
         "targetHasil": { "type": "string", "maxLength": 400 },
         "deskripsi": { "type": "string", "maxLength": 1500 },
-        "tampilDiPublik": { "type": "boolean" }
+        "tampilDiPublik": { "type": "boolean" },
+        "mediaDokumentasi": { "type": "array" }
       },
       "required": ["id", "namaEvent", "jenis", "tingkat", "tanggalMulai", "status"]
     },
     "Prestasi": {
       "title": "Prestasi",
-      "description": "Verified santri competition achievement and certificate record.",
+      "description": "Verified santri competition achievement, winner photo, and certificate record.",
       "type": "object",
       "properties": {
         "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
@@ -231,9 +235,59 @@
         "penyelenggara": { "type": "string", "maxLength": 200 },
         "jenisPenyelenggara": { "type": "string", "maxLength": 100 },
         "tanggal": { "type": "string", "maxLength": 32 },
-        "noSertifikat": { "type": "string", "maxLength": 120 }
+        "noSertifikat": { "type": "string", "maxLength": 120 },
+        "fotoJuaraUrl": { "type": "string", "maxLength": 500 },
+        "mediaDokumentasi": { "type": "array" }
       },
       "required": ["id", "santriId", "judulPrestasi", "peringkat", "tingkat", "tanggal"]
+    },
+    "SertifikatPenghargaan": {
+      "title": "SertifikatPenghargaan",
+      "description": "Certificates, plaques, and awards archive with photo, video, and document attachments.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "jenis": { "type": "string", "enum": ["Sertifikat", "Piagam", "Penghargaan"] },
+        "nomorDokumen": { "type": "string", "maxLength": 120 },
+        "judul": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "penerimaType": { "type": "string", "enum": ["Santri", "Pembina", "Lembaga"] },
+        "santriId": { "type": "string", "maxLength": 128 },
+        "pembinaId": { "type": "string", "maxLength": 128 },
+        "namaPenerima": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "programId": { "type": "string", "maxLength": 128 },
+        "tingkat": { "type": "string", "maxLength": 64 },
+        "pemberi": { "type": "string", "maxLength": 200 },
+        "tanggalTerbit": { "type": "string", "maxLength": 32 },
+        "keterangan": { "type": "string", "maxLength": 1000 },
+        "fotoJuaraUrl": { "type": "string", "maxLength": 500 },
+        "mediaLampiran": { "type": "array" }
+      },
+      "required": ["id", "jenis", "judul", "penerimaType", "namaPenerima", "tanggalTerbit"]
+    },
+    "LaporanKegiatan": {
+      "title": "LaporanKegiatan",
+      "description": "Activity reports covering pembinaan, perlombaan, and other pondok activities with photo, video, and document attachments.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "judul": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "kategori": { "type": "string", "enum": ["Pembinaan", "Perlombaan", "Kegiatan Lainnya"] },
+        "tanggalMulai": { "type": "string", "maxLength": 32 },
+        "tanggalSelesai": { "type": "string", "maxLength": 32 },
+        "lokasi": { "type": "string", "maxLength": 240 },
+        "programId": { "type": "string", "maxLength": 128 },
+        "eventId": { "type": "string", "maxLength": 128 },
+        "penanggungJawab": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "pembinaId": { "type": "string", "maxLength": 128 },
+        "jumlahPeserta": { "type": "number" },
+        "ringkasanKegiatan": { "type": "string", "maxLength": 2500 },
+        "hasilCapaian": { "type": "string", "maxLength": 1500 },
+        "kendalaTindakLanjut": { "type": "string", "maxLength": 1500 },
+        "status": { "type": "string", "enum": ["Draft", "Diajukan", "Disetujui"] },
+        "mediaLampiran": { "type": "array" },
+        "updatedAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["id", "judul", "kategori", "tanggalMulai", "penanggungJawab", "status"]
     },
     "Penilaian": {
       "title": "Penilaian",
@@ -263,22 +317,7 @@
       },
       "required": ["id", "santriId", "programId", "semester", "tahunAjaran", "nilaiAkhir", "predikat"]
     },
-    "RiwayatWa": {
-      "title": "RiwayatWa",
-      "description": "WhatsApp guardian report history log (staff-only due to PII).",
-      "type": "object",
-      "properties": {
-        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
-        "tanggalKirim": { "type": "string", "maxLength": 32 },
-        "santriId": { "type": "string", "maxLength": 128 },
-        "namaWali": { "type": "string", "maxLength": 160 },
-        "noWaWali": { "type": "string", "maxLength": 32 },
-        "periodeLaporan": { "type": "string", "maxLength": 64 },
-        "ringkasanPesan": { "type": "string", "maxLength": 1500 },
-        "statusKirim": { "type": "string", "maxLength": 64 }
-      },
-      "required": ["id", "tanggalKirim", "santriId", "namaWali", "periodeLaporan", "statusKirim"]
-    },
+
     "PublicMetadata": {
       "title": "PublicMetadata",
       "description": "Aggregate non-PII metrics and cloud seed sentinel for ARTIC.",
@@ -344,15 +383,19 @@
     },
     "/prestasi/{prestasiId}": {
       "schema": { "$ref": "#/entities/Prestasi" },
-      "description": "Achievement and certificate records."
+      "description": "Achievement, winner photo, and certificate records."
+    },
+    "/sertifikat/{sertifikatId}": {
+      "schema": { "$ref": "#/entities/SertifikatPenghargaan" },
+      "description": "Certificates, plaques, and awards archive with media attachments."
+    },
+    "/laporanKegiatan/{laporanId}": {
+      "schema": { "$ref": "#/entities/LaporanKegiatan" },
+      "description": "Activity reports for pembinaan, perlombaan, and other activities with media attachments."
     },
     "/penilaian/{penilaianId}": {
       "schema": { "$ref": "#/entities/Penilaian" },
       "description": "Semester indicator grades and rapor narratives (staff-only)."
-    },
-    "/riwayatWa/{riwayatId}": {
-      "schema": { "$ref": "#/entities/RiwayatWa" },
-      "description": "WhatsApp guardian communication log (staff-only)."
     },
     "/metadata/{docId}": {
       "schema": { "$ref": "#/entities/PublicMetadata" },

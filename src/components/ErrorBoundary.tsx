@@ -30,7 +30,7 @@ export class ErrorBoundary extends React.Component<{ children: React.ReactNode }
 
       return (
         <div className="min-h-screen bg-slate-50 flex items-center justify-center p-6">
-          <div className="max-w-lg w-full bg-white border border-slate-200 rounded-xl p-8">
+          <div className="max-w-lg w-full bg-white border border-slate-200/75 rounded-xl p-8">
             <div className="flex items-center gap-3 text-rose-700 mb-3">
               <AlertTriangle className="w-5 h-5 shrink-0" />
               <h2 className="text-lg font-semibold text-slate-900">Kendala Akses Data</h2>

@@ -4,9 +4,10 @@ import {
   BookOpen,
   ClipboardCheck,
   Compass,
+  FileBadge2,
   FileSpreadsheet,
+  FileText,
   FlaskConical,
-  MessageSquare,
   Users,
 } from 'lucide-react';
 import type { ArticDatabase } from '../../types/artic';
@@ -81,10 +82,10 @@ export function DashboardView({
           <button
             type="button"
             onClick={() => onNavigate('kehadiran')}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-lg transition-colors"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-300/75 hover:bg-slate-50 rounded-lg transition-colors"
           >
             <ClipboardCheck className="w-3.5 h-3.5 text-emerald-700" />
-            Input Presensi
+            Presensi &amp; Keaktifan
           </button>
           <button
             type="button"
@@ -102,7 +103,7 @@ export function DashboardView({
         <button
           type="button"
           onClick={() => onNavigate('santri')}
-          className="text-left bg-white border border-slate-200 rounded-xl p-4 hover:border-emerald-700/40 transition-colors"
+          className="text-left bg-white border border-slate-200/75 rounded-xl p-4 hover:border-emerald-700/40 transition-colors"
         >
           <div className="flex items-center justify-between text-xs text-slate-500 mb-2">
             <span>Total Santri</span>
@@ -119,7 +120,7 @@ export function DashboardView({
         <button
           type="button"
           onClick={() => onNavigate('programs')}
-          className="text-left bg-white border border-slate-200 rounded-xl p-4 hover:border-emerald-700/40 transition-colors"
+          className="text-left bg-white border border-slate-200/75 rounded-xl p-4 hover:border-emerald-700/40 transition-colors"
         >
           <div className="flex items-center justify-between text-xs text-slate-500 mb-2">
             <span>Program Aktif</span>
@@ -136,7 +137,7 @@ export function DashboardView({
         <button
           type="button"
           onClick={() => onNavigate('inovasi')}
-          className="text-left bg-white border border-slate-200 rounded-xl p-4 hover:border-emerald-700/40 transition-colors"
+          className="text-left bg-white border border-slate-200/75 rounded-xl p-4 hover:border-emerald-700/40 transition-colors"
         >
           <div className="flex items-center justify-between text-xs text-slate-500 mb-2">
             <span>Karya Inovasi</span>
@@ -151,7 +152,7 @@ export function DashboardView({
         <button
           type="button"
           onClick={() => onNavigate('events')}
-          className="text-left bg-white border border-slate-200 rounded-xl p-4 hover:border-emerald-700/40 transition-colors"
+          className="text-left bg-white border border-slate-200/75 rounded-xl p-4 hover:border-emerald-700/40 transition-colors"
         >
           <div className="flex items-center justify-between text-xs text-slate-500 mb-2">
             <span>Agenda Aktif</span>
@@ -168,7 +169,7 @@ export function DashboardView({
         <button
           type="button"
           onClick={() => onNavigate('prestasi')}
-          className="text-left bg-white border border-slate-200 rounded-xl p-4 hover:border-emerald-700/40 transition-colors"
+          className="text-left bg-white border border-slate-200/75 rounded-xl p-4 hover:border-emerald-700/40 transition-colors"
         >
           <div className="flex items-center justify-between text-xs text-slate-500 mb-2">
             <span>Prestasi</span>
@@ -183,7 +184,7 @@ export function DashboardView({
         <button
           type="button"
           onClick={() => onNavigate('penilaian')}
-          className="text-left bg-white border border-slate-200 rounded-xl p-4 hover:border-emerald-700/40 transition-colors"
+          className="text-left bg-white border border-slate-200/75 rounded-xl p-4 hover:border-emerald-700/40 transition-colors"
         >
           <div className="flex items-center justify-between text-xs text-slate-500 mb-2">
             <span>Rapor Dinilai</span>
@@ -193,7 +194,7 @@ export function DashboardView({
             {data.penilaian.length}
           </p>
           <p className="text-[11px] text-slate-500 mt-1 tabular-nums">
-            {data.riwayatWa.length} laporan WA terkirim
+            {data.sertifikat.length} sertifikat &amp; penghargaan
           </p>
         </button>
       </div>
@@ -201,7 +202,7 @@ export function DashboardView({
       {/* Main Analytics Split */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Program Enrollment Breakdown */}
-        <div className="lg:col-span-7 bg-white border border-slate-200 rounded-xl p-6">
+        <div className="lg:col-span-7 bg-white border border-slate-200/75 rounded-xl p-6">
           <div className="flex items-center justify-between mb-5">
             <div>
               <h2 className="text-base font-semibold text-slate-900">
@@ -250,7 +251,7 @@ export function DashboardView({
 
         {/* Prestasi by Level & Quick Actions */}
         <div className="lg:col-span-5 space-y-6">
-          <div className="bg-white border border-slate-200 rounded-xl p-6">
+          <div className="bg-white border border-slate-200/75 rounded-xl p-6">
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-base font-semibold text-slate-900">
                 Distribusi Tingkat Prestasi
@@ -267,7 +268,7 @@ export function DashboardView({
               {Object.entries(stats.tingkatMap).map(([tingkat, count]) => (
                 <div
                   key={tingkat}
-                  className="p-3 bg-slate-50 border border-slate-200 rounded-lg flex items-center justify-between"
+                  className="p-3 bg-slate-50 border border-slate-200/75 rounded-lg flex items-center justify-between"
                 >
                   <span className="text-xs font-medium text-slate-700">{tingkat}</span>
                   <span className="text-base font-bold font-mono tabular-nums text-slate-900">
@@ -278,13 +279,13 @@ export function DashboardView({
             </div>
           </div>
 
-          <div className="bg-white border border-slate-200 rounded-xl p-6">
+          <div className="bg-white border border-slate-200/75 rounded-xl p-6">
             <h2 className="text-base font-semibold text-slate-900 mb-3">Aksi Cepat Pembina</h2>
             <div className="grid grid-cols-2 gap-2.5">
               <button
                 type="button"
                 onClick={() => onNavigate('santri')}
-                className="p-3 text-left border border-slate-200 rounded-lg hover:bg-slate-50 transition-colors"
+                className="p-3 text-left border border-slate-200/75 rounded-lg hover:bg-slate-50 transition-colors"
               >
                 <Users className="w-4 h-4 text-emerald-700 mb-1.5" />
                 <p className="text-xs font-semibold text-slate-900">Pemetaan Santri</p>
@@ -292,12 +293,32 @@ export function DashboardView({
               </button>
               <button
                 type="button"
-                onClick={() => onNavigate('whatsapp')}
-                className="p-3 text-left border border-slate-200 rounded-lg hover:bg-slate-50 transition-colors"
+                onClick={() => onNavigate('laporanKegiatan')}
+                className="p-3 text-left border border-slate-200/75 rounded-lg hover:bg-slate-50 transition-colors"
               >
-                <MessageSquare className="w-4 h-4 text-emerald-700 mb-1.5" />
-                <p className="text-xs font-semibold text-slate-900">Laporan Wali WA</p>
-                <p className="text-[11px] text-slate-500">Kirim progres mingguan</p>
+                <FileText className="w-4 h-4 text-[#0b2f63] mb-1.5" />
+                <p className="text-xs font-semibold text-slate-900">Laporan Kegiatan</p>
+                <p className="text-[11px] text-slate-500">
+                  {(data.laporanKegiatan || []).length} laporan tercatat
+                </p>
+              </button>
+              <button
+                type="button"
+                onClick={() => onNavigate('sertifikat')}
+                className="p-3 text-left border border-slate-200/75 rounded-lg hover:bg-slate-50 transition-colors"
+              >
+                <FileBadge2 className="w-4 h-4 text-emerald-700 mb-1.5" />
+                <p className="text-xs font-semibold text-slate-900">Sertifikat &amp; Piagam</p>
+                <p className="text-[11px] text-slate-500">Arsip foto, video &amp; dokumen</p>
+              </button>
+              <button
+                type="button"
+                onClick={() => onNavigate('prestasi')}
+                className="p-3 text-left border border-slate-200/75 rounded-lg hover:bg-slate-50 transition-colors"
+              >
+                <Award className="w-4 h-4 text-amber-700 mb-1.5" />
+                <p className="text-xs font-semibold text-slate-900">Rekam Prestasi</p>
+                <p className="text-[11px] text-slate-500">Kejuaraan &amp; foto juara</p>
               </button>
             </div>
           </div>
@@ -306,8 +327,8 @@ export function DashboardView({
 
       {/* Bottom Tables: Recent Prestasi & Attendance */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
-          <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+        <div className="bg-white border border-slate-200/75 rounded-xl overflow-hidden">
+          <div className="px-5 py-4 border-b border-slate-200/75 flex items-center justify-between">
             <h3 className="text-sm font-semibold text-slate-900">Prestasi Terbaru</h3>
             <button
               type="button"
@@ -317,7 +338,7 @@ export function DashboardView({
               Kelola
             </button>
           </div>
-          <div className="divide-y divide-slate-100">
+          <div className="divide-y divide-slate-100/75">
             {stats.recentPrestasi.map((p) => (
               <div key={p.id} className="px-5 py-3 flex items-center justify-between gap-3">
                 <div className="min-w-0">
@@ -333,18 +354,18 @@ export function DashboardView({
           </div>
         </div>
 
-        <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
-          <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+        <div className="bg-white border border-slate-200/75 rounded-xl overflow-hidden">
+          <div className="px-5 py-4 border-b border-slate-200/75 flex items-center justify-between">
             <h3 className="text-sm font-semibold text-slate-900">Presensi Sesi Terbaru</h3>
             <button
               type="button"
               onClick={() => onNavigate('kehadiran')}
               className="text-xs font-medium text-emerald-800 hover:underline"
             >
-              Input Sesi
+              Lihat Keaktifan
             </button>
           </div>
-          <div className="divide-y divide-slate-100">
+          <div className="divide-y divide-slate-100/75">
             {stats.recentKehadiran.map((k) => {
               const hadirCount = k.records.filter((r) => r.status === 'Hadir').length;
               return (

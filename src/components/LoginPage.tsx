@@ -7,7 +7,6 @@ import {
   CheckCircle2,
   Eye,
   EyeOff,
-  KeyRound,
   LogIn,
   LogOut,
   MapPin,
@@ -18,7 +17,6 @@ import type {
   LoginAgendaItem,
   LoginInstitutionInfo,
   StaffUser,
-  TempCredentialPreview,
   UserRole,
 } from '../types/artic';
 import { signInWithGooglePopup, signOutFirebase, type User } from '../lib/firebase';
@@ -44,9 +42,9 @@ export function LoginPage({
   firebaseUser,
   staffUser,
   unauthorizedReason,
-  showTempCredentials,
-  tempAccounts,
+  superadminShortcutAvailable,
   onPasswordLogin,
+  onSuperadminShortcut,
   onSignOutSession,
   onEnterWorkspace,
 }: {
@@ -55,9 +53,9 @@ export function LoginPage({
   firebaseUser: User | null;
   staffUser: StaffUser | null;
   unauthorizedReason: string | null;
-  showTempCredentials: boolean;
-  tempAccounts: TempCredentialPreview[];
+  superadminShortcutAvailable: boolean;
   onPasswordLogin: (username: string, password: string) => Promise<void>;
+  onSuperadminShortcut: () => Promise<void>;
   onSignOutSession: () => Promise<void>;
   onEnterWorkspace: () => void;
 }) {
@@ -111,6 +109,20 @@ export function LoginPage({
     }
   };
 
+  const handleSuperadminShortcutClick = async () => {
+    setErr(null);
+    setLoading(true);
+    try {
+      await onSuperadminShortcut();
+    } catch (error) {
+      setErr(
+        error instanceof Error ? error.message : 'Gagal masuk melalui pintasan Superadmin.'
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const handleSignOut = async () => {
     setLoading(true);
     try {
@@ -123,9 +135,6 @@ export function LoginPage({
       setLoading(false);
     }
   };
-
-  const canShowTempDirectory =
-    showTempCredentials && institution.showTempCredentials !== false && tempAccounts.length > 0;
 
   return (
     <div className="min-h-screen bg-white flex flex-col text-slate-900">
@@ -152,7 +161,7 @@ export function LoginPage({
       <main className="flex-1 bg-white px-5 sm:px-8 py-8 lg:py-10">
         <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* Left Column: Animated ARTIC Logo & Login Card */}
-          <section className="lg:col-span-5 bg-white border border-slate-200/50 rounded-2xl p-6 sm:p-7 shadow-sm space-y-5">
+          <section className="lg:col-span-5 bg-white border border-slate-200/75 rounded-2xl p-6 sm:p-7 shadow-sm space-y-5">
             <AnimatedArticLogo />
 
             <div className="text-center space-y-1.5">
@@ -166,7 +175,7 @@ export function LoginPage({
             </div>
 
             {unauthorizedReason && firebaseUser && (
-              <div className="p-4 bg-amber-50 border border-amber-200/70 rounded-xl space-y-2">
+              <div className="p-4 bg-amber-50 border border-amber-200/75 rounded-xl space-y-2">
                 <div className="flex items-center gap-2 text-amber-900 font-semibold text-xs">
                   <AlertCircle className="w-4 h-4 shrink-0" />
                   <span>Akun Belum Terdaftar di Daftar Akses ARTIC</span>
@@ -192,14 +201,14 @@ export function LoginPage({
             )}
 
             {err && (
-              <div className="p-3 bg-rose-50 border border-rose-200/70 rounded-xl text-xs text-rose-800">
+              <div className="p-3 bg-rose-50 border border-rose-200/75 rounded-xl text-xs text-rose-800">
                 {err}
               </div>
             )}
 
             {staffUser ? (
               <div className="space-y-3">
-                <div className="p-4 bg-emerald-50/70 border border-emerald-200/60 rounded-xl space-y-1">
+                <div className="p-4 bg-emerald-50/70 border border-emerald-200/75 rounded-xl space-y-1">
                   <div className="flex items-center gap-2 text-emerald-900 text-xs font-semibold">
                     <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
                     <span>Sesi Pengurus Aktif</span>
@@ -223,7 +232,7 @@ export function LoginPage({
                   type="button"
                   onClick={handleSignOut}
                   disabled={loading}
-                  className="w-full inline-flex items-center justify-center gap-2 px-4 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-200/70 hover:bg-slate-50 rounded-lg transition-colors"
+                  className="w-full inline-flex items-center justify-center gap-2 px-4 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-200/75 hover:bg-slate-50 rounded-lg transition-colors"
                 >
                   <LogOut className="w-3.5 h-3.5" />
                   Keluar / Ganti Akun
@@ -234,7 +243,7 @@ export function LoginPage({
                 {/* Form Login User (Username & Password) */}
                 <form
                   onSubmit={handleUserSubmit}
-                  className="p-4 bg-slate-50/70 border border-slate-200/50 rounded-xl space-y-3"
+                  className="p-4 bg-slate-50/70 border border-slate-200/75 rounded-xl space-y-3"
                 >
                   <div className="flex items-center justify-between">
                     <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-800">
@@ -258,7 +267,7 @@ export function LoginPage({
                       value={username}
                       onChange={(e) => setUsername(e.target.value)}
                       placeholder="Masukkan username..."
-                      className="w-full px-3 py-2 text-sm font-mono bg-white border border-slate-300/70 rounded-lg focus:outline-none focus:border-[#0b2f63]"
+                      className="w-full px-3 py-2 text-sm font-mono bg-white border border-slate-300/75 rounded-lg focus:outline-none focus:border-[#0b2f63]"
                     />
                   </div>
 
@@ -277,7 +286,7 @@ export function LoginPage({
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                         placeholder="Masukkan password..."
-                        className="w-full pl-3 pr-9 py-2 text-sm font-mono bg-white border border-slate-300/70 rounded-lg focus:outline-none focus:border-[#0b2f63]"
+                        className="w-full pl-3 pr-9 py-2 text-sm font-mono bg-white border border-slate-300/75 rounded-lg focus:outline-none focus:border-[#0b2f63]"
                       />
                       <button
                         type="button"
@@ -300,61 +309,22 @@ export function LoginPage({
                   </button>
                 </form>
 
-                {/* Temporary Credentials Preview (Visible until Superadmin disables it) */}
-                {canShowTempDirectory && (
-                  <div className="p-4 bg-sky-50/60 border border-sky-200/50 rounded-xl space-y-2.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0b2f63]">
-                        <KeyRound className="w-3.5 h-3.5 shrink-0" />
-                        Akun Sementara (Preview)
-                      </span>
-                      <span className="text-[11px] font-mono text-slate-500 tabular-nums">
-                        {tempAccounts.length} akun
-                      </span>
-                    </div>
-
-                    <div className="max-h-56 overflow-y-auto divide-y divide-slate-200/50 bg-white border border-slate-200/50 rounded-lg">
-                      {tempAccounts.map((acc) => (
-                        <div
-                          key={acc.username}
-                          className="px-3 py-2 flex items-center justify-between gap-2 text-xs"
-                        >
-                          <div className="min-w-0">
-                            <div className="font-semibold text-slate-900 truncate">
-                              {formatRoleLabel(acc.role)} ·{' '}
-                              <span className="font-normal text-slate-600">{acc.nama}</span>
-                            </div>
-                            <div className="font-mono text-[11px] text-slate-600 truncate mt-0.5">
-                              User: <span className="font-semibold text-slate-900">{acc.username}</span>{' '}
-                              · Pass: <span className="font-semibold text-[#0b2f63]">{acc.password}</span>
-                            </div>
-                          </div>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setUsername(acc.username);
-                              setPassword(acc.password);
-                              setErr(null);
-                            }}
-                            className="px-2.5 py-1 text-[11px] font-semibold text-[#0b2f63] bg-sky-50 hover:bg-sky-100 border border-sky-200/60 rounded-md whitespace-nowrap shrink-0 transition-colors"
-                          >
-                            Pakai
-                          </button>
-                        </div>
-                      ))}
-                    </div>
-
-                    <p className="text-[11px] text-slate-500 leading-relaxed">
-                      Ditampilkan sementara untuk kemudahan akses sampai Superadmin menonaktifkannya
-                      di menu <span className="font-medium text-slate-700">Akun &amp; Hak Akses</span>.
-                    </p>
-                  </div>
+                {superadminShortcutAvailable && (
+                  <button
+                    type="button"
+                    onClick={handleSuperadminShortcutClick}
+                    disabled={loading}
+                    className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-semibold text-[#0b2f63] bg-sky-50 hover:bg-sky-100 border border-sky-200/75 rounded-lg transition-colors disabled:opacity-60"
+                  >
+                    <ShieldCheck className="w-4 h-4 text-[#0b2f63]" />
+                    Pintasan Masuk Superadmin
+                  </button>
                 )}
 
                 <div className="relative flex items-center py-0.5">
-                  <div className="flex-1 border-t border-slate-200/50" />
+                  <div className="flex-1 border-t border-slate-200/75" />
                   <span className="px-3 text-[11px] text-slate-400">atau</span>
-                  <div className="flex-1 border-t border-slate-200/50" />
+                  <div className="flex-1 border-t border-slate-200/75" />
                 </div>
 
                 <div className="space-y-2.5">
@@ -362,7 +332,7 @@ export function LoginPage({
                     type="button"
                     onClick={handleGoogleSignIn}
                     disabled={loading}
-                    className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-semibold text-slate-800 bg-white hover:bg-slate-50 border border-slate-300/70 rounded-lg transition-colors disabled:opacity-60"
+                    className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-semibold text-slate-800 bg-white hover:bg-slate-50 border border-slate-300/75 rounded-lg transition-colors disabled:opacity-60"
                   >
                     <LogIn className="w-4 h-4 text-[#0b2f63]" />
                     Masuk dengan Akun Google
@@ -371,18 +341,18 @@ export function LoginPage({
               </div>
             )}
 
-            <div className="pt-4 border-t border-slate-200/50 space-y-2.5">
+            <div className="pt-4 border-t border-slate-200/75 space-y-2.5">
               <div className="grid grid-cols-2 gap-1.5 text-[11px] text-slate-700">
-                <div className="px-2.5 py-1.5 bg-slate-50/80 border border-slate-200/50 rounded-lg font-medium">
+                <div className="px-2.5 py-1.5 bg-slate-50/80 border border-slate-200/75 rounded-lg font-medium">
                   Superadmin
                 </div>
-                <div className="px-2.5 py-1.5 bg-slate-50/80 border border-slate-200/50 rounded-lg font-medium">
+                <div className="px-2.5 py-1.5 bg-slate-50/80 border border-slate-200/75 rounded-lg font-medium">
                   Pimpinan Pondok
                 </div>
-                <div className="px-2.5 py-1.5 bg-slate-50/80 border border-slate-200/50 rounded-lg font-medium">
+                <div className="px-2.5 py-1.5 bg-slate-50/80 border border-slate-200/75 rounded-lg font-medium">
                   Direktur ARTIC
                 </div>
-                <div className="px-2.5 py-1.5 bg-slate-50/80 border border-slate-200/50 rounded-lg font-medium">
+                <div className="px-2.5 py-1.5 bg-slate-50/80 border border-slate-200/75 rounded-lg font-medium">
                   Para Pembina
                 </div>
               </div>
@@ -399,8 +369,8 @@ export function LoginPage({
           {/* Right Column: Agenda Sedang Berlangsung & Agenda Akan Datang */}
           <div className="lg:col-span-7 space-y-6">
             {/* Agenda Sedang Berlangsung */}
-            <section className="bg-white border border-slate-200/50 rounded-2xl p-6 space-y-4">
-              <div className="flex items-center justify-between gap-3 pb-3 border-b border-slate-200/50">
+            <section className="bg-white border border-slate-200/75 rounded-2xl p-6 space-y-4">
+              <div className="flex items-center justify-between gap-3 pb-3 border-b border-slate-200/75">
                 <div className="flex items-center gap-2.5">
                   <span className="relative flex h-2.5 w-2.5 shrink-0" aria-hidden="true">
                     <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
@@ -420,7 +390,7 @@ export function LoginPage({
                   Belum ada agenda pembinaan atau lomba yang sedang berlangsung saat ini.
                 </p>
               ) : (
-                <div className="divide-y divide-slate-200/50">
+                <div className="divide-y divide-slate-200/75">
                   {ongoingEvents.map((ev) => (
                     <article key={ev.id} className="py-4 first:pt-1 last:pb-1 space-y-2">
                       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -459,8 +429,8 @@ export function LoginPage({
             </section>
 
             {/* Agenda Akan Datang */}
-            <section className="bg-slate-50/60 border border-slate-200/50 rounded-2xl p-6 space-y-4">
-              <div className="flex items-center justify-between gap-3 pb-3 border-b border-slate-200/50">
+            <section className="bg-slate-50/60 border border-slate-200/75 rounded-2xl p-6 space-y-4">
+              <div className="flex items-center justify-between gap-3 pb-3 border-b border-slate-200/75">
                 <div className="flex items-center gap-2.5">
                   <CalendarClock className="w-4 h-4 text-[#0b2f63] shrink-0" />
                   <h3 className="text-base sm:text-lg font-bold text-slate-900">
@@ -477,7 +447,7 @@ export function LoginPage({
                   Belum ada jadwal agenda mendatang yang dipublikasikan.
                 </p>
               ) : (
-                <div className="divide-y divide-slate-200/50">
+                <div className="divide-y divide-slate-200/75">
                   {upcomingEvents.map((ev) => (
                     <article key={ev.id} className="py-4 first:pt-1 last:pb-1 space-y-2">
                       <div className="flex flex-wrap items-center justify-between gap-2">

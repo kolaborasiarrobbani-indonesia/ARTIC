@@ -1,4 +1,4 @@
-import type { EventItem, Kehadiran, Program, Santri } from '../types/artic';
+import type { EventItem, Kehadiran, Program } from '../types/artic';
 
 export function computeNilaiAkhir(
   skorIndikator: Record<string, number>,
@@ -144,43 +144,4 @@ export function generateRaporDeskripsi(params: {
   }
 
   return parts.join(' ').trim();
-}
-
-export function normalizeWaPhone(raw: string): string {
-  const digits = raw.replace(/[^0-9]/g, '');
-  if (!digits) return '';
-  if (digits.startsWith('0')) return `62${digits.slice(1)}`;
-  if (digits.startsWith('62')) return digits;
-  return `62${digits}`;
-}
-
-export function buildWhatsappMessage(params: {
-  santri: Santri;
-  periode: 'Mingguan' | 'Rapor Semester';
-  templateHeader: string;
-  bodySummary: string;
-  pesantrenName: string;
-  semester: string;
-  tahunAjaran: string;
-}): string {
-  const { santri, periode, templateHeader, bodySummary, pesantrenName, semester, tahunAjaran } =
-    params;
-  const wali = santri.namaWali && santri.namaWali !== '-' ? santri.namaWali : `Wali Santri ${santri.nama}`;
-  return [
-    `Assalamu'alaikum Wr. Wb.`,
-    `Yth. Bapak/Ibu ${wali},`,
-    ``,
-    `${templateHeader}`,
-    ``,
-    `*Data Santri:*`,
-    `• Nama: ${santri.nama}`,
-    `• NIS / Kelas: ${santri.nis} · ${santri.kelas}`,
-    `• Periode: ${periode} (${semester} ${tahunAjaran})`,
-    ``,
-    `*Ringkasan Perkembangan:*`,
-    `${bodySummary}`,
-    ``,
-    `Hormat kami,`,
-    `Tim ARTIC — ${pesantrenName}`,
-  ].join('\n');
 }

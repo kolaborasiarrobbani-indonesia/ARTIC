@@ -1,31 +1,46 @@
 import { auth } from './firebase';
 import type {
   ArticDatabase,
+  FeatureKey,
   InstitutionSettings,
   LoginAgendaItem,
   LoginInstitutionInfo,
+  MediaAttachment,
   StaffUser,
-  TempCredentialPreview,
   UserLoginAccount,
   UserRole,
 } from '../types/artic';
 
+export class ApiHttpError extends Error {
+  status: number;
+  constructor(message: string, status: number) {
+    super(message);
+    this.name = 'ApiHttpError';
+    this.status = status;
+  }
+}
+
 export interface LoginConfigResponse {
-  showTempCredentials: boolean;
-  accounts: TempCredentialPreview[];
   institution: LoginInstitutionInfo;
   agendas: LoginAgendaItem[];
+  superadminShortcutAvailable: boolean;
 }
 
 export const DEFAULT_LOGIN_INSTITUTION: LoginInstitutionInfo = {
   namaPesantren: 'Pondok Pesantren Arrobbani Wanasaba',
   semesterAktif: 'Ganjil',
   tahunAjaranAktif: '2026/2027',
-  showTempCredentials: true,
 };
+
+let activeSessionBearerToken: string | null = null;
+
+export function setSessionBearerToken(token: string | null): void {
+  activeSessionBearerToken = token;
+}
 
 export async function getAuthBearerToken(memoryToken: string | null): Promise<string | null> {
   if (memoryToken) return memoryToken;
+  if (activeSessionBearerToken) return activeSessionBearerToken;
   if (auth.currentUser) {
     return auth.currentUser.getIdToken();
   }
@@ -48,11 +63,16 @@ async function apiJson<T>(
 
   const resp = await fetch(url, { ...rest, headers: reqHeaders });
   const text = await resp.text();
-  const data = text ? (JSON.parse(text) as Record<string, unknown>) : {};
+  let data: Record<string, unknown> = {};
+  try {
+    data = text ? (JSON.parse(text) as Record<string, unknown>) : {};
+  } catch {
+    data = {};
+  }
   if (!resp.ok) {
     const msg =
       typeof data.error === 'string' ? data.error : `Permintaan gagal (${resp.status}).`;
-    throw new Error(msg);
+    throw new ApiHttpError(msg, resp.status);
   }
   return data as T;
 }
@@ -62,10 +82,9 @@ export async function fetchLoginConfig(): Promise<LoginConfigResponse> {
     return await apiJson<LoginConfigResponse>('/api/auth/login-config');
   } catch {
     return {
-      showTempCredentials: false,
-      accounts: [],
       institution: DEFAULT_LOGIN_INSTITUTION,
       agendas: [],
+      superadminShortcutAvailable: false,
     };
   }
 }
@@ -86,6 +105,12 @@ export async function loginWithUsernamePassword(
   });
 }
 
+export async function loginSuperadminShortcut(): Promise<{ token: string; user: StaffUser }> {
+  return apiJson<{ token: string; user: StaffUser }>('/api/auth/superadmin-shortcut', {
+    method: 'POST',
+  });
+}
+
 export async function logoutUserSession(token: string | null): Promise<void> {
   if (!token) return;
   try {
@@ -95,21 +120,10 @@ export async function logoutUserSession(token: string | null): Promise<void> {
   }
 }
 
-export async function setCredentialsVisibilityApi(
-  token: string | null,
-  showTempCredentials: boolean
-): Promise<{ showTempCredentials: boolean }> {
-  return apiJson<{ showTempCredentials: boolean }>('/api/auth/credentials-visibility', {
-    method: 'PUT',
-    token,
-    body: JSON.stringify({ showTempCredentials }),
-  });
-}
-
 export async function fetchUserLoginAccounts(
   token: string | null
-): Promise<{ users: UserLoginAccount[]; showTempCredentials: boolean }> {
-  return apiJson<{ users: UserLoginAccount[]; showTempCredentials: boolean }>('/api/auth/users', {
+): Promise<{ users: UserLoginAccount[] }> {
+  return apiJson<{ users: UserLoginAccount[] }>('/api/auth/users', {
     token,
   });
 }
@@ -124,6 +138,7 @@ export async function saveUserLoginAccountApi(
     jabatan: string;
     pembinaId?: string;
     aktif: boolean;
+    allowedFeatures?: FeatureKey[];
     password?: string;
   }
 ): Promise<UserLoginAccount> {
@@ -133,6 +148,19 @@ export async function saveUserLoginAccountApi(
     body: JSON.stringify(payload),
   });
   return res.user;
+}
+
+export async function revealUserLoginPasswordApi(
+  token: string | null,
+  id: string
+): Promise<{ available: boolean; password: string | null }> {
+  return apiJson<{ available: boolean; password: string | null }>(
+    `/api/auth/users/${encodeURIComponent(id)}/reveal-password`,
+    {
+      method: 'POST',
+      token,
+    }
+  );
 }
 
 export async function deleteUserLoginAccountApi(
@@ -148,8 +176,8 @@ export async function deleteUserLoginAccountApi(
 // ==================== WORKSPACE API FOR PASSWORD LOGIN MODE ====================
 export async function fetchServerWorkspace(
   token: string
-): Promise<{ database: ArticDatabase; showTempCredentials: boolean }> {
-  return apiJson<{ database: ArticDatabase; showTempCredentials: boolean }>('/api/workspace', {
+): Promise<{ database: ArticDatabase }> {
+  return apiJson<{ database: ArticDatabase }>('/api/workspace', {
     token,
   });
 }
@@ -197,7 +225,7 @@ export async function deleteServerCollectionItem(
 }
 
 export async function syncServerWorkspace(
-  token: string,
+  token: string | null,
   database: ArticDatabase
 ): Promise<ArticDatabase> {
   const res = await apiJson<{ database: ArticDatabase }>('/api/workspace/sync', {
@@ -206,4 +234,42 @@ export async function syncServerWorkspace(
     body: JSON.stringify(database),
   });
   return res.database;
+}
+
+function readFileAsBase64(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const result = typeof reader.result === 'string' ? reader.result : '';
+      if (!result) {
+        reject(new Error('Gagal membaca berkas.'));
+        return;
+      }
+      resolve(result);
+    };
+    reader.onerror = () => reject(new Error('Gagal membaca berkas unggahan.'));
+    reader.readAsDataURL(file);
+  });
+}
+
+export async function uploadMediaFileApi(
+  token: string | null,
+  file: File,
+  caption?: string
+): Promise<MediaAttachment> {
+  if (file.size > 15 * 1024 * 1024) {
+    throw new Error('Ukuran berkas maksimal 15 MB.');
+  }
+  const dataBase64 = await readFileAsBase64(file);
+  const res = await apiJson<{ media: MediaAttachment }>('/api/media/upload', {
+    method: 'POST',
+    token,
+    body: JSON.stringify({
+      fileName: file.name,
+      mimeType: file.type || 'application/octet-stream',
+      dataBase64,
+      ...(caption ? { caption } : {}),
+    }),
+  });
+  return res.media;
 }

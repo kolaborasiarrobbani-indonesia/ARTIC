@@ -24,6 +24,8 @@ export function SantriView({
 }) {
   const [search, setSearch] = useState('');
   const [kelasFilter, setKelasFilter] = useState('Semua');
+  const [genderFilter, setGenderFilter] = useState<'Semua' | 'Putra' | 'Putri'>('Semua');
+  const [sekolahFilter, setSekolahFilter] = useState('Semua');
   const [programFilter, setProgramFilter] = useState('Semua');
   const [editing, setEditing] = useState<Santri | null>(null);
   const [detailSantri, setDetailSantri] = useState<Santri | null>(null);
@@ -34,31 +36,64 @@ export function SantriView({
   const programMap = useMemo(() => new Map(data.programs.map((p) => [p.id, p])), [data.programs]);
 
   const kelasList = useMemo(() => {
-    const set = new Set(data.santri.map((s) => s.kelas));
-    return ['Semua', ...Array.from(set)];
+    const set = new Set(data.santri.map((s) => s.kelas).filter(Boolean));
+    return ['Semua', ...Array.from(set).sort((a, b) => a.localeCompare(b))];
+  }, [data.santri]);
+
+  const sekolahList = useMemo(() => {
+    const set = new Set(data.santri.map((s) => s.sekolahAsal).filter(Boolean));
+    return ['Semua', ...Array.from(set).sort((a, b) => a.localeCompare(b))];
   }, [data.santri]);
 
   const filtered = useMemo(() => {
     return data.santri.filter((s) => {
       if (kelasFilter !== 'Semua' && s.kelas !== kelasFilter) return false;
+      if (genderFilter !== 'Semua' && s.jenisKelamin !== genderFilter) return false;
+      if (sekolahFilter !== 'Semua' && s.sekolahAsal !== sekolahFilter) return false;
       if (programFilter !== 'Semua' && !s.programIds.includes(programFilter)) return false;
       if (search.trim()) {
         const q = search.toLowerCase();
         return (
           s.nama.toLowerCase().includes(q) ||
+          (s.nik || '').toLowerCase().includes(q) ||
           s.nis.toLowerCase().includes(q) ||
           s.potensiUtama.toLowerCase().includes(q)
         );
       }
       return true;
     });
-  }, [data.santri, kelasFilter, programFilter, search]);
+  }, [data.santri, kelasFilter, genderFilter, sekolahFilter, programFilter, search]);
+
+  const filteredPutra = useMemo(
+    () => filtered.filter((s) => s.jenisKelamin === 'Putra').length,
+    [filtered]
+  );
+  const filteredPutri = useMemo(
+    () => filtered.filter((s) => s.jenisKelamin === 'Putri').length,
+    [filtered]
+  );
+
+  const hasActiveFilters =
+    Boolean(search.trim()) ||
+    kelasFilter !== 'Semua' ||
+    genderFilter !== 'Semua' ||
+    sekolahFilter !== 'Semua' ||
+    programFilter !== 'Semua';
+
+  const resetFilters = () => {
+    setSearch('');
+    setKelasFilter('Semua');
+    setGenderFilter('Semua');
+    setSekolahFilter('Semua');
+    setProgramFilter('Semua');
+  };
 
   const openCreate = () => {
     const nextNum = data.santri.length + 1;
     setEditing({
       id: `str-${Date.now().toString(36)}`,
       nis: `2026${String(nextNum).padStart(3, '0')}`,
+      nik: '',
       nama: '',
       jenisKelamin: 'Putra',
       kelas: 'VII Putra',
@@ -78,7 +113,10 @@ export function SantriView({
     if (!editing || !editing.nama.trim() || !editing.nis.trim()) return;
     setBusy(true);
     try {
-      await onSaveSantri(editing);
+      await onSaveSantri({
+        ...editing,
+        nik: (editing.nik || '').trim(),
+      });
       setEditing(null);
     } finally {
       setBusy(false);
@@ -102,7 +140,9 @@ export function SantriView({
         <div>
           <h1 className="text-xl font-bold text-slate-900">Data Santri &amp; Pemetaan Talenta</h1>
           <p className="text-xs text-slate-500 mt-0.5 tabular-nums">
-            Menampilkan {filtered.length} dari {data.santri.length} santri terdaftar
+            Menampilkan {filtered.length} dari {data.santri.length} santri terdaftar ·{' '}
+            <span className="font-medium text-sky-700">{filteredPutra} Santriwan</span> ·{' '}
+            <span className="font-medium text-rose-700">{filteredPutri} Santriwati</span>
           </p>
         </div>
         <button
@@ -116,21 +156,22 @@ export function SantriView({
       </div>
 
       {/* Filters */}
-      <div className="bg-white border border-slate-200 rounded-xl p-4 flex flex-wrap items-center gap-3">
+      <div className="bg-white border border-slate-200/75 rounded-xl p-4 flex flex-wrap items-center gap-3">
         <div className="relative flex-1 min-w-[220px]">
           <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Cari nama, NIS, atau potensi..."
-            className="w-full pl-9 pr-3 py-1.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-emerald-700"
+            placeholder="Cari nama santri, NIK, NIS, atau potensi..."
+            className="w-full pl-9 pr-3 py-1.5 text-sm border border-slate-300/75 rounded-lg focus:outline-none focus:border-emerald-700"
           />
         </div>
         <select
           value={kelasFilter}
           onChange={(e) => setKelasFilter(e.target.value)}
-          className="px-3 py-1.5 text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:border-emerald-700"
+          aria-label="Filter Kelas"
+          className="px-3 py-1.5 text-sm border border-slate-300/75 rounded-lg bg-white focus:outline-none focus:border-emerald-700"
         >
           {kelasList.map((k) => (
             <option key={k} value={k}>
@@ -139,9 +180,38 @@ export function SantriView({
           ))}
         </select>
         <select
+          value={genderFilter}
+          onChange={(e) =>
+            setGenderFilter(
+              e.target.value === 'Putra' || e.target.value === 'Putri'
+                ? e.target.value
+                : 'Semua'
+            )
+          }
+          aria-label="Filter Santriwan atau Santriwati"
+          className="px-3 py-1.5 text-sm border border-slate-300/75 rounded-lg bg-white focus:outline-none focus:border-emerald-700"
+        >
+          <option value="Semua">Semua Santriwan / Santriwati</option>
+          <option value="Putra">Santriwan (Putra)</option>
+          <option value="Putri">Santriwati (Putri)</option>
+        </select>
+        <select
+          value={sekolahFilter}
+          onChange={(e) => setSekolahFilter(e.target.value)}
+          aria-label="Filter Sekolah Asal"
+          className="px-3 py-1.5 text-sm border border-slate-300/75 rounded-lg bg-white focus:outline-none focus:border-emerald-700 max-w-xs"
+        >
+          {sekolahList.map((sk) => (
+            <option key={sk} value={sk}>
+              {sk === 'Semua' ? 'Semua Sekolah Asal' : sk}
+            </option>
+          ))}
+        </select>
+        <select
           value={programFilter}
           onChange={(e) => setProgramFilter(e.target.value)}
-          className="px-3 py-1.5 text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:border-emerald-700 max-w-xs"
+          aria-label="Filter Program"
+          className="px-3 py-1.5 text-sm border border-slate-300/75 rounded-lg bg-white focus:outline-none focus:border-emerald-700 max-w-xs"
         >
           <option value="Semua">Semua Program</option>
           {data.programs.map((p) => (
@@ -150,45 +220,70 @@ export function SantriView({
             </option>
           ))}
         </select>
+        {hasActiveFilters && (
+          <button
+            type="button"
+            onClick={resetFilters}
+            className="px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 border border-slate-300/75 rounded-lg hover:bg-slate-50"
+          >
+            Reset Filter
+          </button>
+        )}
       </div>
 
       {filtered.length === 0 ? (
         <EmptyState
           title="Data Santri Tidak Ditemukan"
-          description="Sesuaikan filter kelas/program atau tambahkan data santri baru."
+          description="Sesuaikan filter kelas, santriwan/santriwati, sekolah asal, program, atau kata kunci nama/NIK."
           actionLabel="Tambah Santri"
           onAction={openCreate}
         />
       ) : (
-        <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+        <div className="bg-white border border-slate-200/75 rounded-xl overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-600">
+                <tr className="border-b border-slate-200/75 bg-slate-50 text-xs font-semibold text-slate-600">
                   <th className="py-3 px-4">NIS</th>
+                  <th className="py-3 px-4">NIK</th>
                   <th className="py-3 px-4">Nama Santri</th>
-                  <th className="py-3 px-4">Kelas &amp; Sekolah</th>
+                  <th className="py-3 px-4">Kelas &amp; Sekolah Asal</th>
                   <th className="py-3 px-4">Program Diikuti</th>
                   <th className="py-3 px-4">Wali Santri</th>
                   <th className="py-3 px-4 text-right">Aksi</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 text-sm">
+              <tbody className="divide-y divide-slate-100/75 text-sm">
                 {filtered.map((s) => (
                   <tr key={s.id} className="hover:bg-slate-50/70 transition-colors">
-                    <td className="py-2.5 px-4 font-mono text-xs text-slate-500 tabular-nums whitespace-nowrap">
+                    <td className="py-2.5 px-4 font-mono text-xs font-semibold text-slate-700 tabular-nums whitespace-nowrap">
                       {s.nis}
+                    </td>
+                    <td className="py-2.5 px-4 font-mono text-xs tabular-nums whitespace-nowrap">
+                      {s.nik ? (
+                        <span className="text-slate-700 font-medium">{s.nik}</span>
+                      ) : (
+                        <span className="text-slate-400 italic font-sans">Belum diisi</span>
+                      )}
                     </td>
                     <td className="py-2.5 px-4">
                       <div className="font-medium text-slate-900">{s.nama}</div>
-                      <div className="text-xs text-slate-500">
-                        {s.jenisKelamin}
-                        {s.potensiUtama ? ` · ${s.potensiUtama}` : ''}
+                      <div className="text-xs text-slate-500 flex flex-wrap items-center gap-1.5 mt-0.5">
+                        <span
+                          className={`inline-block px-1.5 py-0.5 rounded text-[10px] font-semibold ${
+                            s.jenisKelamin === 'Putra'
+                              ? 'bg-sky-50 text-sky-800 border border-sky-200/75'
+                              : 'bg-rose-50 text-rose-800 border border-rose-200/75'
+                          }`}
+                        >
+                          {s.jenisKelamin === 'Putra' ? 'Santriwan' : 'Santriwati'}
+                        </span>
+                        {s.potensiUtama && <span>· {s.potensiUtama}</span>}
                       </div>
                     </td>
                     <td className="py-2.5 px-4">
                       <div className="text-xs font-medium text-slate-800">{s.kelas}</div>
-                      <div className="text-[11px] text-slate-500">{s.sekolahAsal}</div>
+                      <div className="text-[11px] text-slate-500">{s.sekolahAsal || '-'}</div>
                     </td>
                     <td className="py-2.5 px-4 text-xs text-slate-700 max-w-xs">
                       {s.programIds.length > 0 ? (
@@ -221,7 +316,7 @@ export function SantriView({
                         </button>
                         <button
                           type="button"
-                          onClick={() => setEditing({ ...s })}
+                          onClick={() => setEditing({ ...s, nik: s.nik || '' })}
                           className="p-1.5 text-slate-500 hover:text-emerald-800 hover:bg-slate-100 rounded-lg"
                           title="Edit Santri"
                         >
@@ -252,15 +347,34 @@ export function SantriView({
         open={Boolean(detailSantri)}
         onClose={() => setDetailSantri(null)}
         title={detailSantri?.nama || 'Profil Santri'}
-        subtitle={detailSantri ? `NIS ${detailSantri.nis} · ${detailSantri.kelas}` : undefined}
+        subtitle={
+          detailSantri
+            ? `NIS ${detailSantri.nis} · ${
+                detailSantri.jenisKelamin === 'Putra' ? 'Santriwan' : 'Santriwati'
+              } · ${detailSantri.kelas}`
+            : undefined
+        }
         maxWidth="max-w-2xl"
       >
         {detailSantri && (
           <div className="space-y-5 text-sm">
-            <div className="grid grid-cols-2 gap-4 p-4 bg-slate-50 border border-slate-200 rounded-lg text-xs">
+            <div className="grid grid-cols-2 gap-4 p-4 bg-slate-50 border border-slate-200/75 rounded-lg text-xs">
+              <div>
+                <span className="text-slate-400">NIK (Nomor Induk Kependudukan)</span>
+                <p className="font-mono font-semibold text-slate-800 mt-0.5">
+                  {detailSantri.nik || 'Belum diisi'}
+                </p>
+              </div>
+              <div>
+                <span className="text-slate-400">NIS &amp; Kategori</span>
+                <p className="font-medium text-slate-800 mt-0.5">
+                  <span className="font-mono">{detailSantri.nis}</span> ·{' '}
+                  {detailSantri.jenisKelamin === 'Putra' ? 'Santriwan (Putra)' : 'Santriwati (Putri)'}
+                </p>
+              </div>
               <div>
                 <span className="text-slate-400">Sekolah Asal</span>
-                <p className="font-medium text-slate-800 mt-0.5">{detailSantri.sekolahAsal}</p>
+                <p className="font-medium text-slate-800 mt-0.5">{detailSantri.sekolahAsal || '-'}</p>
               </div>
               <div>
                 <span className="text-slate-400">Potensi Utama</span>
@@ -307,7 +421,7 @@ export function SantriView({
                   .map((p) => (
                     <div
                       key={p.id}
-                      className="p-3 border border-slate-200 rounded-lg flex items-center justify-between text-xs"
+                      className="p-3 border border-slate-200/75 rounded-lg flex items-center justify-between text-xs"
                     >
                       <span className="font-medium text-slate-800">
                         {p.judulPrestasi} ({p.tingkat})
@@ -320,7 +434,7 @@ export function SantriView({
                   .map((n) => (
                     <div
                       key={n.id}
-                      className="p-3 bg-slate-50 border border-slate-200 rounded-lg text-xs"
+                      className="p-3 bg-slate-50 border border-slate-200/75 rounded-lg text-xs"
                     >
                       <div className="flex items-center justify-between font-semibold text-slate-900 mb-1">
                         <span>{programMap.get(n.programId)?.nama || n.programId}</span>
@@ -357,10 +471,28 @@ export function SantriView({
                   required
                   value={editing.nis}
                   onChange={(e) => setEditing({ ...editing, nis: e.target.value })}
-                  className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-lg"
+                  className="w-full px-3 py-2 text-sm font-mono border border-slate-300/75 rounded-lg"
                 />
               </div>
               <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  NIK (16 Digit Kependudukan)
+                </label>
+                <input
+                  value={editing.nik || ''}
+                  maxLength={32}
+                  inputMode="numeric"
+                  onChange={(e) =>
+                    setEditing({
+                      ...editing,
+                      nik: e.target.value.replace(/[^0-9A-Za-z-]/g, ''),
+                    })
+                  }
+                  placeholder="Contoh: 5203091208100001"
+                  className="w-full px-3 py-2 text-sm font-mono border border-slate-300/75 rounded-lg"
+                />
+              </div>
+              <div className="sm:col-span-2">
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
                   Nama Lengkap
                 </label>
@@ -368,12 +500,12 @@ export function SantriView({
                   required
                   value={editing.nama}
                   onChange={(e) => setEditing({ ...editing, nama: e.target.value })}
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
+                  className="w-full px-3 py-2 text-sm border border-slate-300/75 rounded-lg"
                 />
               </div>
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Putra / Putri
+                  Santriwan / Santriwati
                 </label>
                 <select
                   value={editing.jenisKelamin}
@@ -383,10 +515,10 @@ export function SantriView({
                       jenisKelamin: e.target.value === 'Putri' ? 'Putri' : 'Putra',
                     })
                   }
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white"
+                  className="w-full px-3 py-2 text-sm border border-slate-300/75 rounded-lg bg-white"
                 >
-                  <option value="Putra">Putra</option>
-                  <option value="Putri">Putri</option>
+                  <option value="Putra">Santriwan (Putra)</option>
+                  <option value="Putri">Santriwati (Putri)</option>
                 </select>
               </div>
               <div>
@@ -396,17 +528,17 @@ export function SantriView({
                   value={editing.kelas}
                   onChange={(e) => setEditing({ ...editing, kelas: e.target.value })}
                   placeholder="Contoh: VIII Putra"
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
+                  className="w-full px-3 py-2 text-sm border border-slate-300/75 rounded-lg"
                 />
               </div>
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Sekolah / Unit
+                  Sekolah Asal / Unit
                 </label>
                 <input
                   value={editing.sekolahAsal}
                   onChange={(e) => setEditing({ ...editing, sekolahAsal: e.target.value })}
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
+                  className="w-full px-3 py-2 text-sm border border-slate-300/75 rounded-lg"
                 />
               </div>
               <div>
@@ -417,7 +549,7 @@ export function SantriView({
                   value={editing.potensiUtama}
                   onChange={(e) => setEditing({ ...editing, potensiUtama: e.target.value })}
                   placeholder="Misal: Sains Terapan & IoT"
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
+                  className="w-full px-3 py-2 text-sm border border-slate-300/75 rounded-lg"
                 />
               </div>
               <div>
@@ -425,7 +557,7 @@ export function SantriView({
                 <input
                   value={editing.namaWali}
                   onChange={(e) => setEditing({ ...editing, namaWali: e.target.value })}
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
+                  className="w-full px-3 py-2 text-sm border border-slate-300/75 rounded-lg"
                 />
               </div>
               <div>
@@ -436,7 +568,7 @@ export function SantriView({
                   value={editing.noWaWali}
                   onChange={(e) => setEditing({ ...editing, noWaWali: e.target.value })}
                   placeholder="0819..."
-                  className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-lg"
+                  className="w-full px-3 py-2 text-sm font-mono border border-slate-300/75 rounded-lg"
                 />
               </div>
             </div>
@@ -445,7 +577,7 @@ export function SantriView({
               <label className="block text-xs font-semibold text-slate-700 mb-2">
                 Program Pembinaan &amp; Ekstrakurikuler Diikuti
               </label>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-44 overflow-y-auto p-3 border border-slate-200 rounded-lg bg-slate-50">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-44 overflow-y-auto p-3 border border-slate-200/75 rounded-lg bg-slate-50">
                 {data.programs.map((prg) => {
                   const checked = editing.programIds.includes(prg.id);
                   return (
@@ -462,7 +594,7 @@ export function SantriView({
                             : editing.programIds.filter((id) => id !== prg.id);
                           setEditing({ ...editing, programIds: next });
                         }}
-                        className="rounded border-slate-300 text-emerald-700"
+                        className="rounded border-slate-300/75 text-emerald-700"
                       />
                       <span className="truncate">
                         {prg.kode} · {prg.nama}
@@ -489,7 +621,7 @@ export function SantriView({
                   })
                 }
                 placeholder="Robotika, Tilawah, Kaligrafi"
-                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
+                className="w-full px-3 py-2 text-sm border border-slate-300/75 rounded-lg"
               />
             </div>
 
@@ -501,7 +633,7 @@ export function SantriView({
                 rows={2}
                 value={editing.catatanKhusus}
                 onChange={(e) => setEditing({ ...editing, catatanKhusus: e.target.value })}
-                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
+                className="w-full px-3 py-2 text-sm border border-slate-300/75 rounded-lg"
               />
             </div>
 
@@ -509,7 +641,7 @@ export function SantriView({
               <button
                 type="button"
                 onClick={() => setEditing(null)}
-                className="px-4 py-2 text-sm font-medium text-slate-700 border border-slate-300 rounded-lg hover:bg-slate-50"
+                className="px-4 py-2 text-sm font-medium text-slate-700 border border-slate-300/75 rounded-lg hover:bg-slate-50"
               >
                 Batal
               </button>
@@ -685,7 +817,7 @@ export function ProgramsView({
           return (
             <div
               key={prg.id}
-              className="bg-white border border-slate-200 rounded-xl p-5 flex flex-col justify-between gap-4"
+              className="bg-white border border-slate-200/75 rounded-xl p-5 flex flex-col justify-between gap-4"
             >
               <div>
                 <div className="flex items-center justify-between gap-2 mb-2">
@@ -706,7 +838,7 @@ export function ProgramsView({
                   </span>
                 </p>
 
-                <div className="mt-4 pt-3 border-t border-slate-100">
+                <div className="mt-4 pt-3 border-t border-slate-100/75">
                   <p className="text-[11px] font-semibold text-slate-500 mb-2">
                     Indikator Penilaian ({prg.indikatorPenilaian.length})
                   </p>
@@ -726,7 +858,7 @@ export function ProgramsView({
                 </div>
               </div>
 
-              <div className="flex items-center justify-between pt-3 border-t border-slate-100 text-xs">
+              <div className="flex items-center justify-between pt-3 border-t border-slate-100/75 text-xs">
                 <span className={prg.statusAktif ? 'text-emerald-700 font-medium' : 'text-slate-400'}>
                   {prg.statusAktif ? 'Status: Aktif' : 'Status: Nonaktif'}
                 </span>
@@ -781,7 +913,7 @@ export function ProgramsView({
                   required
                   value={editing.kode}
                   onChange={(e) => setEditing({ ...editing, kode: e.target.value })}
-                  className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-lg"
+                  className="w-full px-3 py-2 text-sm font-mono border border-slate-300/75 rounded-lg"
                 />
               </div>
               <div className="sm:col-span-2">
@@ -792,7 +924,7 @@ export function ProgramsView({
                   required
                   value={editing.nama}
                   onChange={(e) => setEditing({ ...editing, nama: e.target.value })}
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
+                  className="w-full px-3 py-2 text-sm border border-slate-300/75 rounded-lg"
                 />
               </div>
               <div>
@@ -805,7 +937,7 @@ export function ProgramsView({
                       jenis: e.target.value === 'ekstrakurikuler' ? 'ekstrakurikuler' : 'pembinaan',
                     })
                   }
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white"
+                  className="w-full px-3 py-2 text-sm border border-slate-300/75 rounded-lg bg-white"
                 >
                   <option value="pembinaan">Pembinaan Prestasi</option>
                   <option value="ekstrakurikuler">Ekstrakurikuler</option>
@@ -817,7 +949,7 @@ export function ProgramsView({
                   required
                   value={editing.bidang}
                   onChange={(e) => setEditing({ ...editing, bidang: e.target.value })}
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
+                  className="w-full px-3 py-2 text-sm border border-slate-300/75 rounded-lg"
                 />
               </div>
               <div>
@@ -828,7 +960,7 @@ export function ProgramsView({
                   max={500}
                   value={editing.kuota}
                   onChange={(e) => setEditing({ ...editing, kuota: Number(e.target.value) })}
-                  className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-lg"
+                  className="w-full px-3 py-2 text-sm font-mono border border-slate-300/75 rounded-lg"
                 />
               </div>
               <div className="sm:col-span-2">
@@ -838,7 +970,7 @@ export function ProgramsView({
                 <select
                   value={editing.pembinaId}
                   onChange={(e) => setEditing({ ...editing, pembinaId: e.target.value })}
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white"
+                  className="w-full px-3 py-2 text-sm border border-slate-300/75 rounded-lg bg-white"
                 >
                   <option value="">-- Pilih Pembina --</option>
                   {data.pembina.map((p) => (
@@ -854,7 +986,7 @@ export function ProgramsView({
                     type="checkbox"
                     checked={editing.statusAktif}
                     onChange={(e) => setEditing({ ...editing, statusAktif: e.target.checked })}
-                    className="rounded border-slate-300 text-emerald-700"
+                    className="rounded border-slate-300/75 text-emerald-700"
                   />
                   Program Aktif
                 </label>
@@ -869,12 +1001,12 @@ export function ProgramsView({
                 rows={2}
                 value={editing.deskripsi}
                 onChange={(e) => setEditing({ ...editing, deskripsi: e.target.value })}
-                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
+                className="w-full px-3 py-2 text-sm border border-slate-300/75 rounded-lg"
               />
             </div>
 
             {/* Indikator Penilaian Builder */}
-            <div className="border-t border-slate-200 pt-4 space-y-3">
+            <div className="border-t border-slate-200/75 pt-4 space-y-3">
               <div className="flex items-center justify-between">
                 <div>
                   <h4 className="text-xs font-semibold text-slate-800">
@@ -890,7 +1022,7 @@ export function ProgramsView({
                 <button
                   type="button"
                   onClick={addIndikator}
-                  className="px-2.5 py-1 text-xs font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-lg hover:bg-emerald-100"
+                  className="px-2.5 py-1 text-xs font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200/75 rounded-lg hover:bg-emerald-100"
                 >
                   + Indikator
                 </button>
@@ -900,7 +1032,7 @@ export function ProgramsView({
                 {editing.indikatorPenilaian.map((ind, idx) => (
                   <div
                     key={ind.id}
-                    className="grid grid-cols-12 gap-2 items-center p-2.5 bg-slate-50 border border-slate-200 rounded-lg"
+                    className="grid grid-cols-12 gap-2 items-center p-2.5 bg-slate-50 border border-slate-200/75 rounded-lg"
                   >
                     <input
                       value={ind.nama}
@@ -910,7 +1042,7 @@ export function ProgramsView({
                         setEditing({ ...editing, indikatorPenilaian: list });
                       }}
                       placeholder="Nama indikator"
-                      className="col-span-6 px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded"
+                      className="col-span-6 px-2.5 py-1.5 text-xs bg-white border border-slate-300/75 rounded"
                     />
                     <input
                       type="number"
@@ -922,7 +1054,7 @@ export function ProgramsView({
                         list[idx] = { ...ind, bobot: Number(e.target.value) };
                         setEditing({ ...editing, indikatorPenilaian: list });
                       }}
-                      className="col-span-2 px-2.5 py-1.5 text-xs font-mono bg-white border border-slate-300 rounded"
+                      className="col-span-2 px-2.5 py-1.5 text-xs font-mono bg-white border border-slate-300/75 rounded"
                     />
                     <input
                       value={ind.deskripsiPanduan}
@@ -932,7 +1064,7 @@ export function ProgramsView({
                         setEditing({ ...editing, indikatorPenilaian: list });
                       }}
                       placeholder="Panduan penilaian"
-                      className="col-span-3 px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded"
+                      className="col-span-3 px-2.5 py-1.5 text-xs bg-white border border-slate-300/75 rounded"
                     />
                     <button
                       type="button"
@@ -953,7 +1085,7 @@ export function ProgramsView({
               <button
                 type="button"
                 onClick={() => setEditing(null)}
-                className="px-4 py-2 text-sm font-medium text-slate-700 border border-slate-300 rounded-lg"
+                className="px-4 py-2 text-sm font-medium text-slate-700 border border-slate-300/75 rounded-lg"
               >
                 Batal
               </button>
@@ -1055,11 +1187,11 @@ export function PembinaView({
         )}
       </div>
 
-      <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+      <div className="bg-white border border-slate-200/75 rounded-xl overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-600">
+              <tr className="border-b border-slate-200/75 bg-slate-50 text-xs font-semibold text-slate-600">
                 <th className="py-3 px-4">NIP / Kode</th>
                 <th className="py-3 px-4">Nama Lengkap</th>
                 <th className="py-3 px-4">Bidang Keahlian</th>
@@ -1069,7 +1201,7 @@ export function PembinaView({
                 {canManage && <th className="py-3 px-4 text-right">Aksi</th>}
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 text-sm">
+            <tbody className="divide-y divide-slate-100/75 text-sm">
               {data.pembina.map((p) => {
                 const handledPrograms = data.programs.filter((pr) => pr.pembinaId === p.id);
                 return (
@@ -1142,7 +1274,7 @@ export function PembinaView({
                   required
                   value={editing.nip}
                   onChange={(e) => setEditing({ ...editing, nip: e.target.value })}
-                  className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-lg"
+                  className="w-full px-3 py-2 text-sm font-mono border border-slate-300/75 rounded-lg"
                 />
               </div>
               <div>
@@ -1151,7 +1283,7 @@ export function PembinaView({
                   required
                   value={editing.nama}
                   onChange={(e) => setEditing({ ...editing, nama: e.target.value })}
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
+                  className="w-full px-3 py-2 text-sm border border-slate-300/75 rounded-lg"
                 />
               </div>
               <div>
@@ -1159,7 +1291,7 @@ export function PembinaView({
                 <select
                   value={editing.peran}
                   onChange={(e) => setEditing({ ...editing, peran: e.target.value })}
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white"
+                  className="w-full px-3 py-2 text-sm border border-slate-300/75 rounded-lg bg-white"
                 >
                   <option value="Pembina Ekstrakurikuler">Pembina Ekstrakurikuler</option>
                   <option value="Pelatih Prestasi">Pelatih Prestasi</option>
@@ -1171,7 +1303,7 @@ export function PembinaView({
                 <input
                   value={editing.noWa}
                   onChange={(e) => setEditing({ ...editing, noWa: e.target.value })}
-                  className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-lg"
+                  className="w-full px-3 py-2 text-sm font-mono border border-slate-300/75 rounded-lg"
                 />
               </div>
               <div>
@@ -1181,7 +1313,7 @@ export function PembinaView({
                 <input
                   value={editing.bidangKeahlian}
                   onChange={(e) => setEditing({ ...editing, bidangKeahlian: e.target.value })}
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
+                  className="w-full px-3 py-2 text-sm border border-slate-300/75 rounded-lg"
                 />
               </div>
               <div>
@@ -1191,7 +1323,7 @@ export function PembinaView({
                 <input
                   value={editing.pendidikan}
                   onChange={(e) => setEditing({ ...editing, pendidikan: e.target.value })}
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
+                  className="w-full px-3 py-2 text-sm border border-slate-300/75 rounded-lg"
                 />
               </div>
             </div>
@@ -1201,7 +1333,7 @@ export function PembinaView({
                 type="checkbox"
                 checked={editing.statusAktif}
                 onChange={(e) => setEditing({ ...editing, statusAktif: e.target.checked })}
-                className="rounded border-slate-300 text-emerald-700"
+                className="rounded border-slate-300/75 text-emerald-700"
               />
               Status Pembina Aktif
             </label>
@@ -1210,7 +1342,7 @@ export function PembinaView({
               <button
                 type="button"
                 onClick={() => setEditing(null)}
-                className="px-4 py-2 text-sm font-medium text-slate-700 border border-slate-300 rounded-lg"
+                className="px-4 py-2 text-sm font-medium text-slate-700 border border-slate-300/75 rounded-lg"
               >
                 Batal
               </button>

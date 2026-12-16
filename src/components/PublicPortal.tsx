@@ -25,6 +25,7 @@ import {
   YPPA_LOGO_SRC,
 } from './ui/AmbientVisuals';
 import { StatusTag } from './ui/SharedUI';
+import { MediaGalleryStrip } from './ui/MediaManager';
 
 type PublicSectionKey =
   | 'ringkasan'
@@ -146,7 +147,7 @@ export function PublicPortal({
   const SidebarContent = (
     <div className="flex flex-col h-full bg-white text-slate-800">
       {/* Mobile Drawer Close Header */}
-      <div className="lg:hidden px-4 py-3 border-b border-slate-200/50 shrink-0 flex items-center justify-between">
+      <div className="lg:hidden px-4 py-3 border-b border-slate-200/75 shrink-0 flex items-center justify-between">
         <span className="text-xs font-semibold text-slate-700">Menu Navigasi</span>
         <button
           type="button"
@@ -190,7 +191,7 @@ export function PublicPortal({
         </button>
 
         {/* Dropdown: Basis Data */}
-        <div className="pt-2 mt-2 border-t border-slate-200/50">
+        <div className="pt-2 mt-2 border-t border-slate-200/75">
           <button
             type="button"
             onClick={() => toggleGroup('basis-data')}
@@ -208,7 +209,7 @@ export function PublicPortal({
             />
           </button>
           {openGroups['basis-data'] && (
-            <div className="ml-4 pl-2.5 border-l border-slate-200/50 space-y-0.5 mt-1">
+            <div className="ml-4 pl-2.5 border-l border-slate-200/75 space-y-0.5 mt-1">
               {(
                 [
                   ['santri-ringkas', 'Santri'],
@@ -236,7 +237,7 @@ export function PublicPortal({
         </div>
 
         {/* Dropdown: Inovasi & Prestasi */}
-        <div className="pt-2 mt-2 border-t border-slate-200/50">
+        <div className="pt-2 mt-2 border-t border-slate-200/75">
           <button
             type="button"
             onClick={() => toggleGroup('inovasi-prestasi')}
@@ -254,7 +255,7 @@ export function PublicPortal({
             />
           </button>
           {openGroups['inovasi-prestasi'] && (
-            <div className="ml-4 pl-2.5 border-l border-slate-200/50 space-y-0.5 mt-1">
+            <div className="ml-4 pl-2.5 border-l border-slate-200/75 space-y-0.5 mt-1">
               {(
                 [
                   ['inovasi', 'Inovasi & Karya'],
@@ -281,7 +282,7 @@ export function PublicPortal({
         </div>
 
         {/* Dropdown: Pengaturan */}
-        <div className="pt-2 mt-2 border-t border-slate-200/50">
+        <div className="pt-2 mt-2 border-t border-slate-200/75">
           <button
             type="button"
             onClick={() => toggleGroup('pengaturan')}
@@ -299,7 +300,7 @@ export function PublicPortal({
             />
           </button>
           {openGroups.pengaturan && (
-            <div className="ml-4 pl-2.5 border-l border-slate-200/50 space-y-0.5 mt-1">
+            <div className="ml-4 pl-2.5 border-l border-slate-200/75 space-y-0.5 mt-1">
               <button
                 type="button"
                 onClick={() => navigateSection('pengaturan-lembaga')}
@@ -328,7 +329,7 @@ export function PublicPortal({
         </div>
       </nav>
 
-      <div className="px-4 py-3.5 border-t border-slate-200/50 bg-slate-50/40 space-y-2.5 shrink-0">
+      <div className="px-4 py-3.5 border-t border-slate-200/75 bg-slate-50/40 space-y-2.5 shrink-0">
         <p className="text-[11px] text-slate-500 leading-relaxed">
           Semester {data.settings.semesterAktif} · TA {data.settings.tahunAjaranAktif}
         </p>
@@ -375,7 +376,7 @@ export function PublicPortal({
 
       <div className="flex-1 flex">
         {/* Desktop Left Sidebar */}
-        <aside className="hidden lg:block w-[272px] shrink-0 bg-white border-r border-slate-200/50 sticky top-[78px] h-[calc(100vh-78px)] z-20">
+        <aside className="hidden lg:block w-[272px] shrink-0 bg-white border-r border-slate-200/75 sticky top-[78px] h-[calc(100vh-78px)] z-20">
           {SidebarContent}
         </aside>
 
@@ -386,7 +387,7 @@ export function PublicPortal({
             onClick={() => setMobileMenuOpen(false)}
           >
             <aside
-              className="w-[280px] bg-white h-full border-r border-slate-200/50 shadow-2xl"
+              className="w-[280px] bg-white h-full border-r border-slate-200/75 shadow-2xl"
               onClick={(e) => e.stopPropagation()}
             >
               {SidebarContent}
@@ -397,14 +398,14 @@ export function PublicPortal({
         {/* Main White Content Area */}
         <main className="flex-1 min-w-0 bg-white">
           {/* Hero Utama Section with YPPA Main Logo */}
-          <section id="ringkasan" className="px-5 sm:px-8 pt-8 pb-6 border-b border-slate-200/50">
+          <section id="ringkasan" className="px-5 sm:px-8 pt-8 pb-6 border-b border-slate-200/75">
             <div className="max-w-6xl mx-auto space-y-6">
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
                 {/* Left Hero Card */}
-                <div className="lg:col-span-7 bg-slate-50/70 border border-slate-200/50 rounded-2xl p-6 sm:p-8 flex flex-col justify-between gap-6">
+                <div className="lg:col-span-7 bg-slate-50/70 border border-slate-200/75 rounded-2xl p-6 sm:p-8 flex flex-col justify-between gap-6">
                   <div>
                     <div className="flex items-center gap-4 mb-5">
-                      <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-white border border-slate-200/50 p-1.5 shrink-0 flex items-center justify-center shadow-sm">
+                      <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-white border border-slate-200/75 p-1.5 shrink-0 flex items-center justify-center shadow-sm">
                         <img
                           src={YPPA_LOGO_SRC}
                           alt="Logo Yayasan Ponpes Arrobbani Wanasaba"
@@ -446,13 +447,13 @@ export function PublicPortal({
                       <button
                         type="button"
                         onClick={() => navigateSection('pembinaan')}
-                        className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-slate-700 bg-white border border-slate-300/50 hover:bg-slate-100 rounded-lg transition-colors whitespace-nowrap shrink-0"
+                        className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-slate-700 bg-white border border-slate-300/75 hover:bg-slate-100 rounded-lg transition-colors whitespace-nowrap shrink-0"
                       >
                         Jelajahi Basis Data
                       </button>
                     </div>
 
-                    <div className="pt-4 border-t border-slate-200/50 flex flex-wrap gap-x-6 gap-y-1.5 text-xs text-slate-600">
+                    <div className="pt-4 border-t border-slate-200/75 flex flex-wrap gap-x-6 gap-y-1.5 text-xs text-slate-600">
                       <div>
                         <span className="text-slate-400">Pimpinan Pondok: </span>
                         <span className="font-semibold text-slate-800">
@@ -470,9 +471,9 @@ export function PublicPortal({
                 </div>
 
                 {/* Right Sorotan Operasional Card */}
-                <div className="lg:col-span-5 bg-white border border-slate-200/50 rounded-2xl p-6 flex flex-col justify-between gap-5">
+                <div className="lg:col-span-5 bg-white border border-slate-200/75 rounded-2xl p-6 flex flex-col justify-between gap-5">
                   <div className="space-y-5">
-                    <div className="flex items-center justify-between border-b border-slate-200/50 pb-3">
+                    <div className="flex items-center justify-between border-b border-slate-200/75 pb-3">
                       <span className="text-sm font-semibold text-slate-900">
                         Sorotan Operasional Terkini
                       </span>
@@ -503,7 +504,7 @@ export function PublicPortal({
                     )}
 
                     {featuredInovasi && (
-                      <div className="pt-4 border-t border-slate-200/50 space-y-1.5">
+                      <div className="pt-4 border-t border-slate-200/75 space-y-1.5">
                         <div className="flex items-center justify-between gap-2">
                           <span className="text-xs font-medium text-slate-500">
                             Karya Inovasi · {featuredInovasi.kodeKarya}
@@ -520,7 +521,7 @@ export function PublicPortal({
                     )}
                   </div>
 
-                  <div className="pt-3 border-t border-slate-200/50 flex items-center justify-between text-xs text-slate-500">
+                  <div className="pt-3 border-t border-slate-200/75 flex items-center justify-between text-xs text-slate-500">
                     <span>Wanasaba, Lombok Timur, NTB</span>
                     <button
                       type="button"
@@ -536,7 +537,7 @@ export function PublicPortal({
               {/* 4-Column KPI Strip */}
               <div
                 id="santri-ringkas"
-                className="bg-slate-50/70 border border-slate-200/50 rounded-2xl p-6 grid grid-cols-2 lg:grid-cols-4 gap-6"
+                className="bg-slate-50/70 border border-slate-200/75 rounded-2xl p-6 grid grid-cols-2 lg:grid-cols-4 gap-6"
               >
                 <div>
                   <div className="flex items-center gap-2 text-xs text-slate-500 mb-1">
@@ -591,7 +592,7 @@ export function PublicPortal({
           </section>
 
           {/* Program Pembinaan & Ekstrakurikuler Section */}
-          <section id="program" className="px-5 sm:px-8 py-10 border-b border-slate-200/50">
+          <section id="program" className="px-5 sm:px-8 py-10 border-b border-slate-200/75">
             <div className="max-w-6xl mx-auto space-y-6">
               <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
                 <div>
@@ -616,11 +617,11 @@ export function PublicPortal({
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                       placeholder="Cari program atau bidang..."
-                      className="pl-9 pr-3 py-1.5 text-sm bg-white border border-slate-300/50 rounded-lg focus:outline-none focus:border-[#0b2f63]"
+                      className="pl-9 pr-3 py-1.5 text-sm bg-white border border-slate-300/75 rounded-lg focus:outline-none focus:border-[#0b2f63]"
                     />
                   </div>
 
-                  <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg border border-slate-200/50">
+                  <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg border border-slate-200/75">
                     {(
                       [
                         ['all', 'Semua'],
@@ -649,7 +650,7 @@ export function PublicPortal({
                 {filteredPrograms.map((prg) => (
                   <article
                     key={prg.id}
-                    className="bg-white border border-slate-200/50 rounded-2xl p-5 flex flex-col justify-between gap-4 hover:border-slate-300/50 transition-colors"
+                    className="bg-white border border-slate-200/75 rounded-2xl p-5 flex flex-col justify-between gap-4 hover:border-slate-300/75 transition-colors"
                   >
                     <div>
                       <div className="flex items-center justify-between gap-2 text-xs text-slate-500 mb-2">
@@ -667,7 +668,7 @@ export function PublicPortal({
                       )}
                     </div>
 
-                    <div className="pt-3 border-t border-slate-100 space-y-1 text-xs text-slate-600">
+                    <div className="pt-3 border-t border-slate-100/75 space-y-1 text-xs text-slate-600">
                       <div className="flex items-center justify-between">
                         <span className="text-slate-400">Pembina</span>
                         <span className="font-medium text-slate-800 truncate max-w-[190px]">
@@ -693,7 +694,7 @@ export function PublicPortal({
           </section>
 
           {/* Innovation Showcase Section */}
-          <section id="inovasi" className="px-5 sm:px-8 py-10 bg-slate-50/50 border-b border-slate-200/50">
+          <section id="inovasi" className="px-5 sm:px-8 py-10 bg-slate-50/50 border-b border-slate-200/75">
             <div className="max-w-6xl mx-auto space-y-6">
               <div>
                 <h2 className="text-2xl font-bold text-slate-900 tracking-tight">
@@ -713,7 +714,7 @@ export function PublicPortal({
                   return (
                     <article
                       key={inv.id}
-                      className="bg-white border border-slate-200/50 rounded-2xl p-6 flex flex-col justify-between gap-4"
+                      className="bg-white border border-slate-200/75 rounded-2xl p-6 flex flex-col justify-between gap-4"
                     >
                       <div>
                         <div className="flex items-center justify-between gap-2 mb-3">
@@ -739,7 +740,7 @@ export function PublicPortal({
                         </p>
                       </div>
 
-                      <div className="pt-3 border-t border-slate-200/50 space-y-1.5 text-xs">
+                      <div className="pt-3 border-t border-slate-200/75 space-y-1.5 text-xs">
                         {inv.dampakKarya && (
                           <p className="text-emerald-900 font-medium leading-relaxed">
                             Dampak: {inv.dampakKarya}
@@ -757,7 +758,7 @@ export function PublicPortal({
           </section>
 
           {/* Prestasi Table Section */}
-          <section id="prestasi" className="px-5 sm:px-8 py-10 border-b border-slate-200/50">
+          <section id="prestasi" className="px-5 sm:px-8 py-10 border-b border-slate-200/75">
             <div className="max-w-6xl mx-auto space-y-6">
               <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
                 <div>
@@ -768,7 +769,7 @@ export function PublicPortal({
                     Daftar capaian kejuaraan resmi dan piagam penghargaan santri Arrobbani Wanasaba.
                   </p>
                 </div>
-                <div className="flex flex-wrap items-center gap-1 p-1 bg-slate-100 rounded-lg border border-slate-200/50">
+                <div className="flex flex-wrap items-center gap-1 p-1 bg-slate-100 rounded-lg border border-slate-200/75">
                   {tingkatOptions.map((lvl) => (
                     <button
                       key={lvl}
@@ -786,11 +787,11 @@ export function PublicPortal({
                 </div>
               </div>
 
-              <div className="bg-white border border-slate-200/50 rounded-2xl overflow-hidden">
+              <div className="bg-white border border-slate-200/75 rounded-2xl overflow-hidden">
                 <div className="overflow-x-auto">
                   <table className="w-full text-left border-collapse">
                     <thead>
-                      <tr className="border-b border-slate-200/50 bg-slate-50 text-xs font-semibold text-slate-600">
+                      <tr className="border-b border-slate-200/75 bg-slate-50 text-xs font-semibold text-slate-600">
                         <th className="py-3 px-4">Tanggal</th>
                         <th className="py-3 px-4">Santri</th>
                         <th className="py-3 px-4">Kejuaraan &amp; Kategori</th>
@@ -799,7 +800,7 @@ export function PublicPortal({
                         <th className="py-3 px-4">Penyelenggara</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100 text-sm">
+                    <tbody className="divide-y divide-slate-100/75 text-sm">
                       {filteredPrestasi.map((prs) => (
                         <tr key={prs.id} className="hover:bg-slate-50/80 transition-colors">
                           <td className="py-3 px-4 font-mono text-xs text-slate-500 tabular-nums whitespace-nowrap">
@@ -813,6 +814,12 @@ export function PublicPortal({
                             <div className="text-xs text-slate-500">
                               {prs.kategori} · No: {prs.noSertifikat || '-'}
                             </div>
+                            <MediaGalleryStrip
+                              fotoJuaraUrl={prs.fotoJuaraUrl}
+                              fotoJuaraTitle={`Foto Juara · ${data.santriNameLookup[prs.santriId] || prs.judulPrestasi}`}
+                              attachments={prs.mediaDokumentasi}
+                              compact
+                            />
                           </td>
                           <td className="py-3 px-4 whitespace-nowrap">
                             <StatusTag label={prs.peringkat} tone="emerald" />
@@ -831,7 +838,7 @@ export function PublicPortal({
           </section>
 
           {/* Agenda & Pembina Section */}
-          <section id="agenda" className="px-5 sm:px-8 py-10 bg-slate-50/50 border-b border-slate-200/50">
+          <section id="agenda" className="px-5 sm:px-8 py-10 bg-slate-50/50 border-b border-slate-200/75">
             <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8">
               <div className="lg:col-span-7 space-y-5">
                 <div>
@@ -843,7 +850,7 @@ export function PublicPortal({
                   </p>
                 </div>
 
-                <div className="divide-y divide-slate-200/50 bg-white border border-slate-200/50 rounded-2xl overflow-hidden">
+                <div className="divide-y divide-slate-200/75 bg-white border border-slate-200/75 rounded-2xl overflow-hidden">
                   {activeEvents.map((ev) => (
                     <div
                       key={ev.id}
@@ -874,6 +881,7 @@ export function PublicPortal({
                         {ev.targetHasil && (
                           <p className="text-xs text-slate-500 pt-1">Target: {ev.targetHasil}</p>
                         )}
+                        <MediaGalleryStrip attachments={ev.mediaDokumentasi} compact />
                       </div>
                       <StatusTag
                         label={ev.status}
@@ -902,7 +910,7 @@ export function PublicPortal({
                   </p>
                 </div>
 
-                <div className="divide-y divide-slate-200/50 bg-white border border-slate-200/50 rounded-2xl overflow-hidden">
+                <div className="divide-y divide-slate-200/75 bg-white border border-slate-200/75 rounded-2xl overflow-hidden">
                   {data.pembinaPublic.map((p) => (
                     <div key={p.id} className="p-4">
                       <div className="flex items-start justify-between gap-2">
@@ -924,9 +932,9 @@ export function PublicPortal({
 
           {/* Pengaturan & Profil Lembaga Card */}
           <section id="pengaturan-lembaga" className="px-5 sm:px-8 py-10 bg-white">
-            <div className="max-w-6xl mx-auto bg-slate-50 border border-slate-200/50 rounded-2xl p-6 flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div className="max-w-6xl mx-auto bg-slate-50 border border-slate-200/75 rounded-2xl p-6 flex flex-col md:flex-row md:items-center justify-between gap-6">
               <div className="flex items-center gap-4">
-                <div className="w-16 h-16 rounded-xl bg-white border border-slate-200/50 p-1.5 shrink-0 flex items-center justify-center">
+                <div className="w-16 h-16 rounded-xl bg-white border border-slate-200/75 p-1.5 shrink-0 flex items-center justify-center">
                   <img
                     src={YPPA_LOGO_SRC}
                     alt="Logo YPPA"

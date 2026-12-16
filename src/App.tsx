@@ -16,12 +16,14 @@ import {
   deleteInovasiDoc,
   deleteJadwalDoc,
   deleteKehadiranDoc,
+  deleteLaporanKegiatanDoc,
   deletePembinaDoc,
   deletePenilaianDoc,
   deletePerkembanganDoc,
   deletePrestasiDoc,
   deleteProgramDoc,
   deleteSantriDoc,
+  deleteSertifikatDoc,
   deleteStaffInviteDoc,
   loadPublicPortalData,
   loadStaffDatabase,
@@ -30,55 +32,63 @@ import {
   saveInovasiDoc,
   saveJadwalDoc,
   saveKehadiranDoc,
+  saveLaporanKegiatanDoc,
   savePembinaDoc,
   savePenilaianDoc,
   savePerkembanganDoc,
   savePrestasiDoc,
   saveProgramDoc,
-  saveRiwayatWaDoc,
   saveSantriDoc,
+  saveSertifikatDoc,
   saveSettingsDoc,
   saveStaffInviteDoc,
   saveStaffUserDoc,
   seedOfficialStaffInvites,
+  subscribeToStaffWorkspace,
   syncDatasetToFirestore,
 } from './lib/articService';
 import {
+  ApiHttpError,
   DEFAULT_LOGIN_INSTITUTION,
   deleteServerCollectionItem,
   deleteUserLoginAccountApi,
   fetchLoginConfig,
   fetchServerWorkspace,
   fetchUserLoginAccounts,
+  loginSuperadminShortcut,
   loginWithUsernamePassword,
   logoutUserSession,
+  revealUserLoginPasswordApi,
   saveServerCollectionItem,
   saveServerSettings,
   saveUserLoginAccountApi,
-  setCredentialsVisibilityApi,
+  setSessionBearerToken,
   syncServerWorkspace,
 } from './lib/localAuthClient';
-import type {
-  ArticDatabase,
-  EventItem,
-  Inovasi,
-  InstitutionSettings,
-  Jadwal,
-  Kehadiran,
-  LoginAgendaItem,
-  LoginInstitutionInfo,
-  Pembina,
-  Penilaian,
-  Perkembangan,
-  Prestasi,
-  Program,
-  RiwayatWa,
-  Santri,
-  StaffInvite,
-  StaffUser,
-  TempCredentialPreview,
-  UserLoginAccount,
-  UserRole,
+import {
+  hasFeatureAccess,
+  resolveAllowedFeatures,
+  type ArticDatabase,
+  type EventItem,
+  type FeatureKey,
+  type Inovasi,
+  type InstitutionSettings,
+  type Jadwal,
+  type Kehadiran,
+  type LaporanKegiatan,
+  type LoginAgendaItem,
+  type LoginInstitutionInfo,
+  type Pembina,
+  type Penilaian,
+  type Perkembangan,
+  type Prestasi,
+  type Program,
+  type Santri,
+  type SertifikatPenghargaan,
+  type StaffInvite,
+  type StaffUser,
+  type UserLoginAccount,
+  type UserRole,
 } from './types/artic';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { ToastContainer, type ToastItem } from './components/ui/SharedUI';
@@ -101,8 +111,9 @@ import {
 import {
   AccountsView,
   SettingsBackupView,
-  WhatsappView,
 } from './components/modules/KomunikasiSistemViews';
+import { SertifikatView } from './components/modules/SertifikatViews';
+import { LaporanKegiatanView } from './components/modules/LaporanKegiatanViews';
 
 function upsertById<T extends { id: string }>(list: T[], item: T): T[] {
   const idx = list.findIndex((x) => x.id === item.id);
@@ -122,10 +133,16 @@ function ArticAppShell() {
   const [authMode, setAuthMode] = useState<'google' | 'password' | null>(null);
   const authModeRef = useRef<'google' | 'password' | null>(null);
   const [passwordToken, setPasswordToken] = useState<string | null>(null);
+  const passwordTokenRef = useRef<string | null>(null);
   const [unauthorizedReason, setUnauthorizedReason] = useState<string | null>(null);
 
-  const [showTempCredentials, setShowTempCredentials] = useState<boolean>(true);
-  const [tempAccounts, setTempAccounts] = useState<TempCredentialPreview[]>([]);
+  const updatePasswordToken = useCallback((token: string | null) => {
+    passwordTokenRef.current = token;
+    setPasswordToken(token);
+    setSessionBearerToken(token);
+  }, []);
+
+  const [superadminShortcutAvailable, setSuperadminShortcutAvailable] = useState<boolean>(false);
   const [loginInstitution, setLoginInstitution] = useState<LoginInstitutionInfo>(
     DEFAULT_LOGIN_INSTITUTION
   );
@@ -150,8 +167,7 @@ function ArticAppShell() {
 
   const refreshLoginConfig = useCallback(async () => {
     const cfg = await fetchLoginConfig();
-    setShowTempCredentials(cfg.showTempCredentials);
-    setTempAccounts(cfg.accounts);
+    setSuperadminShortcutAvailable(cfg.superadminShortcutAvailable);
     setLoginInstitution(cfg.institution);
     setLoginAgendas(cfg.agendas);
   }, []);
@@ -167,10 +183,12 @@ function ArticAppShell() {
     async (
       staff: StaffUser,
       modeOverride?: 'google' | 'password' | null,
-      tokenOverride?: string | null
+      tokenOverride?: string | null,
+      showToastFeedback = false
     ) => {
       const effectiveMode = modeOverride ?? authModeRef.current;
-      const effectiveToken = tokenOverride !== undefined ? tokenOverride : passwordToken;
+      const effectiveToken =
+        tokenOverride !== undefined ? tokenOverride : passwordTokenRef.current;
 
       setIsSyncing(true);
       try {
@@ -180,10 +198,9 @@ function ArticAppShell() {
           setStaffUsers([]);
           setStaffInvites([]);
           setIsCloudSeeded(true);
-          setShowTempCredentials(res.showTempCredentials);
           setPublicData(extractPublicPortalData(res.database));
 
-          if (staff.role !== 'pembina') {
+          if (staff.role !== 'pembina' && hasFeatureAccess(staff, 'accounts')) {
             try {
               const accountsRes = await fetchUserLoginAccounts(effectiveToken);
               setUserLoginAccounts(accountsRes.users);
@@ -193,23 +210,33 @@ function ArticAppShell() {
           } else {
             setUserLoginAccounts([]);
           }
+
+          await refreshLoginConfig().catch(() => {});
+          if (showToastFeedback) {
+            pushToast('success', 'Data ruang kerja berhasil disinkronkan.');
+          }
           return;
         }
 
-        const res = await loadStaffDatabase(
-          staff.role !== 'pembina',
-          staff.role === 'superadmin'
-        );
+        const canViewAccounts = staff.role !== 'pembina' && hasFeatureAccess(staff, 'accounts');
+        let res = await loadStaffDatabase(canViewAccounts, staff.role === 'superadmin');
+
+        const canAutoSeed =
+          staff.role === 'superadmin' ||
+          staff.role === 'pimpinan' ||
+          staff.role === 'direktur';
+        if (!res.isCloudSeeded && canAutoSeed) {
+          await syncDatasetToFirestore(res.database);
+          res = await loadStaffDatabase(canViewAccounts, staff.role === 'superadmin');
+        }
+
         setDatabase(res.database);
         setStaffUsers(res.staffUsers);
         setStaffInvites(res.staffInvites);
         setIsCloudSeeded(res.isCloudSeeded);
         setPublicData(extractPublicPortalData(res.database));
 
-        const flagFromCloud = res.database.settings.showTempCredentials !== false;
-        setShowTempCredentials(flagFromCloud);
-
-        if (staff.role !== 'pembina') {
+        if (canViewAccounts) {
           try {
             const accountsRes = await fetchUserLoginAccounts(null);
             setUserLoginAccounts(accountsRes.users);
@@ -219,14 +246,44 @@ function ArticAppShell() {
         } else {
           setUserLoginAccounts([]);
         }
+
+        if (canAutoSeed && hasFeatureAccess(staff, 'settings')) {
+          await syncServerWorkspace(null, res.database).catch(() => {});
+        }
+        await refreshLoginConfig().catch(() => {});
+
+        if (showToastFeedback) {
+          pushToast('success', 'Data ruang kerja berhasil disinkronkan.');
+        }
       } catch (error) {
         console.error(error);
-        pushToast('error', 'Gagal menyinkronkan data ruang kerja.');
+        if (
+          error instanceof ApiHttpError &&
+          error.status === 401 &&
+          effectiveMode === 'password'
+        ) {
+          authModeRef.current = null;
+          setAuthMode(null);
+          updatePasswordToken(null);
+          setStaffUser(null);
+          setDatabase(null);
+          setPublicData(null);
+          setUserLoginAccounts([]);
+          setViewMode('login');
+          pushToast('error', 'Sesi login berakhir, silakan masuk kembali.');
+          return;
+        }
+        pushToast(
+          'error',
+          error instanceof Error
+            ? `Gagal menyinkronkan data: ${error.message}`
+            : 'Gagal menyinkronkan data ruang kerja.'
+        );
       } finally {
         setIsSyncing(false);
       }
     },
-    [passwordToken, pushToast]
+    [pushToast, refreshLoginConfig, updatePasswordToken]
   );
 
   // Initial load + Auth listener
@@ -238,8 +295,7 @@ function ArticAppShell() {
       try {
         const cfg = await fetchLoginConfig();
         if (mounted) {
-          setShowTempCredentials(cfg.showTempCredentials);
-          setTempAccounts(cfg.accounts);
+          setSuperadminShortcutAvailable(cfg.superadminShortcutAvailable);
           setLoginInstitution(cfg.institution);
           setLoginAgendas(cfg.agendas);
         }
@@ -262,7 +318,7 @@ function ArticAppShell() {
         }
         authModeRef.current = null;
         setAuthMode(null);
-        setPasswordToken(null);
+        updatePasswordToken(null);
         setStaffUser(null);
         setDatabase(null);
         setPublicData(null);
@@ -281,7 +337,7 @@ function ArticAppShell() {
         if (resolved) {
           authModeRef.current = 'google';
           setAuthMode('google');
-          setPasswordToken(null);
+          updatePasswordToken(null);
           setStaffUser(resolved);
           setUnauthorizedReason(null);
           setViewMode('workspace');
@@ -323,6 +379,115 @@ function ArticAppShell() {
     []
   );
 
+  // Real-time multi-device / multi-account Cloud Firestore sync for Google-authenticated staff
+  useEffect(() => {
+    if (authMode !== 'google' || !firebaseUser || !staffUser || !isCloudSeeded) {
+      return;
+    }
+
+    const canViewAccounts =
+      staffUser.role !== 'pembina' && hasFeatureAccess(staffUser, 'accounts');
+    const unsubscribe = subscribeToStaffWorkspace({
+      currentUid: staffUser.uid,
+      canViewAccounts,
+      onDatabasePatch: (patch) => {
+        updateDbAndPublic((prev) => ({
+          ...prev,
+          ...patch,
+        }));
+      },
+      onSelfUserUpdate: (updatedSelf) => {
+        if (!updatedSelf.aktif) {
+          void signOutFirebase();
+          setStaffUser(null);
+          setViewMode('login');
+          return;
+        }
+        setStaffUser(updatedSelf);
+      },
+      onStaffUsers: (users) => {
+        setStaffUsers(users);
+      },
+      onStaffInvites: (invites) => {
+        setStaffInvites(invites);
+      },
+    });
+
+    return () => {
+      unsubscribe();
+    };
+  }, [authMode, firebaseUser, staffUser, isCloudSeeded, updateDbAndPublic]);
+
+  // Keep activeTab & PublicPortal aligned with user's allowedFeatures
+  useEffect(() => {
+    if (!staffUser) return;
+    if (viewMode === 'public' && !hasFeatureAccess(staffUser, 'publicPortal')) {
+      setViewMode('workspace');
+      return;
+    }
+    if (!hasFeatureAccess(staffUser, activeTab)) {
+      const allowed = resolveAllowedFeatures(staffUser);
+      const tabOrder: WorkspaceTab[] = [
+        'dashboard',
+        'santri',
+        'pembina',
+        'ekstrakurikuler',
+        'pembinaan',
+        'inovasi',
+        'jadwal',
+        'kehadiran',
+        'perkembangan',
+        'events',
+        'prestasi',
+        'penilaian',
+        'sertifikat',
+        'laporanKegiatan',
+        'settings',
+        'accounts',
+      ];
+      const fallbackTab = tabOrder.find((t) => allowed.includes(t as FeatureKey));
+      if (fallbackTab && fallbackTab !== activeTab) {
+        setActiveTab(fallbackTab);
+      }
+    }
+  }, [staffUser, activeTab, viewMode]);
+
+  // Mirror Cloud Firestore state to Express runtime state so LoginPage agendas & server cache stay fresh
+  const lastMirroredJsonRef = useRef<string>('');
+  useEffect(() => {
+    if (
+      authMode !== 'google' ||
+      !firebaseUser ||
+      !staffUser ||
+      staffUser.role === 'pembina' ||
+      !hasFeatureAccess(staffUser, 'settings') ||
+      !isCloudSeeded ||
+      !database
+    ) {
+      return;
+    }
+
+    const serialized = JSON.stringify(database);
+    if (serialized === lastMirroredJsonRef.current) {
+      return;
+    }
+
+    const timer = setTimeout(() => {
+      void syncServerWorkspace(null, database)
+        .then(() => {
+          lastMirroredJsonRef.current = serialized;
+          return refreshLoginConfig();
+        })
+        .catch(() => {
+          // Non-fatal mirror sync failure
+        });
+    }, 1000);
+
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [authMode, firebaseUser, staffUser, isCloudSeeded, database, refreshLoginConfig]);
+
   const handlePasswordLogin = async (username: string, password: string) => {
     const res = await loginWithUsernamePassword(username, password);
     if (auth.currentUser) {
@@ -330,7 +495,23 @@ function ArticAppShell() {
     }
     authModeRef.current = 'password';
     setAuthMode('password');
-    setPasswordToken(res.token);
+    updatePasswordToken(res.token);
+    setStaffUser(res.user);
+    setUnauthorizedReason(null);
+    setActiveTab('dashboard');
+    setViewMode('workspace');
+    await refreshStaffWorkspace(res.user, 'password', res.token);
+    pushToast('success', `Selamat datang, ${res.user.nama}.`);
+  };
+
+  const handleSuperadminShortcut = async () => {
+    const res = await loginSuperadminShortcut();
+    if (auth.currentUser) {
+      await signOutFirebase();
+    }
+    authModeRef.current = 'password';
+    setAuthMode('password');
+    updatePasswordToken(res.token);
     setStaffUser(res.user);
     setUnauthorizedReason(null);
     setActiveTab('dashboard');
@@ -364,7 +545,7 @@ function ArticAppShell() {
     }
     authModeRef.current = null;
     setAuthMode(null);
-    setPasswordToken(null);
+    updatePasswordToken(null);
     setStaffUser(null);
     setDatabase(null);
     setPublicData(null);
@@ -380,44 +561,7 @@ function ArticAppShell() {
     pushToast('info', 'Anda telah keluar dari sesi pengurus.');
   };
 
-  // ==================== SUPERADMIN CREDENTIAL VISIBILITY & USER ACCOUNTS ====================
-  const handleToggleTempCredentials = async (visible: boolean) => {
-    try {
-      await setCredentialsVisibilityApi(passwordToken, visible);
-      if (authMode === 'google' && database) {
-        await saveSettingsDoc({ ...database.settings, showTempCredentials: visible });
-      }
-      setShowTempCredentials(visible);
-      updateDbAndPublic((prev) => ({
-        ...prev,
-        settings: { ...prev.settings, showTempCredentials: visible },
-      }));
-      setPublicData((prev) =>
-        prev ? { ...prev, settings: { ...prev.settings, showTempCredentials: visible } } : prev
-      );
-      await refreshLoginConfig();
-      if (staffUser && staffUser.role !== 'pembina') {
-        try {
-          const accountsRes = await fetchUserLoginAccounts(passwordToken);
-          setUserLoginAccounts(accountsRes.users);
-        } catch {
-          // Ignore refresh error
-        }
-      }
-      pushToast(
-        'success',
-        visible
-          ? 'Username dan password sementara ditampilkan sementara di Halaman Login.'
-          : 'Username dan password sementara disembunyikan dari Halaman Login.'
-      );
-    } catch (error) {
-      console.error(error);
-      pushToast(
-        'error',
-        error instanceof Error ? error.message : 'Gagal mengubah tampilan akun sementara.'
-      );
-    }
-  };
+  // ==================== SUPERADMIN USER LOGIN ACCOUNTS ====================
 
   const handleSaveUserLoginAccount = async (payload: {
     id?: string;
@@ -427,12 +571,23 @@ function ArticAppShell() {
     jabatan: string;
     pembinaId?: string;
     aktif: boolean;
+    allowedFeatures?: FeatureKey[];
     password?: string;
   }) => {
     try {
-      await saveUserLoginAccountApi(passwordToken, payload);
+      const savedUser = await saveUserLoginAccountApi(passwordToken, payload);
       const accountsRes = await fetchUserLoginAccounts(passwordToken);
       setUserLoginAccounts(accountsRes.users);
+      if (staffUser && savedUser.id === staffUser.uid) {
+        setStaffUser({
+          ...staffUser,
+          nama: savedUser.nama,
+          role: savedUser.role,
+          jabatan: savedUser.jabatan,
+          pembinaId: savedUser.pembinaId,
+          allowedFeatures: savedUser.allowedFeatures,
+        });
+      }
       await refreshLoginConfig();
       pushToast('success', `Akun user "${payload.username}" berhasil disimpan.`);
     } catch (error) {
@@ -440,6 +595,19 @@ function ArticAppShell() {
       pushToast(
         'error',
         error instanceof Error ? error.message : 'Gagal menyimpan akun login user.'
+      );
+      throw error;
+    }
+  };
+
+  const handleRevealUserLoginPassword = async (id: string) => {
+    try {
+      return await revealUserLoginPasswordApi(passwordToken, id);
+    } catch (error) {
+      console.error(error);
+      pushToast(
+        'error',
+        error instanceof Error ? error.message : 'Gagal menampilkan password akun.'
       );
       throw error;
     }
@@ -462,9 +630,20 @@ function ArticAppShell() {
     }
   };
 
+  const canUpdateStats =
+    staffUser?.role === 'superadmin' ||
+    staffUser?.role === 'pimpinan' ||
+    staffUser?.role === 'direktur';
+
+  const isPasswordMode = authMode === 'password' && Boolean(passwordToken);
+
   // ==================== CRUD HANDLERS ====================
   const runMutation = async (fn: () => Promise<void>, successMsg: string) => {
     try {
+      if (!isPasswordMode && !isCloudSeeded && database && canUpdateStats) {
+        await syncDatasetToFirestore(database);
+        setIsCloudSeeded(true);
+      }
       await fn();
       pushToast('success', successMsg);
     } catch (error) {
@@ -476,13 +655,6 @@ function ArticAppShell() {
       throw error;
     }
   };
-
-  const canUpdateStats =
-    staffUser?.role === 'superadmin' ||
-    staffUser?.role === 'pimpinan' ||
-    staffUser?.role === 'direktur';
-
-  const isPasswordMode = authMode === 'password' && Boolean(passwordToken);
 
   const handleSaveSantri = async (santri: Santri) => {
     if (!database) return;
@@ -733,14 +905,55 @@ function ArticAppShell() {
     }, 'Nilai rapor berhasil dihapus.');
   };
 
-  const handleSaveRiwayatWa = async (item: RiwayatWa) => {
+  const handleSaveSertifikat = async (item: SertifikatPenghargaan) => {
     await runMutation(async () => {
       const saved =
         isPasswordMode && passwordToken
-          ? await saveServerCollectionItem(passwordToken, 'riwayatWa', item)
-          : await saveRiwayatWaDoc(item);
-      updateDbAndPublic((prev) => ({ ...prev, riwayatWa: upsertById(prev.riwayatWa, saved) }));
-    }, 'Riwayat pengiriman WhatsApp berhasil dicatat.');
+          ? await saveServerCollectionItem(passwordToken, 'sertifikat', item)
+          : await saveSertifikatDoc(item);
+      updateDbAndPublic((prev) => ({ ...prev, sertifikat: upsertById(prev.sertifikat, saved) }));
+    }, `Arsip ${item.jenis.toLowerCase()} "${item.judul}" berhasil disimpan.`);
+  };
+
+  const handleDeleteSertifikat = async (id: string) => {
+    await runMutation(async () => {
+      if (isPasswordMode && passwordToken) {
+        await deleteServerCollectionItem(passwordToken, 'sertifikat', id);
+      } else {
+        await deleteSertifikatDoc(id);
+      }
+      updateDbAndPublic((prev) => ({
+        ...prev,
+        sertifikat: prev.sertifikat.filter((s) => s.id !== id),
+      }));
+    }, 'Arsip sertifikat/penghargaan berhasil dihapus.');
+  };
+
+  const handleSaveLaporanKegiatan = async (item: LaporanKegiatan) => {
+    await runMutation(async () => {
+      const saved =
+        isPasswordMode && passwordToken
+          ? await saveServerCollectionItem(passwordToken, 'laporanKegiatan', item)
+          : await saveLaporanKegiatanDoc(item);
+      updateDbAndPublic((prev) => ({
+        ...prev,
+        laporanKegiatan: upsertById(prev.laporanKegiatan || [], saved),
+      }));
+    }, `Laporan kegiatan "${item.judul}" berhasil disimpan.`);
+  };
+
+  const handleDeleteLaporanKegiatan = async (id: string) => {
+    await runMutation(async () => {
+      if (isPasswordMode && passwordToken) {
+        await deleteServerCollectionItem(passwordToken, 'laporanKegiatan', id);
+      } else {
+        await deleteLaporanKegiatanDoc(id);
+      }
+      updateDbAndPublic((prev) => ({
+        ...prev,
+        laporanKegiatan: (prev.laporanKegiatan || []).filter((l) => l.id !== id),
+      }));
+    }, 'Laporan kegiatan berhasil dihapus.');
   };
 
   const handleSaveInvite = async (invite: Omit<StaffInvite, 'id'>) => {
@@ -797,30 +1010,8 @@ function ArticAppShell() {
           ? await saveServerSettings(passwordToken, settings)
           : await saveSettingsDoc(settings);
 
-      if (
-        !isPasswordMode &&
-        staffUser?.role === 'superadmin' &&
-        typeof settings.showTempCredentials === 'boolean'
-      ) {
-        try {
-          await setCredentialsVisibilityApi(null, settings.showTempCredentials);
-        } catch {
-          // Ignore server sync issue when saving Firestore settings
-        }
-      }
-
-      if (staffUser?.role === 'superadmin' && typeof saved.showTempCredentials === 'boolean') {
-        setShowTempCredentials(saved.showTempCredentials);
-        await refreshLoginConfig();
-        try {
-          const accountsRes = await fetchUserLoginAccounts(passwordToken);
-          setUserLoginAccounts(accountsRes.users);
-        } catch {
-          // Ignore refresh error
-        }
-      }
-
       updateDbAndPublic((prev) => ({ ...prev, settings: saved }));
+      await refreshLoginConfig();
     }, 'Pengaturan lembaga berhasil diperbarui.');
   };
 
@@ -879,29 +1070,48 @@ function ArticAppShell() {
       {viewMode === 'workspace' && staffUser && database ? (
         <CommandCenterLayout
           activeTab={activeTab}
-          onSelectTab={setActiveTab}
+          onSelectTab={(tab) => {
+            if (hasFeatureAccess(staffUser, tab)) {
+              setActiveTab(tab);
+            } else {
+              pushToast('info', 'Fitur ini dinonaktifkan untuk akun Anda.');
+            }
+          }}
           staffUser={staffUser}
           settings={database.settings}
           isCloudSeeded={isCloudSeeded}
           isSyncing={isSyncing}
           onSeedToCloud={handleSeedToCloud}
-          onRefresh={() => refreshStaffWorkspace(staffUser)}
+          onRefresh={() => refreshStaffWorkspace(staffUser, undefined, undefined, true)}
           onOpenPublicPortal={() => {
-            if (!isPasswordMode) void refreshPublicPortal();
+            if (!hasFeatureAccess(staffUser, 'publicPortal')) {
+              pushToast('info', 'Akses Portal Publik tidak diaktifkan untuk akun Anda.');
+              return;
+            }
+            if (!isPasswordMode && !publicData) void refreshPublicPortal();
             setViewMode('public');
           }}
           onOpenLoginPage={() => {
-            if (!isPasswordMode) void refreshPublicPortal();
+            if (!isPasswordMode && !publicData) void refreshPublicPortal();
             void refreshLoginConfig();
             setViewMode('login');
             window.scrollTo({ top: 0, behavior: 'smooth' });
           }}
           onSignOut={handleSignOut}
         >
-          {activeTab === 'dashboard' && (
-            <DashboardView data={database} onNavigate={setActiveTab} />
+          {activeTab === 'dashboard' && hasFeatureAccess(staffUser, 'dashboard') && (
+            <DashboardView
+              data={database}
+              onNavigate={(tab) => {
+                if (hasFeatureAccess(staffUser, tab)) {
+                  setActiveTab(tab);
+                } else {
+                  pushToast('info', 'Menu ini belum diaktifkan untuk akun Anda.');
+                }
+              }}
+            />
           )}
-          {activeTab === 'santri' && (
+          {activeTab === 'santri' && hasFeatureAccess(staffUser, 'santri') && (
             <SantriView
               data={database}
               role={staffUser.role}
@@ -911,22 +1121,23 @@ function ArticAppShell() {
           )}
           {(activeTab === 'programs' ||
             activeTab === 'ekstrakurikuler' ||
-            activeTab === 'pembinaan') && (
-            <ProgramsView
-              data={database}
-              role={staffUser.role}
-              initialFilter={
-                activeTab === 'ekstrakurikuler'
-                  ? 'ekstrakurikuler'
-                  : activeTab === 'pembinaan'
-                    ? 'pembinaan'
-                    : 'all'
-              }
-              onSaveProgram={handleSaveProgram}
-              onDeleteProgram={handleDeleteProgram}
-            />
-          )}
-          {activeTab === 'pembina' && (
+            activeTab === 'pembinaan') &&
+            hasFeatureAccess(staffUser, activeTab) && (
+              <ProgramsView
+                data={database}
+                role={staffUser.role}
+                initialFilter={
+                  activeTab === 'ekstrakurikuler'
+                    ? 'ekstrakurikuler'
+                    : activeTab === 'pembinaan'
+                      ? 'pembinaan'
+                      : 'all'
+                }
+                onSaveProgram={handleSaveProgram}
+                onDeleteProgram={handleDeleteProgram}
+              />
+            )}
+          {activeTab === 'pembina' && hasFeatureAccess(staffUser, 'pembina') && (
             <PembinaView
               data={database}
               role={staffUser.role}
@@ -934,7 +1145,7 @@ function ArticAppShell() {
               onDeletePembina={handleDeletePembina}
             />
           )}
-          {activeTab === 'inovasi' && (
+          {activeTab === 'inovasi' && hasFeatureAccess(staffUser, 'inovasi') && (
             <InovasiView
               data={database}
               role={staffUser.role}
@@ -942,7 +1153,7 @@ function ArticAppShell() {
               onDeleteInovasi={handleDeleteInovasi}
             />
           )}
-          {activeTab === 'jadwal' && (
+          {activeTab === 'jadwal' && hasFeatureAccess(staffUser, 'jadwal') && (
             <JadwalView
               data={database}
               role={staffUser.role}
@@ -950,7 +1161,7 @@ function ArticAppShell() {
               onDeleteJadwal={handleDeleteJadwal}
             />
           )}
-          {activeTab === 'kehadiran' && (
+          {activeTab === 'kehadiran' && hasFeatureAccess(staffUser, 'kehadiran') && (
             <KehadiranView
               data={database}
               role={staffUser.role}
@@ -958,7 +1169,7 @@ function ArticAppShell() {
               onDeleteKehadiran={handleDeleteKehadiran}
             />
           )}
-          {activeTab === 'perkembangan' && (
+          {activeTab === 'perkembangan' && hasFeatureAccess(staffUser, 'perkembangan') && (
             <PerkembanganView
               data={database}
               role={staffUser.role}
@@ -966,7 +1177,7 @@ function ArticAppShell() {
               onDeletePerkembangan={handleDeletePerkembangan}
             />
           )}
-          {activeTab === 'events' && (
+          {activeTab === 'events' && hasFeatureAccess(staffUser, 'events') && (
             <EventsView
               data={database}
               role={staffUser.role}
@@ -974,7 +1185,7 @@ function ArticAppShell() {
               onDeleteEvent={handleDeleteEvent}
             />
           )}
-          {activeTab === 'prestasi' && (
+          {activeTab === 'prestasi' && hasFeatureAccess(staffUser, 'prestasi') && (
             <PrestasiView
               data={database}
               role={staffUser.role}
@@ -982,7 +1193,7 @@ function ArticAppShell() {
               onDeletePrestasi={handleDeletePrestasi}
             />
           )}
-          {activeTab === 'penilaian' && (
+          {activeTab === 'penilaian' && hasFeatureAccess(staffUser, 'penilaian') && (
             <PenilaianRaporView
               data={database}
               role={staffUser.role}
@@ -990,10 +1201,24 @@ function ArticAppShell() {
               onDeletePenilaian={handleDeletePenilaian}
             />
           )}
-          {activeTab === 'whatsapp' && (
-            <WhatsappView data={database} onSaveRiwayatWa={handleSaveRiwayatWa} />
+          {activeTab === 'sertifikat' && hasFeatureAccess(staffUser, 'sertifikat') && (
+            <SertifikatView
+              data={database}
+              role={staffUser.role}
+              onSaveSertifikat={handleSaveSertifikat}
+              onDeleteSertifikat={handleDeleteSertifikat}
+            />
+          )}
+          {activeTab === 'laporanKegiatan' && hasFeatureAccess(staffUser, 'laporanKegiatan') && (
+            <LaporanKegiatanView
+              data={database}
+              staffUser={staffUser}
+              onSaveLaporan={handleSaveLaporanKegiatan}
+              onDeleteLaporan={handleDeleteLaporanKegiatan}
+            />
           )}
           {activeTab === 'accounts' &&
+            hasFeatureAccess(staffUser, 'accounts') &&
             (staffUser.role === 'superadmin' ||
               staffUser.role === 'pimpinan' ||
               staffUser.role === 'direktur') && (
@@ -1002,24 +1227,23 @@ function ArticAppShell() {
                 staffUsers={staffUsers}
                 staffInvites={staffInvites}
                 userLoginAccounts={userLoginAccounts}
-                showTempCredentials={showTempCredentials}
                 data={database}
                 onSaveInvite={handleSaveInvite}
                 onDeleteInvite={handleDeleteInvite}
                 onUpdateStaffUser={handleUpdateStaffUser}
                 onSyncOfficialInvites={handleSyncOfficialInvites}
-                onToggleTempCredentials={handleToggleTempCredentials}
                 onSaveUserLoginAccount={handleSaveUserLoginAccount}
+                onRevealUserPassword={handleRevealUserLoginPassword}
                 onDeleteUserLoginAccount={handleDeleteUserLoginAccount}
               />
             )}
           {activeTab === 'settings' &&
+            hasFeatureAccess(staffUser, 'settings') &&
             (staffUser.role === 'superadmin' ||
               staffUser.role === 'pimpinan' ||
               staffUser.role === 'direktur') && (
               <SettingsBackupView
                 data={database}
-                role={staffUser.role}
                 isSyncing={isSyncing}
                 onSaveSettings={handleSaveSettings}
                 onImportDatabase={handleImportDatabase}
@@ -1027,7 +1251,10 @@ function ArticAppShell() {
               />
             )}
         </CommandCenterLayout>
-      ) : viewMode === 'public' && staffUser && publicData ? (
+      ) : viewMode === 'public' &&
+        staffUser &&
+        hasFeatureAccess(staffUser, 'publicPortal') &&
+        publicData ? (
         <PublicPortal
           data={publicData}
           staffUser={staffUser}
@@ -1048,9 +1275,9 @@ function ArticAppShell() {
           firebaseUser={firebaseUser}
           staffUser={staffUser}
           unauthorizedReason={unauthorizedReason}
-          showTempCredentials={showTempCredentials}
-          tempAccounts={tempAccounts}
+          superadminShortcutAvailable={superadminShortcutAvailable}
           onPasswordLogin={handlePasswordLogin}
+          onSuperadminShortcut={handleSuperadminShortcut}
           onSignOutSession={handleSignOut}
           onEnterWorkspace={() => {
             if (staffUser) {

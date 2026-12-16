@@ -26,6 +26,7 @@ import {
   generateRaporDeskripsi,
 } from '../../lib/raporGenerator';
 import { ArrobbaniCrest, ConfirmModal, EmptyState, Modal, StatusTag } from '../ui/SharedUI';
+import { FotoJuaraField, MediaGalleryStrip, MediaUploadField } from '../ui/MediaManager';
 
 // ==================== 1. EVENTS & PENGUTUSAN VIEW ====================
 export function EventsView({
@@ -76,6 +77,7 @@ export function EventsView({
       targetHasil: '',
       deskripsi: '',
       tampilDiPublik: true,
+      mediaDokumentasi: [],
     });
   };
 
@@ -142,7 +144,7 @@ export function EventsView({
             return (
               <div
                 key={ev.id}
-                className="bg-white border border-slate-200 rounded-xl p-5 flex flex-col lg:flex-row lg:items-start justify-between gap-4"
+                className="bg-white border border-slate-200/75 rounded-xl p-5 flex flex-col lg:flex-row lg:items-start justify-between gap-4"
               >
                 <div className="space-y-2 flex-1">
                   <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
@@ -175,7 +177,7 @@ export function EventsView({
                     </span>
                   </p>
                   {ev.delegasiSantriIds.length > 0 && (
-                    <div className="text-xs text-slate-700 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2">
+                    <div className="text-xs text-slate-700 bg-slate-50 border border-slate-200/75 rounded-lg px-3 py-2">
                       <span className="font-semibold text-slate-800">
                         Delegasi ({ev.delegasiSantriIds.length}):
                       </span>{' '}
@@ -184,6 +186,7 @@ export function EventsView({
                         .join(', ')}
                     </div>
                   )}
+                  <MediaGalleryStrip attachments={ev.mediaDokumentasi} compact />
                 </div>
 
                 <div className="flex lg:flex-col items-center lg:items-end justify-between gap-3 shrink-0">
@@ -205,9 +208,13 @@ export function EventsView({
                         type="button"
                         onClick={() => {
                           setOriginalStatus(ev.status);
-                          setEditing({ ...ev, delegasiSantriIds: [...ev.delegasiSantriIds] });
+                          setEditing({
+                            ...ev,
+                            delegasiSantriIds: [...ev.delegasiSantriIds],
+                            mediaDokumentasi: [...(ev.mediaDokumentasi || [])],
+                          });
                         }}
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-slate-700 border border-slate-200 hover:bg-slate-50 rounded-lg"
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-slate-700 border border-slate-200/75 hover:bg-slate-50 rounded-lg"
                       >
                         <Pencil className="w-3.5 h-3.5" />
                         Edit
@@ -253,7 +260,7 @@ export function EventsView({
                   required
                   value={editing.namaEvent}
                   onChange={(e) => setEditing({ ...editing, namaEvent: e.target.value })}
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
+                  className="w-full px-3 py-2 text-sm border border-slate-300/75 rounded-lg"
                 />
               </div>
               <div>
@@ -261,7 +268,7 @@ export function EventsView({
                 <select
                   value={editing.jenis}
                   onChange={(e) => setEditing({ ...editing, jenis: e.target.value })}
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white"
+                  className="w-full px-3 py-2 text-sm border border-slate-300/75 rounded-lg bg-white"
                 >
                   <option value="Lomba">Lomba</option>
                   <option value="Olimpiade">Olimpiade</option>
@@ -275,7 +282,7 @@ export function EventsView({
                 <select
                   value={editing.tingkat}
                   onChange={(e) => setEditing({ ...editing, tingkat: e.target.value })}
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white"
+                  className="w-full px-3 py-2 text-sm border border-slate-300/75 rounded-lg bg-white"
                 >
                   <option value="Internal">Internal</option>
                   <option value="Desa">Desa</option>
@@ -292,7 +299,7 @@ export function EventsView({
                 <input
                   value={editing.penyelenggara}
                   onChange={(e) => setEditing({ ...editing, penyelenggara: e.target.value })}
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
+                  className="w-full px-3 py-2 text-sm border border-slate-300/75 rounded-lg"
                 />
               </div>
               <div>
@@ -303,7 +310,7 @@ export function EventsView({
                   onChange={(e) =>
                     setEditing({ ...editing, status: e.target.value as EventItem['status'] })
                   }
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white"
+                  className="w-full px-3 py-2 text-sm border border-slate-300/75 rounded-lg bg-white"
                 >
                   <option value="Terjadwal">Terjadwal</option>
                   <option value="Persiapan">Persiapan</option>
@@ -320,7 +327,7 @@ export function EventsView({
                   type="date"
                   value={editing.tanggalMulai}
                   onChange={(e) => setEditing({ ...editing, tanggalMulai: e.target.value })}
-                  className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-lg"
+                  className="w-full px-3 py-2 text-sm font-mono border border-slate-300/75 rounded-lg"
                 />
               </div>
               <div>
@@ -331,7 +338,7 @@ export function EventsView({
                   type="date"
                   value={editing.tanggalSelesai}
                   onChange={(e) => setEditing({ ...editing, tanggalSelesai: e.target.value })}
-                  className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-lg"
+                  className="w-full px-3 py-2 text-sm font-mono border border-slate-300/75 rounded-lg"
                 />
               </div>
               <div>
@@ -339,7 +346,7 @@ export function EventsView({
                 <input
                   value={editing.lokasi}
                   onChange={(e) => setEditing({ ...editing, lokasi: e.target.value })}
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
+                  className="w-full px-3 py-2 text-sm border border-slate-300/75 rounded-lg"
                 />
               </div>
               <div className="sm:col-span-2">
@@ -347,7 +354,7 @@ export function EventsView({
                 <select
                   value={editing.programId}
                   onChange={(e) => setEditing({ ...editing, programId: e.target.value })}
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white"
+                  className="w-full px-3 py-2 text-sm border border-slate-300/75 rounded-lg bg-white"
                 >
                   {data.programs.map((p) => (
                     <option key={p.id} value={p.id}>
@@ -363,7 +370,7 @@ export function EventsView({
                 <select
                   value={editing.pembinaPendampingId}
                   onChange={(e) => setEditing({ ...editing, pembinaPendampingId: e.target.value })}
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white"
+                  className="w-full px-3 py-2 text-sm border border-slate-300/75 rounded-lg bg-white"
                 >
                   <option value="">-- Pilih Pendamping --</option>
                   {data.pembina.map((p) => (
@@ -383,7 +390,7 @@ export function EventsView({
                 <input
                   value={editing.targetHasil}
                   onChange={(e) => setEditing({ ...editing, targetHasil: e.target.value })}
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
+                  className="w-full px-3 py-2 text-sm border border-slate-300/75 rounded-lg"
                 />
               </div>
               <div className="flex items-end pb-2">
@@ -392,7 +399,7 @@ export function EventsView({
                     type="checkbox"
                     checked={editing.tampilDiPublik !== false}
                     onChange={(e) => setEditing({ ...editing, tampilDiPublik: e.target.checked })}
-                    className="rounded border-slate-300 text-emerald-700"
+                    className="rounded border-slate-300/75 text-emerald-700"
                   />
                   Tampilkan Agenda ini di Portal Publik
                 </label>
@@ -403,7 +410,7 @@ export function EventsView({
               <label className="block text-xs font-semibold text-slate-700 mb-1">
                 Delegasi Santri Diutus ({editing.delegasiSantriIds.length} dipilih)
               </label>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-44 overflow-y-auto p-3 border border-slate-200 rounded-lg bg-slate-50">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-44 overflow-y-auto p-3 border border-slate-200/75 rounded-lg bg-slate-50">
                 {data.santri.map((s) => (
                   <label
                     key={s.id}
@@ -418,7 +425,7 @@ export function EventsView({
                           : editing.delegasiSantriIds.filter((id) => id !== s.id);
                         setEditing({ ...editing, delegasiSantriIds: next });
                       }}
-                      className="rounded border-slate-300 text-emerald-700"
+                      className="rounded border-slate-300/75 text-emerald-700"
                     />
                     <span className="truncate">
                       {s.nama} ({s.kelas})
@@ -428,11 +435,18 @@ export function EventsView({
               </div>
             </div>
 
+            <MediaUploadField
+              label="Foto Kegiatan, Video & Dokumen Agenda"
+              helperText="Unggah foto dokumentasi kegiatan, video pendek, atau surat tugas/juknis lomba (maks. 15 MB/berkas)."
+              value={editing.mediaDokumentasi || []}
+              onChange={(mediaDokumentasi) => setEditing({ ...editing, mediaDokumentasi })}
+            />
+
             <div className="flex justify-end gap-3 pt-2">
               <button
                 type="button"
                 onClick={() => setEditing(null)}
-                className="px-4 py-2 text-sm font-medium text-slate-700 border border-slate-300 rounded-lg"
+                className="px-4 py-2 text-sm font-medium text-slate-700 border border-slate-300/75 rounded-lg"
               >
                 Batal
               </button>
@@ -528,6 +542,8 @@ export function PrestasiView({
       jenisPenyelenggara: 'Resmi Pemerintah',
       tanggal: new Date().toISOString().slice(0, 10),
       noSertifikat: '',
+      fotoJuaraUrl: '',
+      mediaDokumentasi: [],
     });
   };
 
@@ -562,7 +578,7 @@ export function PrestasiView({
         </button>
       </div>
 
-      <div className="bg-white border border-slate-200 rounded-xl p-4 flex flex-wrap items-center gap-3">
+      <div className="bg-white border border-slate-200/75 rounded-xl p-4 flex flex-wrap items-center gap-3">
         <div className="relative flex-1 min-w-[220px]">
           <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
@@ -570,13 +586,13 @@ export function PrestasiView({
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Cari nama santri, kejuaraan, atau peringkat..."
-            className="w-full pl-9 pr-3 py-1.5 text-sm border border-slate-300 rounded-lg"
+            className="w-full pl-9 pr-3 py-1.5 text-sm border border-slate-300/75 rounded-lg"
           />
         </div>
         <select
           value={tingkatFilter}
           onChange={(e) => setTingkatFilter(e.target.value)}
-          className="px-3 py-1.5 text-sm border border-slate-300 rounded-lg bg-white"
+          className="px-3 py-1.5 text-sm border border-slate-300/75 rounded-lg bg-white"
         >
           {tingkatList.map((t) => (
             <option key={t} value={t}>
@@ -594,21 +610,22 @@ export function PrestasiView({
           onAction={openCreate}
         />
       ) : (
-        <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+        <div className="bg-white border border-slate-200/75 rounded-xl overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-600">
+                <tr className="border-b border-slate-200/75 bg-slate-50 text-xs font-semibold text-slate-600">
                   <th className="py-3 px-4">Tanggal</th>
                   <th className="py-3 px-4">Santri</th>
                   <th className="py-3 px-4">Kejuaraan &amp; Program</th>
                   <th className="py-3 px-4">Peringkat</th>
                   <th className="py-3 px-4">Tingkat</th>
                   <th className="py-3 px-4">No. Sertifikat</th>
+                  <th className="py-3 px-4">Foto Juara &amp; Media</th>
                   <th className="py-3 px-4 text-right">Aksi</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 text-sm">
+              <tbody className="divide-y divide-slate-100/75 text-sm">
                 {filtered.map((p) => {
                   const s = santriMap.get(p.santriId);
                   return (
@@ -635,10 +652,23 @@ export function PrestasiView({
                       <td className="py-3 px-4 font-mono text-xs text-slate-500">
                         {p.noSertifikat || '-'}
                       </td>
+                      <td className="py-3 px-4">
+                        <MediaGalleryStrip
+                          fotoJuaraUrl={p.fotoJuaraUrl}
+                          fotoJuaraTitle={`Foto Juara · ${s?.nama || p.judulPrestasi}`}
+                          attachments={p.mediaDokumentasi}
+                          compact
+                        />
+                      </td>
                       <td className="py-3 px-4 text-right whitespace-nowrap">
                         <button
                           type="button"
-                          onClick={() => setEditing({ ...p })}
+                          onClick={() =>
+                            setEditing({
+                              ...p,
+                              mediaDokumentasi: [...(p.mediaDokumentasi || [])],
+                            })
+                          }
                           className="p-1.5 text-slate-500 hover:text-emerald-800 rounded-lg"
                         >
                           <Pencil className="w-4 h-4" />
@@ -681,7 +711,7 @@ export function PrestasiView({
                   required
                   value={editing.santriId}
                   onChange={(e) => setEditing({ ...editing, santriId: e.target.value })}
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white"
+                  className="w-full px-3 py-2 text-sm border border-slate-300/75 rounded-lg bg-white"
                 >
                   {data.santri.map((s) => (
                     <option key={s.id} value={s.id}>
@@ -696,7 +726,7 @@ export function PrestasiView({
                   required
                   value={editing.programId}
                   onChange={(e) => setEditing({ ...editing, programId: e.target.value })}
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white"
+                  className="w-full px-3 py-2 text-sm border border-slate-300/75 rounded-lg bg-white"
                 >
                   {data.programs.map((p) => (
                     <option key={p.id} value={p.id}>
@@ -713,7 +743,7 @@ export function PrestasiView({
                   required
                   value={editing.judulPrestasi}
                   onChange={(e) => setEditing({ ...editing, judulPrestasi: e.target.value })}
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
+                  className="w-full px-3 py-2 text-sm border border-slate-300/75 rounded-lg"
                 />
               </div>
               <div>
@@ -723,7 +753,7 @@ export function PrestasiView({
                   value={editing.peringkat}
                   onChange={(e) => setEditing({ ...editing, peringkat: e.target.value })}
                   placeholder="Juara 1 / Medali Perak"
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
+                  className="w-full px-3 py-2 text-sm border border-slate-300/75 rounded-lg"
                 />
               </div>
               <div>
@@ -731,7 +761,7 @@ export function PrestasiView({
                 <select
                   value={editing.tingkat}
                   onChange={(e) => setEditing({ ...editing, tingkat: e.target.value })}
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white"
+                  className="w-full px-3 py-2 text-sm border border-slate-300/75 rounded-lg bg-white"
                 >
                   <option value="Internal">Internal</option>
                   <option value="Desa">Desa</option>
@@ -748,7 +778,7 @@ export function PrestasiView({
                 <input
                   value={editing.penyelenggara}
                   onChange={(e) => setEditing({ ...editing, penyelenggara: e.target.value })}
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
+                  className="w-full px-3 py-2 text-sm border border-slate-300/75 rounded-lg"
                 />
               </div>
               <div>
@@ -758,7 +788,7 @@ export function PrestasiView({
                   type="date"
                   value={editing.tanggal}
                   onChange={(e) => setEditing({ ...editing, tanggal: e.target.value })}
-                  className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-lg"
+                  className="w-full px-3 py-2 text-sm font-mono border border-slate-300/75 rounded-lg"
                 />
               </div>
               <div>
@@ -768,7 +798,7 @@ export function PrestasiView({
                 <select
                   value={editing.pembinaId}
                   onChange={(e) => setEditing({ ...editing, pembinaId: e.target.value })}
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white"
+                  className="w-full px-3 py-2 text-sm border border-slate-300/75 rounded-lg bg-white"
                 >
                   {data.pembina.map((p) => (
                     <option key={p.id} value={p.id}>
@@ -784,15 +814,29 @@ export function PrestasiView({
                 <input
                   value={editing.noSertifikat}
                   onChange={(e) => setEditing({ ...editing, noSertifikat: e.target.value })}
-                  className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-lg"
+                  className="w-full px-3 py-2 text-sm font-mono border border-slate-300/75 rounded-lg"
                 />
               </div>
             </div>
+
+            <FotoJuaraField
+              label="Foto Juara / Penyerahan Piala"
+              value={editing.fotoJuaraUrl}
+              onChange={(fotoJuaraUrl) => setEditing({ ...editing, fotoJuaraUrl })}
+            />
+
+            <MediaUploadField
+              label="Lampiran Foto Kegiatan, Video & Dokumen Prestasi"
+              helperText="Unggah foto dokumentasi lomba, video penampilan, atau scan piagam/SK kejuaraan."
+              value={editing.mediaDokumentasi || []}
+              onChange={(mediaDokumentasi) => setEditing({ ...editing, mediaDokumentasi })}
+            />
+
             <div className="flex justify-end gap-3 pt-2">
               <button
                 type="button"
                 onClick={() => setEditing(null)}
-                className="px-4 py-2 text-sm font-medium text-slate-700 border border-slate-300 rounded-lg"
+                className="px-4 py-2 text-sm font-medium text-slate-700 border border-slate-300/75 rounded-lg"
               >
                 Batal
               </button>
@@ -1011,11 +1055,11 @@ export function PenilaianRaporView({
       </div>
 
       {/* Filters */}
-      <div className="bg-white border border-slate-200 rounded-xl p-4 flex flex-wrap items-center gap-3 no-print">
+      <div className="bg-white border border-slate-200/75 rounded-xl p-4 flex flex-wrap items-center gap-3 no-print">
         <select
           value={selectedProgramId}
           onChange={(e) => setSelectedProgramId(e.target.value)}
-          className="px-3 py-1.5 text-sm border border-slate-300 rounded-lg bg-white flex-1 min-w-[240px]"
+          className="px-3 py-1.5 text-sm border border-slate-300/75 rounded-lg bg-white flex-1 min-w-[240px]"
         >
           {data.programs.map((p) => (
             <option key={p.id} value={p.id}>
@@ -1026,7 +1070,7 @@ export function PenilaianRaporView({
         <select
           value={kelasFilter}
           onChange={(e) => setKelasFilter(e.target.value)}
-          className="px-3 py-1.5 text-sm border border-slate-300 rounded-lg bg-white"
+          className="px-3 py-1.5 text-sm border border-slate-300/75 rounded-lg bg-white"
         >
           {kelasOptions.map((k) => (
             <option key={k} value={k}>
@@ -1046,11 +1090,11 @@ export function PenilaianRaporView({
           description="Petakan santri ke program ini melalui menu Data Santri terlebih dahulu."
         />
       ) : (
-        <div className="bg-white border border-slate-200 rounded-xl overflow-hidden no-print">
+        <div className="bg-white border border-slate-200/75 rounded-xl overflow-hidden no-print">
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-600">
+                <tr className="border-b border-slate-200/75 bg-slate-50 text-xs font-semibold text-slate-600">
                   <th className="py-3 px-4">Santri</th>
                   <th className="py-3 px-4">Kehadiran</th>
                   <th className="py-3 px-4">Nilai Akhir</th>
@@ -1059,7 +1103,7 @@ export function PenilaianRaporView({
                   <th className="py-3 px-4 text-right">Aksi</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 text-sm">
+              <tbody className="divide-y divide-slate-100/75 text-sm">
                 {santriEnrolled.map((s) => {
                   const nil = penilaianBySantri.get(s.id);
                   const att = activeProgram
@@ -1103,7 +1147,7 @@ export function PenilaianRaporView({
                           <button
                             type="button"
                             onClick={() => openEditorForSantri(s.id)}
-                            className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-lg"
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/75 rounded-lg"
                           >
                             <Wand2 className="w-3.5 h-3.5" />
                             {nil ? 'Edit Nilai' : 'Nilai Santri'}
@@ -1168,7 +1212,7 @@ export function PenilaianRaporView({
                 {activeProgram.indikatorPenilaian.map((ind) => (
                   <div
                     key={ind.id}
-                    className="flex items-center justify-between gap-4 p-3 bg-slate-50 border border-slate-200 rounded-lg"
+                    className="flex items-center justify-between gap-4 p-3 bg-slate-50 border border-slate-200/75 rounded-lg"
                   >
                     <div className="min-w-0">
                       <p className="text-xs font-semibold text-slate-900">
@@ -1198,7 +1242,7 @@ export function PenilaianRaporView({
                           kualifikasiDipilih: kualifikasi,
                         });
                       }}
-                      className="w-20 px-2.5 py-1.5 text-sm font-mono text-right bg-white border border-slate-300 rounded-lg shrink-0"
+                      className="w-20 px-2.5 py-1.5 text-sm font-mono text-right bg-white border border-slate-300/75 rounded-lg shrink-0"
                     />
                   </div>
                 ))}
@@ -1206,7 +1250,7 @@ export function PenilaianRaporView({
             </div>
 
             {/* Opsi Generator Deskripsi */}
-            <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-3">
+            <div className="p-4 bg-slate-50 border border-slate-200/75 rounded-xl space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h4 className="text-xs font-semibold text-slate-800">
                   Pengaturan Deskripsi Otomatis
@@ -1229,7 +1273,7 @@ export function PenilaianRaporView({
                     onChange={(e) =>
                       setEditing({ ...editing, includeKualifikasi: e.target.checked })
                     }
-                    className="rounded border-slate-300 text-emerald-700"
+                    className="rounded border-slate-300/75 text-emerald-700"
                   />
                   Sertakan Kualifikasi
                 </label>
@@ -1238,7 +1282,7 @@ export function PenilaianRaporView({
                     type="checkbox"
                     checked={editing.includeIndikator}
                     onChange={(e) => setEditing({ ...editing, includeIndikator: e.target.checked })}
-                    className="rounded border-slate-300 text-emerald-700"
+                    className="rounded border-slate-300/75 text-emerald-700"
                   />
                   Sertakan Indikator Unggulan
                 </label>
@@ -1247,7 +1291,7 @@ export function PenilaianRaporView({
                     type="checkbox"
                     checked={editing.includeKehadiran}
                     onChange={(e) => setEditing({ ...editing, includeKehadiran: e.target.checked })}
-                    className="rounded border-slate-300 text-emerald-700"
+                    className="rounded border-slate-300/75 text-emerald-700"
                   />
                   Sertakan % Kehadiran
                 </label>
@@ -1256,7 +1300,7 @@ export function PenilaianRaporView({
                     type="checkbox"
                     checked={editing.includePengutusan}
                     onChange={(e) => setEditing({ ...editing, includePengutusan: e.target.checked })}
-                    className="rounded border-slate-300 text-emerald-700"
+                    className="rounded border-slate-300/75 text-emerald-700"
                   />
                   Sertakan Pengutusan Event
                 </label>
@@ -1268,7 +1312,7 @@ export function PenilaianRaporView({
                       gayaKalimat: e.target.value === 'naratif' ? 'naratif' : 'padat',
                     })
                   }
-                  className="px-2 py-1 text-xs border border-slate-300 rounded bg-white"
+                  className="px-2 py-1 text-xs border border-slate-300/75 rounded bg-white"
                 >
                   <option value="padat">Gaya Kalimat: Padat</option>
                   <option value="naratif">Gaya Kalimat: Naratif</option>
@@ -1284,7 +1328,7 @@ export function PenilaianRaporView({
                 rows={3}
                 value={editing.deskripsiFinal}
                 onChange={(e) => setEditing({ ...editing, deskripsiFinal: e.target.value })}
-                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
+                className="w-full px-3 py-2 text-sm border border-slate-300/75 rounded-lg"
               />
             </div>
 
@@ -1295,7 +1339,7 @@ export function PenilaianRaporView({
               <input
                 value={editing.catatanPembina}
                 onChange={(e) => setEditing({ ...editing, catatanPembina: e.target.value })}
-                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
+                className="w-full px-3 py-2 text-sm border border-slate-300/75 rounded-lg"
               />
             </div>
 
@@ -1303,7 +1347,7 @@ export function PenilaianRaporView({
               <button
                 type="button"
                 onClick={() => setEditing(null)}
-                className="px-4 py-2 text-sm font-medium text-slate-700 border border-slate-300 rounded-lg"
+                className="px-4 py-2 text-sm font-medium text-slate-700 border border-slate-300/75 rounded-lg"
               >
                 Batal
               </button>
@@ -1339,7 +1383,7 @@ export function PenilaianRaporView({
               </button>
             </div>
 
-            <div className="print-sheet border border-slate-300 rounded-lg p-8 bg-white text-slate-900 space-y-6">
+            <div className="print-sheet border border-slate-300/75 rounded-lg p-8 bg-white text-slate-900 space-y-6">
               {/* Kop Pesantren */}
               <div className="flex items-center gap-4 pb-4 border-b-2 border-slate-800">
                 <ArrobbaniCrest className="w-12 h-12 shrink-0" />
@@ -1364,14 +1408,17 @@ export function PenilaianRaporView({
                 </p>
               </div>
 
-              <div className="grid grid-cols-2 gap-x-8 gap-y-1.5 text-xs bg-slate-50 p-4 rounded-lg border border-slate-200">
+              <div className="grid grid-cols-2 gap-x-8 gap-y-1.5 text-xs bg-slate-50 p-4 rounded-lg border border-slate-200/75">
                 <div>
                   <span className="text-slate-500">Nama Santri:</span>{' '}
                   <span className="font-semibold">{printSantri.nama}</span>
                 </div>
                 <div>
-                  <span className="text-slate-500">NIS:</span>{' '}
-                  <span className="font-mono font-semibold">{printSantri.nis}</span>
+                  <span className="text-slate-500">NIS / NIK:</span>{' '}
+                  <span className="font-mono font-semibold">
+                    {printSantri.nis}
+                    {printSantri.nik ? ` / ${printSantri.nik}` : ''}
+                  </span>
                 </div>
                 <div>
                   <span className="text-slate-500">Kelas / Unit:</span>{' '}
@@ -1390,41 +1437,41 @@ export function PenilaianRaporView({
                 <h4 className="text-xs font-bold uppercase text-slate-700 mb-2">
                   A. Nilai Pembinaan &amp; Ekstrakurikuler
                 </h4>
-                <table className="w-full text-left border-collapse border border-slate-300 text-xs">
+                <table className="w-full text-left border-collapse border border-slate-300/75 text-xs">
                   <thead>
                     <tr className="bg-slate-100">
-                      <th className="border border-slate-300 py-2 px-3 w-8">No</th>
-                      <th className="border border-slate-300 py-2 px-3">Program</th>
-                      <th className="border border-slate-300 py-2 px-3 w-16 text-center">Nilai</th>
-                      <th className="border border-slate-300 py-2 px-3 w-20 text-center">
+                      <th className="border border-slate-300/75 py-2 px-3 w-8">No</th>
+                      <th className="border border-slate-300/75 py-2 px-3">Program</th>
+                      <th className="border border-slate-300/75 py-2 px-3 w-16 text-center">Nilai</th>
+                      <th className="border border-slate-300/75 py-2 px-3 w-20 text-center">
                         Predikat
                       </th>
-                      <th className="border border-slate-300 py-2 px-3">Deskripsi Capaian</th>
+                      <th className="border border-slate-300/75 py-2 px-3">Deskripsi Capaian</th>
                     </tr>
                   </thead>
                   <tbody>
                     {printPenilaianList.length === 0 ? (
                       <tr>
-                        <td colSpan={5} className="border border-slate-300 py-3 px-3 text-center text-slate-500">
+                        <td colSpan={5} className="border border-slate-300/75 py-3 px-3 text-center text-slate-500">
                           Belum ada nilai rapor yang diinput untuk santri ini.
                         </td>
                       </tr>
                     ) : (
                       printPenilaianList.map((n, idx) => (
                         <tr key={n.id}>
-                          <td className="border border-slate-300 py-2 px-3 font-mono text-center">
+                          <td className="border border-slate-300/75 py-2 px-3 font-mono text-center">
                             {idx + 1}
                           </td>
-                          <td className="border border-slate-300 py-2 px-3 font-medium">
+                          <td className="border border-slate-300/75 py-2 px-3 font-medium">
                             {data.programs.find((p) => p.id === n.programId)?.nama || n.programId}
                           </td>
-                          <td className="border border-slate-300 py-2 px-3 font-mono text-center font-semibold">
+                          <td className="border border-slate-300/75 py-2 px-3 font-mono text-center font-semibold">
                             {n.nilaiAkhir}
                           </td>
-                          <td className="border border-slate-300 py-2 px-3 text-center font-semibold">
+                          <td className="border border-slate-300/75 py-2 px-3 text-center font-semibold">
                             {n.predikat}
                           </td>
-                          <td className="border border-slate-300 py-2 px-3 leading-relaxed">
+                          <td className="border border-slate-300/75 py-2 px-3 leading-relaxed">
                             {n.deskripsiFinal}
                           </td>
                         </tr>

@@ -20,26 +20,51 @@ export function normalizeArticDatabase(raw: Partial<ArticDatabase>): ArticDataba
         raw.settings?.namaKoordinatorArtic || 'M. Helmi Hariadi, S.Si., M.Pd.',
       semesterAktif: raw.settings?.semesterAktif === 'Genap' ? 'Genap' : 'Ganjil',
       tahunAjaranAktif: raw.settings?.tahunAjaranAktif || '2026/2027',
-      templateWaMingguan:
-        raw.settings?.templateWaMingguan ||
-        'Laporan mingguan perkembangan bakat, kehadiran, dan kedisiplinan santri di ARTIC Pondok Pesantren Arrobbani Wanasaba.',
-      templateWaRapor:
-        raw.settings?.templateWaRapor ||
-        'Laporan hasil penilaian akhir semester ekstrakurikuler dan pembinaan prestasi santri ARTIC Pondok Pesantren Arrobbani Wanasaba.',
-      showTempCredentials: raw.settings?.showTempCredentials !== false,
       updatedAt: raw.settings?.updatedAt || new Date().toISOString().slice(0, 10),
     },
     pembina: Array.isArray(raw.pembina) ? raw.pembina : [],
     programs: Array.isArray(raw.programs) ? raw.programs : [],
-    santri: Array.isArray(raw.santri) ? raw.santri : [],
+    santri: Array.isArray(raw.santri)
+      ? raw.santri.map((s) => ({
+          ...s,
+          nik: typeof s.nik === 'string' ? s.nik : '',
+        }))
+      : [],
     inovasi: Array.isArray(raw.inovasi) ? raw.inovasi : [],
     jadwal: Array.isArray(raw.jadwal) ? raw.jadwal : [],
-    kehadiran: Array.isArray(raw.kehadiran) ? raw.kehadiran : [],
+    kehadiran: Array.isArray(raw.kehadiran)
+      ? raw.kehadiran.map((k) => ({
+          ...k,
+          mediaDokumentasi: Array.isArray(k.mediaDokumentasi) ? k.mediaDokumentasi : [],
+        }))
+      : [],
     perkembangan: Array.isArray(raw.perkembangan) ? raw.perkembangan : [],
-    events: Array.isArray(raw.events) ? raw.events : [],
-    prestasi: Array.isArray(raw.prestasi) ? raw.prestasi : [],
+    events: Array.isArray(raw.events)
+      ? raw.events.map((e) => ({
+          ...e,
+          mediaDokumentasi: Array.isArray(e.mediaDokumentasi) ? e.mediaDokumentasi : [],
+        }))
+      : [],
+    prestasi: Array.isArray(raw.prestasi)
+      ? raw.prestasi.map((p) => ({
+          ...p,
+          fotoJuaraUrl: typeof p.fotoJuaraUrl === 'string' ? p.fotoJuaraUrl : '',
+          mediaDokumentasi: Array.isArray(p.mediaDokumentasi) ? p.mediaDokumentasi : [],
+        }))
+      : [],
+    sertifikat: Array.isArray(raw.sertifikat)
+      ? raw.sertifikat.map((s) => ({
+          ...s,
+          mediaLampiran: Array.isArray(s.mediaLampiran) ? s.mediaLampiran : [],
+        }))
+      : [],
+    laporanKegiatan: Array.isArray(raw.laporanKegiatan)
+      ? raw.laporanKegiatan.map((l) => ({
+          ...l,
+          mediaLampiran: Array.isArray(l.mediaLampiran) ? l.mediaLampiran : [],
+        }))
+      : [],
     penilaian: Array.isArray(raw.penilaian) ? raw.penilaian : [],
-    riwayatWa: Array.isArray(raw.riwayatWa) ? raw.riwayatWa : [],
     accounts: Array.isArray(raw.accounts) ? raw.accounts : [],
   };
 }
@@ -53,6 +78,7 @@ export interface PublicPortalData {
   jadwal: ArticDatabase['jadwal'];
   events: ArticDatabase['events'];
   prestasi: ArticDatabase['prestasi'];
+  sertifikat: ArticDatabase['sertifikat'];
   santriNameLookup: Record<string, string>;
 }
 
@@ -88,6 +114,7 @@ export function extractPublicPortalData(dbData: ArticDatabase): PublicPortalData
     jadwal: dbData.jadwal,
     events: dbData.events.filter((e) => e.tampilDiPublik !== false),
     prestasi: dbData.prestasi,
+    sertifikat: dbData.sertifikat || [],
     santriNameLookup,
   };
 }

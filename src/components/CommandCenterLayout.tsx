@@ -9,12 +9,13 @@ import {
   CloudUpload,
   Compass,
   Database,
+  FileBadge2,
   FileSpreadsheet,
+  FileText,
   FlaskConical,
   Layers,
   LogOut,
   Menu,
-  MessageSquare,
   RefreshCw,
   Settings,
   Sparkles,
@@ -23,7 +24,7 @@ import {
   Users,
   X,
 } from 'lucide-react';
-import type { InstitutionSettings, StaffUser } from '../types/artic';
+import { hasFeatureAccess, type InstitutionSettings, type StaffUser } from '../types/artic';
 import {
   ArticSubmenuMark,
   WaterWaveHeader,
@@ -43,7 +44,8 @@ export type WorkspaceTab =
   | 'events'
   | 'prestasi'
   | 'penilaian'
-  | 'whatsapp'
+  | 'sertifikat'
+  | 'laporanKegiatan'
   | 'accounts'
   | 'settings';
 
@@ -80,7 +82,7 @@ const DROPDOWN_GROUPS: DropdownMenuGroup[] = [
     items: [
       { id: 'inovasi', label: 'Inovasi & Karya', icon: FlaskConical },
       { id: 'jadwal', label: 'Jadwal Mingguan', icon: CalendarClock },
-      { id: 'kehadiran', label: 'Presensi Sesi', icon: ClipboardCheck },
+      { id: 'kehadiran', label: 'Presensi & Keaktifan', icon: ClipboardCheck },
       { id: 'perkembangan', label: 'Catatan Coaching', icon: TrendingUp },
     ],
   },
@@ -92,7 +94,8 @@ const DROPDOWN_GROUPS: DropdownMenuGroup[] = [
       { id: 'events', label: 'Agenda & Pengutusan', icon: BookOpen },
       { id: 'prestasi', label: 'Rekam Prestasi', icon: Award },
       { id: 'penilaian', label: 'Penilaian & Rapor', icon: FileSpreadsheet },
-      { id: 'whatsapp', label: 'Laporan WhatsApp', icon: MessageSquare },
+      { id: 'sertifikat', label: 'Sertifikat & Penghargaan', icon: FileBadge2 },
+      { id: 'laporanKegiatan', label: 'Laporan Kegiatan', icon: FileText },
     ],
   },
 ];
@@ -136,6 +139,9 @@ export function CommandCenterLayout({
     staffUser.role === 'superadmin' ||
     staffUser.role === 'pimpinan' ||
     staffUser.role === 'direktur';
+  const canOpenSettings = canManageSystem && hasFeatureAccess(staffUser, 'settings');
+  const canOpenAccounts = canManageSystem && hasFeatureAccess(staffUser, 'accounts');
+  const canOpenPublicPortal = hasFeatureAccess(staffUser, 'publicPortal');
 
   const toggleGroup = (key: string) => {
     setOpenGroups((prev) => ({ ...prev, [key]: !prev[key] }));
@@ -150,12 +156,13 @@ export function CommandCenterLayout({
     programs: 'Program & Indikator',
     inovasi: 'Inovasi & Karya',
     jadwal: 'Jadwal Mingguan',
-    kehadiran: 'Presensi Sesi',
+    kehadiran: 'Presensi & Keaktifan Santri',
     perkembangan: 'Catatan Coaching',
     events: 'Agenda & Pengutusan',
     prestasi: 'Rekam Prestasi',
     penilaian: 'Penilaian & Rapor',
-    whatsapp: 'Laporan WhatsApp',
+    sertifikat: 'Sertifikat, Piagam & Penghargaan',
+    laporanKegiatan: 'Laporan Kegiatan',
     accounts: 'Pengaturan · Akun & Akses',
     settings: 'Pengaturan · Lembaga & Backup',
   };
@@ -174,7 +181,7 @@ export function CommandCenterLayout({
   const SidebarContent = (
     <div className="flex flex-col h-full bg-white text-slate-800">
       {/* Mobile Drawer Close Header */}
-      <div className="lg:hidden px-4 py-3 border-b border-slate-200/50 shrink-0 flex items-center justify-between">
+      <div className="lg:hidden px-4 py-3 border-b border-slate-200/75 shrink-0 flex items-center justify-between">
         <span className="text-xs font-semibold text-slate-700">Menu Navigasi</span>
         <button
           type="button"
@@ -188,32 +195,38 @@ export function CommandCenterLayout({
 
       {/* Simple, Clean Website Dropdown Navigation */}
       <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-1">
-        <button
-          type="button"
-          onClick={() => {
-            onSelectTab('dashboard');
-            setMobileMenuOpen(false);
-          }}
-          className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] font-medium transition-colors text-left ${
-            activeTab === 'dashboard'
-              ? 'bg-[#0b2f63] text-white'
-              : 'text-slate-700 hover:bg-slate-100/70 hover:text-slate-900'
-          }`}
-        >
-          <BarChart3
-            className={`w-4 h-4 shrink-0 ${
-              activeTab === 'dashboard' ? 'text-sky-200' : 'text-slate-500'
+        {hasFeatureAccess(staffUser, 'dashboard') && (
+          <button
+            type="button"
+            onClick={() => {
+              onSelectTab('dashboard');
+              setMobileMenuOpen(false);
+            }}
+            className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] font-medium transition-colors text-left ${
+              activeTab === 'dashboard'
+                ? 'bg-[#0b2f63] text-white'
+                : 'text-slate-700 hover:bg-slate-100/70 hover:text-slate-900'
             }`}
-          />
-          <span className="truncate">Dashboard Utama</span>
-        </button>
+          >
+            <BarChart3
+              className={`w-4 h-4 shrink-0 ${
+                activeTab === 'dashboard' ? 'text-sky-200' : 'text-slate-500'
+              }`}
+            />
+            <span className="truncate">Dashboard Utama</span>
+          </button>
+        )}
 
         {DROPDOWN_GROUPS.map((grp) => {
+          const visibleItems = grp.items.filter((item) =>
+            hasFeatureAccess(staffUser, item.id)
+          );
+          if (visibleItems.length === 0) return null;
           const GroupIcon = grp.icon;
           const isOpen = Boolean(openGroups[grp.key]);
-          const hasActiveChild = grp.items.some((item) => item.id === activeTab);
+          const hasActiveChild = visibleItems.some((item) => item.id === activeTab);
           return (
-            <div key={grp.key} className="pt-2 mt-2 border-t border-slate-200/50">
+            <div key={grp.key} className="pt-2 mt-2 border-t border-slate-200/75">
               <button
                 type="button"
                 onClick={() => toggleGroup(grp.key)}
@@ -234,8 +247,8 @@ export function CommandCenterLayout({
               </button>
 
               {isOpen && (
-                <div className="ml-4 pl-2.5 border-l border-slate-200/50 space-y-0.5 mt-1">
-                  {grp.items.map((item) => {
+                <div className="ml-4 pl-2.5 border-l border-slate-200/75 space-y-0.5 mt-1">
+                  {visibleItems.map((item) => {
                     const active =
                       activeTab === item.id ||
                       (activeTab === 'programs' && item.id === 'pembinaan');
@@ -265,7 +278,7 @@ export function CommandCenterLayout({
         })}
 
         {/* Dropdown Pengaturan */}
-        <div className="pt-2 mt-2 border-t border-slate-200/50">
+        <div className="pt-2 mt-2 border-t border-slate-200/75">
           <button
             type="button"
             onClick={() => toggleGroup('pengaturan')}
@@ -288,52 +301,54 @@ export function CommandCenterLayout({
           </button>
 
           {openGroups.pengaturan && (
-            <div className="ml-4 pl-2.5 border-l border-slate-200/50 space-y-0.5 mt-1">
-              {canManageSystem && (
-                <>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onSelectTab('settings');
-                      setMobileMenuOpen(false);
-                    }}
-                    className={`w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-[13px] transition-colors text-left ${
-                      activeTab === 'settings'
-                        ? 'bg-[#0b2f63] text-white font-medium'
-                        : 'text-slate-700 hover:bg-slate-100/70 hover:text-slate-900'
-                    }`}
-                  >
-                    <ArticSubmenuMark className="w-4 h-4 shrink-0" />
-                    <span className="truncate">Identitas &amp; Backup</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onSelectTab('accounts');
-                      setMobileMenuOpen(false);
-                    }}
-                    className={`w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-[13px] transition-colors text-left ${
-                      activeTab === 'accounts'
-                        ? 'bg-[#0b2f63] text-white font-medium'
-                        : 'text-slate-700 hover:bg-slate-100/70 hover:text-slate-900'
-                    }`}
-                  >
-                    <ArticSubmenuMark className="w-4 h-4 shrink-0" />
-                    <span className="truncate">Akun &amp; Hak Akses</span>
-                  </button>
-                </>
+            <div className="ml-4 pl-2.5 border-l border-slate-200/75 space-y-0.5 mt-1">
+              {canOpenSettings && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onSelectTab('settings');
+                    setMobileMenuOpen(false);
+                  }}
+                  className={`w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-[13px] transition-colors text-left ${
+                    activeTab === 'settings'
+                      ? 'bg-[#0b2f63] text-white font-medium'
+                      : 'text-slate-700 hover:bg-slate-100/70 hover:text-slate-900'
+                  }`}
+                >
+                  <ArticSubmenuMark className="w-4 h-4 shrink-0" />
+                  <span className="truncate">Identitas &amp; Backup</span>
+                </button>
               )}
-              <button
-                type="button"
-                onClick={() => {
-                  onOpenPublicPortal();
-                  setMobileMenuOpen(false);
-                }}
-                className="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-[13px] text-slate-700 hover:bg-slate-100/70 hover:text-slate-900 transition-colors text-left"
-              >
-                <ArticSubmenuMark className="w-4 h-4 shrink-0" />
-                <span className="truncate">Lihat Portal Publik</span>
-              </button>
+              {canOpenAccounts && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onSelectTab('accounts');
+                    setMobileMenuOpen(false);
+                  }}
+                  className={`w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-[13px] transition-colors text-left ${
+                    activeTab === 'accounts'
+                      ? 'bg-[#0b2f63] text-white font-medium'
+                      : 'text-slate-700 hover:bg-slate-100/70 hover:text-slate-900'
+                  }`}
+                >
+                  <ArticSubmenuMark className="w-4 h-4 shrink-0" />
+                  <span className="truncate">Akun &amp; Hak Akses</span>
+                </button>
+              )}
+              {canOpenPublicPortal && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onOpenPublicPortal();
+                    setMobileMenuOpen(false);
+                  }}
+                  className="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-[13px] text-slate-700 hover:bg-slate-100/70 hover:text-slate-900 transition-colors text-left"
+                >
+                  <ArticSubmenuMark className="w-4 h-4 shrink-0" />
+                  <span className="truncate">Lihat Portal Publik</span>
+                </button>
+              )}
               {onOpenLoginPage && (
                 <button
                   type="button"
@@ -353,7 +368,7 @@ export function CommandCenterLayout({
       </nav>
 
       {/* Account Footer */}
-      <div className="px-4 py-3.5 border-t border-slate-200/50 bg-slate-50/40 space-y-3 shrink-0">
+      <div className="px-4 py-3.5 border-t border-slate-200/75 bg-slate-50/40 space-y-3 shrink-0">
         <div className="min-w-0">
           <p className="text-xs font-semibold text-slate-900 truncate">{staffUser.nama}</p>
           <p className="text-[11px] text-slate-500 truncate">
@@ -363,7 +378,7 @@ export function CommandCenterLayout({
         <button
           type="button"
           onClick={onSignOut}
-          className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold text-rose-700 bg-white border border-rose-200/70 hover:bg-rose-50 rounded-lg transition-colors"
+          className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold text-rose-700 bg-white border border-rose-200/75 hover:bg-rose-50 rounded-lg transition-colors"
         >
           <LogOut className="w-3.5 h-3.5" />
           Keluar Sesi
@@ -405,7 +420,7 @@ export function CommandCenterLayout({
 
       <div className="flex-1 flex">
         {/* Desktop Left Sidebar */}
-        <aside className="hidden lg:block w-[272px] shrink-0 bg-white border-r border-slate-200/50 sticky top-[78px] h-[calc(100vh-78px)] z-20 no-print">
+        <aside className="hidden lg:block w-[272px] shrink-0 bg-white border-r border-slate-200/75 sticky top-[78px] h-[calc(100vh-78px)] z-20 no-print">
           {SidebarContent}
         </aside>
 
@@ -416,7 +431,7 @@ export function CommandCenterLayout({
             onClick={() => setMobileMenuOpen(false)}
           >
             <aside
-              className="w-[280px] bg-white h-full border-r border-slate-200/50 shadow-2xl"
+              className="w-[280px] bg-white h-full border-r border-slate-200/75 shadow-2xl"
               onClick={(e) => e.stopPropagation()}
             >
               {SidebarContent}
@@ -427,7 +442,7 @@ export function CommandCenterLayout({
         {/* Main White Content Viewport */}
         <div className="flex-1 min-w-0 flex flex-col bg-white">
           {/* Contextual Breadcrumb Strip */}
-          <div className="border-b border-slate-200/50 bg-slate-50/60 px-6 py-2.5 flex items-center justify-between text-xs text-slate-500 no-print">
+          <div className="border-b border-slate-200/75 bg-slate-50/60 px-6 py-2.5 flex items-center justify-between text-xs text-slate-500 no-print">
             <div className="flex items-center gap-2 min-w-0">
               <span>ARTIC Command Center</span>
               <span aria-hidden="true">/</span>
@@ -440,7 +455,7 @@ export function CommandCenterLayout({
 
           {/* Cloud Seed Onboarding Banner */}
           {!isCloudSeeded && canManageSystem && (
-            <div className="bg-amber-50 border-b border-amber-200 px-6 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 no-print">
+            <div className="bg-amber-50 border-b border-amber-200/75 px-6 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 no-print">
               <div className="text-xs text-amber-950">
                 <span className="font-semibold">Database Cloud Firestore masih kosong.</span> Saat ini
                 menampilkan pratinjau dataset Arrobbani Ganjil 2026/2027. Simpan dataset ini ke

@@ -5,30 +5,38 @@ import {
   getDoc,
   getDocs,
   limit,
+  onSnapshot,
   query,
   setDoc,
+  updateDoc,
   where,
   writeBatch,
 } from 'firebase/firestore';
 import type { User } from 'firebase/auth';
-import type {
-  ArticDatabase,
-  EventItem,
-  Inovasi,
-  InstitutionSettings,
-  Jadwal,
-  Kehadiran,
-  Pembina,
-  PembinaPublic,
-  Penilaian,
-  Perkembangan,
-  Prestasi,
-  Program,
-  PublicMetadata,
-  RiwayatWa,
-  Santri,
-  StaffInvite,
-  StaffUser,
+import {
+  isValidFeatureKey,
+  resolveAllowedFeatures,
+  type ArticDatabase,
+  type EventItem,
+  type FeatureKey,
+  type Inovasi,
+  type InstitutionSettings,
+  type Jadwal,
+  type Kehadiran,
+  type LaporanKegiatan,
+  type MediaAttachment,
+  type MediaKind,
+  type Pembina,
+  type PembinaPublic,
+  type Penilaian,
+  type Perkembangan,
+  type Prestasi,
+  type Program,
+  type PublicMetadata,
+  type Santri,
+  type SertifikatPenghargaan,
+  type StaffInvite,
+  type StaffUser,
 } from '../types/artic';
 import {
   BOOTSTRAPPED_ADMIN_EMAIL,
@@ -39,6 +47,7 @@ import {
 import {
   extractPublicPortalData,
   fetchInitialArticDataset,
+  normalizeArticDatabase,
   type PublicPortalData,
 } from './defaultData';
 
@@ -58,6 +67,17 @@ function clampStr(val: unknown, maxLen: number): string {
 function clampArr(val: unknown, maxLen: number): string[] {
   if (!Array.isArray(val)) return [];
   return val.map((v) => String(v)).slice(0, maxLen);
+}
+
+function cleanAllowedFeatures(
+  val: unknown,
+  role: StaffUser['role']
+): FeatureKey[] | undefined {
+  if (!Array.isArray(val)) return undefined;
+  const filtered = val.filter(
+    (v): v is FeatureKey => typeof v === 'string' && isValidFeatureKey(v)
+  );
+  return resolveAllowedFeatures({ role, allowedFeatures: filtered });
 }
 
 // ==================== AUTH & RBAC RESOLUTION ====================
@@ -105,6 +125,7 @@ export async function resolveStaffUser(user: User): Promise<StaffUser | null> {
     if (inviteSnap.exists()) {
       const invite = inviteSnap.data() as StaffInvite;
       if (invite.aktif && invite.email.toLowerCase() === emailLower) {
+        const cleanedFeatures = cleanAllowedFeatures(invite.allowedFeatures, invite.role);
         const staffProfile: StaffUser = {
           uid: user.uid,
           email: emailLower,
@@ -112,6 +133,7 @@ export async function resolveStaffUser(user: User): Promise<StaffUser | null> {
           role: invite.role,
           jabatan: clampStr(invite.jabatan || 'Pembina ARTIC', 160),
           ...(invite.pembinaId ? { pembinaId: clampStr(invite.pembinaId, 128) } : {}),
+          ...(cleanedFeatures ? { allowedFeatures: cleanedFeatures } : {}),
           aktif: true,
           updatedAt: new Date().toISOString().slice(0, 10),
         };
@@ -149,6 +171,7 @@ export async function loadPublicPortalData(): Promise<{
     jadwalSnap,
     eventsSnap,
     prestasiSnap,
+    sertifikatSnap,
     santriSnap,
   ] = await Promise.all([
     getDoc(doc(db, 'settings', 'main')),
@@ -158,6 +181,7 @@ export async function loadPublicPortalData(): Promise<{
     getDocs(query(collection(db, 'jadwal'), where('hari', '!=', ''), limit(100))),
     getDocs(query(collection(db, 'events'), where('tampilDiPublik', '==', true), limit(100))),
     getDocs(query(collection(db, 'prestasi'), where('tingkat', '!=', ''), limit(150))),
+    getDocs(query(collection(db, 'sertifikat'), limit(150))),
     getDocs(query(collection(db, 'santri'), limit(250))),
   ]);
 
@@ -174,9 +198,6 @@ export async function loadPublicPortalData(): Promise<{
     namaKoordinatorArtic: '',
     semesterAktif: 'Ganjil',
     tahunAjaranAktif: '2026/2027',
-    templateWaMingguan: '',
-    templateWaRapor: '',
-    showTempCredentials: true,
   };
 
   return {
@@ -192,9 +213,30 @@ export async function loadPublicPortalData(): Promise<{
       jadwal: jadwalSnap.docs.map((d) => d.data() as Jadwal),
       events: eventsSnap.docs.map((d) => d.data() as EventItem),
       prestasi: prestasiSnap.docs.map((d) => d.data() as Prestasi),
+      sertifikat: sertifikatSnap.docs.map((d) => d.data() as SertifikatPenghargaan),
       santriNameLookup,
     },
   };
+}
+
+let autoSeedInFlight: Promise<void> | null = null;
+
+async function ensureCloudSeededOnce(initial: ArticDatabase): Promise<void> {
+  if (autoSeedInFlight) {
+    await autoSeedInFlight;
+    return;
+  }
+  autoSeedInFlight = (async () => {
+    const metaSnap = await getDoc(doc(db, 'metadata', 'publicStats'));
+    const alreadySeeded =
+      metaSnap.exists() && Boolean((metaSnap.data() as PublicMetadata).seeded);
+    if (!alreadySeeded) {
+      await syncDatasetToFirestore(initial);
+    }
+  })().finally(() => {
+    autoSeedInFlight = null;
+  });
+  await autoSeedInFlight;
 }
 
 // ==================== STAFF FULL DATABASE LOADER ====================
@@ -215,14 +257,34 @@ export async function loadStaffDatabase(
     handleFirestoreError(error, OperationType.GET, 'metadata/publicStats');
   }
 
+  const defaultSettingsFallback: InstitutionSettings = {
+    namaPesantren: 'Pondok Pesantren Arrobbani Wanasaba',
+    alamatPesantren:
+      'Jl. Karang Baru, Dusun Karang Asem, Desa Wanasaba Daya, Kec. Wanasaba, Kab. Lombok Timur, NTB',
+    namaPimpinan: 'TGH. Habiburrahman, Lc., M.A.',
+    namaKoordinatorArtic: 'M. Helmi Hariadi, S.Si., M.Pd.',
+    semesterAktif: 'Ganjil',
+    tahunAjaranAktif: '2026/2027',
+  };
+
   if (!metaSeeded) {
-    const initial = await fetchInitialArticDataset();
-    return {
-      database: initial,
-      staffUsers: [],
-      staffInvites: [],
-      isCloudSeeded: false,
-    };
+    let fallback: ArticDatabase;
+    try {
+      fallback = await fetchInitialArticDataset();
+    } catch {
+      fallback = normalizeArticDatabase({ settings: defaultSettingsFallback });
+    }
+    if (canViewAccounts) {
+      await ensureCloudSeededOnce(fallback);
+      metaSeeded = true;
+    } else {
+      return {
+        database: fallback,
+        staffUsers: [],
+        staffInvites: [],
+        isCloudSeeded: false,
+      };
+    }
   }
 
   try {
@@ -237,38 +299,39 @@ export async function loadStaffDatabase(
       perkembanganSnap,
       eventsSnap,
       prestasiSnap,
+      sertifikatSnap,
+      laporanKegiatanSnap,
       penilaianSnap,
-      riwayatWaSnap,
     ] = await Promise.all([
       getDoc(doc(db, 'settings', 'main')),
-      getDocs(query(collection(db, 'pembina'), limit(150))),
-      getDocs(query(collection(db, 'programs'), limit(150))),
-      getDocs(query(collection(db, 'santri'), limit(250))),
-      getDocs(query(collection(db, 'inovasi'), limit(150))),
-      getDocs(query(collection(db, 'jadwal'), limit(150))),
-      getDocs(query(collection(db, 'kehadiran'), limit(250))),
-      getDocs(query(collection(db, 'perkembangan'), limit(250))),
-      getDocs(query(collection(db, 'events'), limit(150))),
-      getDocs(query(collection(db, 'prestasi'), limit(250))),
-      getDocs(query(collection(db, 'penilaian'), limit(250))),
-      getDocs(query(collection(db, 'riwayatWa'), limit(250))),
+      getDocs(query(collection(db, 'pembina'), limit(200))),
+      getDocs(query(collection(db, 'programs'), limit(200))),
+      getDocs(query(collection(db, 'santri'), limit(500))),
+      getDocs(query(collection(db, 'inovasi'), limit(200))),
+      getDocs(query(collection(db, 'jadwal'), limit(200))),
+      getDocs(query(collection(db, 'kehadiran'), limit(500))),
+      getDocs(query(collection(db, 'perkembangan'), limit(500))),
+      getDocs(query(collection(db, 'events'), limit(200))),
+      getDocs(query(collection(db, 'prestasi'), limit(500))),
+      getDocs(query(collection(db, 'sertifikat'), limit(500))),
+      getDocs(query(collection(db, 'laporanKegiatan'), limit(300))),
+      getDocs(query(collection(db, 'penilaian'), limit(500))),
     ]);
 
     let staffUsers: StaffUser[] = [];
     let staffInvites: StaffInvite[] = [];
     if (canViewAccounts) {
       const [usersSnap, invitesSnap] = await Promise.all([
-        getDocs(query(collection(db, 'staffUsers'), limit(100))),
-        getDocs(query(collection(db, 'staffInvites'), limit(100))),
+        getDocs(query(collection(db, 'staffUsers'), limit(200))),
+        getDocs(query(collection(db, 'staffInvites'), limit(200))),
       ]);
       staffUsers = usersSnap.docs.map((d) => d.data() as StaffUser);
       staffInvites = invitesSnap.docs.map((d) => d.data() as StaffInvite);
     }
 
-    const fallback = await fetchInitialArticDataset();
     const resolvedSettings = settingsSnap.exists()
       ? (settingsSnap.data() as InstitutionSettings)
-      : fallback.settings;
+      : defaultSettingsFallback;
     const resolvedPembina = pembinaSnap.docs.map((d) => d.data() as Pembina);
 
     if (
@@ -298,8 +361,9 @@ export async function loadStaffDatabase(
         perkembangan: perkembanganSnap.docs.map((d) => d.data() as Perkembangan),
         events: eventsSnap.docs.map((d) => d.data() as EventItem),
         prestasi: prestasiSnap.docs.map((d) => d.data() as Prestasi),
+        sertifikat: sertifikatSnap.docs.map((d) => d.data() as SertifikatPenghargaan),
+        laporanKegiatan: laporanKegiatanSnap.docs.map((d) => d.data() as LaporanKegiatan),
         penilaian: penilaianSnap.docs.map((d) => d.data() as Penilaian),
-        riwayatWa: riwayatWaSnap.docs.map((d) => d.data() as RiwayatWa),
       },
     };
   } catch (error) {
@@ -307,7 +371,161 @@ export async function loadStaffDatabase(
   }
 }
 
+export function subscribeToStaffWorkspace({
+  currentUid,
+  canViewAccounts,
+  onDatabasePatch,
+  onSelfUserUpdate,
+  onStaffUsers,
+  onStaffInvites,
+}: {
+  currentUid?: string;
+  canViewAccounts: boolean;
+  onDatabasePatch: (patch: Partial<ArticDatabase>) => void;
+  onSelfUserUpdate?: (user: StaffUser) => void;
+  onStaffUsers: (users: StaffUser[]) => void;
+  onStaffInvites: (invites: StaffInvite[]) => void;
+}): () => void {
+  const unsubs: Array<() => void> = [];
+
+  unsubs.push(
+    onSnapshot(
+      doc(db, 'settings', 'main'),
+      (snap) => {
+        if (snap.exists()) {
+          onDatabasePatch({ settings: snap.data() as InstitutionSettings });
+        }
+      },
+      (error) => {
+        handleFirestoreError(error, OperationType.GET, 'settings/main');
+      }
+    )
+  );
+
+  const watchCollection = <K extends keyof Omit<ArticDatabase, 'settings' | 'accounts'>>(
+    colName: K,
+    maxDocs: number
+  ) => {
+    const q = query(collection(db, colName), limit(maxDocs));
+    unsubs.push(
+      onSnapshot(
+        q,
+        (snap) => {
+          onDatabasePatch({
+            [colName]: snap.docs.map((d) => d.data()),
+          } as Partial<ArticDatabase>);
+        },
+        (error) => {
+          handleFirestoreError(error, OperationType.LIST, colName);
+        }
+      )
+    );
+  };
+
+  watchCollection('pembina', 200);
+  watchCollection('programs', 200);
+  watchCollection('santri', 500);
+  watchCollection('inovasi', 200);
+  watchCollection('jadwal', 200);
+  watchCollection('kehadiran', 500);
+  watchCollection('perkembangan', 500);
+  watchCollection('events', 200);
+  watchCollection('prestasi', 500);
+  watchCollection('sertifikat', 500);
+  watchCollection('laporanKegiatan', 300);
+  watchCollection('penilaian', 500);
+
+  if (canViewAccounts) {
+    unsubs.push(
+      onSnapshot(
+        query(collection(db, 'staffUsers'), limit(200)),
+        (snap) => {
+          onStaffUsers(snap.docs.map((d) => d.data() as StaffUser));
+        },
+        (error) => {
+          handleFirestoreError(error, OperationType.LIST, 'staffUsers');
+        }
+      )
+    );
+    unsubs.push(
+      onSnapshot(
+        query(collection(db, 'staffInvites'), limit(200)),
+        (snap) => {
+          onStaffInvites(snap.docs.map((d) => d.data() as StaffInvite));
+        },
+        (error) => {
+          handleFirestoreError(error, OperationType.LIST, 'staffInvites');
+        }
+      )
+    );
+  }
+
+  if (currentUid && onSelfUserUpdate) {
+    unsubs.push(
+      onSnapshot(
+        doc(db, 'staffUsers', currentUid),
+        (snap) => {
+          if (snap.exists()) {
+            onSelfUserUpdate(snap.data() as StaffUser);
+          }
+        },
+        (error) => {
+          handleFirestoreError(error, OperationType.GET, `staffUsers/${currentUid}`);
+        }
+      )
+    );
+  }
+
+  return () => {
+    for (const unsub of unsubs) {
+      unsub();
+    }
+  };
+}
+
 // ==================== SANITIZATION HELPERS ====================
+function cleanMediaUrl(raw: unknown): string {
+  const s = clampStr(raw, 500);
+  if (!s) return '';
+  if (
+    s.startsWith('/api/media/') ||
+    s.startsWith('/assets/') ||
+    s.startsWith('https://') ||
+    s.startsWith('http://')
+  ) {
+    return s;
+  }
+  return '';
+}
+
+function cleanMediaList(raw: unknown): MediaAttachment[] {
+  if (!Array.isArray(raw)) return [];
+  const list: MediaAttachment[] = [];
+  for (const item of raw.slice(0, 12)) {
+    if (!item || typeof item !== 'object') continue;
+    const obj = item as Partial<MediaAttachment>;
+    const url = cleanMediaUrl(obj.url);
+    if (!url) continue;
+    const mediaType: MediaKind =
+      obj.mediaType === 'foto' || obj.mediaType === 'video' || obj.mediaType === 'dokumen'
+        ? obj.mediaType
+        : 'dokumen';
+    list.push({
+      id: sanitizeId(String(obj.id || `med-${Date.now().toString(36)}`)),
+      name: clampStr(obj.name || 'Lampiran', 160),
+      url,
+      mediaType,
+      ...(obj.mimeType ? { mimeType: clampStr(obj.mimeType, 120) } : {}),
+      ...(typeof obj.sizeBytes === 'number' && Number.isFinite(obj.sizeBytes)
+        ? { sizeBytes: Math.max(0, Math.round(obj.sizeBytes)) }
+        : {}),
+      ...(obj.caption ? { caption: clampStr(obj.caption, 240) } : {}),
+      ...(obj.uploadedAt ? { uploadedAt: clampStr(obj.uploadedAt, 32) } : {}),
+    });
+  }
+  return list;
+}
+
 function cleanSettings(s: InstitutionSettings): InstitutionSettings {
   return {
     namaPesantren: clampStr(s.namaPesantren || 'Pondok Pesantren Arrobbani Wanasaba', 200),
@@ -316,9 +534,6 @@ function cleanSettings(s: InstitutionSettings): InstitutionSettings {
     namaKoordinatorArtic: clampStr(s.namaKoordinatorArtic, 160),
     semesterAktif: s.semesterAktif === 'Genap' ? 'Genap' : 'Ganjil',
     tahunAjaranAktif: clampStr(s.tahunAjaranAktif || '2026/2027', 32),
-    templateWaMingguan: clampStr(s.templateWaMingguan, 1000),
-    templateWaRapor: clampStr(s.templateWaRapor, 1000),
-    showTempCredentials: s.showTempCredentials !== false,
     updatedAt: new Date().toISOString().slice(0, 10),
   };
 }
@@ -377,6 +592,7 @@ function cleanSantri(s: Santri): Santri {
   return {
     id: sanitizeId(s.id),
     nis: clampStr(s.nis, 40),
+    nik: clampStr(s.nik, 32),
     nama: clampStr(s.nama, 160),
     jenisKelamin: s.jenisKelamin === 'Putri' ? 'Putri' : 'Putra',
     kelas: clampStr(s.kelas, 64),
@@ -436,6 +652,7 @@ function cleanKehadiran(k: Kehadiran): Kehadiran {
           ...(r.keterangan ? { keterangan: clampStr(r.keterangan, 200) } : {}),
         }))
       : [],
+    mediaDokumentasi: cleanMediaList(k.mediaDokumentasi),
   };
 }
 
@@ -473,6 +690,7 @@ function cleanEvent(e: EventItem): EventItem {
     targetHasil: clampStr(e.targetHasil, 400),
     deskripsi: clampStr(e.deskripsi, 1500),
     tampilDiPublik: e.tampilDiPublik !== false,
+    mediaDokumentasi: cleanMediaList(e.mediaDokumentasi),
   };
 }
 
@@ -491,6 +709,59 @@ function cleanPrestasi(p: Prestasi): Prestasi {
     jenisPenyelenggara: clampStr(p.jenisPenyelenggara, 100),
     tanggal: clampStr(p.tanggal, 32),
     noSertifikat: clampStr(p.noSertifikat, 120),
+    fotoJuaraUrl: cleanMediaUrl(p.fotoJuaraUrl),
+    mediaDokumentasi: cleanMediaList(p.mediaDokumentasi),
+  };
+}
+
+function cleanSertifikat(s: SertifikatPenghargaan): SertifikatPenghargaan {
+  const validJenis = ['Sertifikat', 'Piagam', 'Penghargaan'] as const;
+  const validPenerima = ['Santri', 'Pembina', 'Lembaga'] as const;
+  return {
+    id: sanitizeId(s.id),
+    jenis: validJenis.includes(s.jenis) ? s.jenis : 'Sertifikat',
+    nomorDokumen: clampStr(s.nomorDokumen, 120),
+    judul: clampStr(s.judul, 240),
+    penerimaType: validPenerima.includes(s.penerimaType) ? s.penerimaType : 'Santri',
+    ...(s.santriId ? { santriId: clampStr(s.santriId, 128) } : {}),
+    ...(s.pembinaId ? { pembinaId: clampStr(s.pembinaId, 128) } : {}),
+    namaPenerima: clampStr(s.namaPenerima, 160),
+    ...(s.programId ? { programId: clampStr(s.programId, 128) } : {}),
+    tingkat: clampStr(s.tingkat || 'Kabupaten', 64),
+    pemberi: clampStr(s.pemberi, 200),
+    tanggalTerbit: clampStr(s.tanggalTerbit, 32),
+    keterangan: clampStr(s.keterangan, 1000),
+    fotoJuaraUrl: cleanMediaUrl(s.fotoJuaraUrl),
+    mediaLampiran: cleanMediaList(s.mediaLampiran),
+  };
+}
+
+function cleanLaporanKegiatan(l: LaporanKegiatan): LaporanKegiatan {
+  const validKategori = ['Pembinaan', 'Perlombaan', 'Kegiatan Lainnya'] as const;
+  const validStatus = ['Draft', 'Diajukan', 'Disetujui'] as const;
+  const pesertaNum = Number(l.jumlahPeserta);
+  return {
+    id: sanitizeId(l.id),
+    judul: clampStr(l.judul, 240),
+    kategori: validKategori.includes(l.kategori) ? l.kategori : 'Pembinaan',
+    tanggalMulai: clampStr(l.tanggalMulai || new Date().toISOString().slice(0, 10), 32),
+    ...(l.tanggalSelesai ? { tanggalSelesai: clampStr(l.tanggalSelesai, 32) } : {}),
+    lokasi: clampStr(l.lokasi, 240),
+    ...(l.programId ? { programId: clampStr(l.programId, 128) } : {}),
+    ...(l.eventId ? { eventId: clampStr(l.eventId, 128) } : {}),
+    penanggungJawab: clampStr(l.penanggungJawab || 'Pembina ARTIC', 160),
+    ...(l.pembinaId ? { pembinaId: clampStr(l.pembinaId, 128) } : {}),
+    ...(Number.isFinite(pesertaNum)
+      ? { jumlahPeserta: Math.max(0, Math.min(5000, Math.round(pesertaNum))) }
+      : {}),
+    ringkasanKegiatan: clampStr(l.ringkasanKegiatan, 2500),
+    ...(l.hasilCapaian ? { hasilCapaian: clampStr(l.hasilCapaian, 1500) } : {}),
+    ...(l.kendalaTindakLanjut
+      ? { kendalaTindakLanjut: clampStr(l.kendalaTindakLanjut, 1500) }
+      : {}),
+    status: validStatus.includes(l.status) ? l.status : 'Draft',
+    mediaLampiran: cleanMediaList(l.mediaLampiran),
+    updatedAt: new Date().toISOString().slice(0, 10),
   };
 }
 
@@ -523,19 +794,6 @@ function cleanPenilaian(n: Penilaian): Penilaian {
     deskripsiFinal: clampStr(n.deskripsiFinal, 2000),
     catatanPembina: clampStr(n.catatanPembina, 1000),
     tanggalUpdate: clampStr(n.tanggalUpdate || new Date().toISOString().slice(0, 10), 32),
-  };
-}
-
-function cleanRiwayatWa(w: RiwayatWa): RiwayatWa {
-  return {
-    id: sanitizeId(w.id),
-    tanggalKirim: clampStr(w.tanggalKirim, 32),
-    santriId: clampStr(w.santriId, 128),
-    namaWali: clampStr(w.namaWali, 160),
-    noWaWali: clampStr(w.noWaWali, 32),
-    periodeLaporan: clampStr(w.periodeLaporan, 64),
-    ringkasanPesan: clampStr(w.ringkasanPesan, 1500),
-    statusKirim: clampStr(w.statusKirim, 64),
   };
 }
 
@@ -582,13 +840,17 @@ export async function syncDatasetToFirestore(dataset: ArticDatabase): Promise<vo
     const c = cleanPrestasi(prs);
     ops.push({ ref: doc(db, 'prestasi', c.id), data: c });
   }
+  for (const srt of dataset.sertifikat || []) {
+    const c = cleanSertifikat(srt);
+    ops.push({ ref: doc(db, 'sertifikat', c.id), data: c });
+  }
+  for (const lpr of dataset.laporanKegiatan || []) {
+    const c = cleanLaporanKegiatan(lpr);
+    ops.push({ ref: doc(db, 'laporanKegiatan', c.id), data: c });
+  }
   for (const nl of dataset.penilaian) {
     const c = cleanPenilaian(nl);
     ops.push({ ref: doc(db, 'penilaian', c.id), data: c });
-  }
-  for (const wa of dataset.riwayatWa) {
-    const c = cleanRiwayatWa(wa);
-    ops.push({ ref: doc(db, 'riwayatWa', c.id), data: c });
   }
 
   const totalPutra = dataset.santri.filter((s) => s.jenisKelamin === 'Putra').length;
@@ -681,13 +943,17 @@ export async function saveSantriDoc(
   try {
     await setDoc(doc(db, 'santri', c.id), c);
     if (canUpdateStats) {
-      await setDoc(doc(db, 'metadata', 'publicStats'), {
-        seeded: true,
-        totalSantri: allSantriAfter.length,
-        totalPutra,
-        totalPutri,
-        seededAt: new Date().toISOString(),
-      });
+      const metaRef = doc(db, 'metadata', 'publicStats');
+      const metaSnap = await getDoc(metaRef);
+      if (metaSnap.exists() && (metaSnap.data() as PublicMetadata).seeded) {
+        await updateDoc(metaRef, {
+          seeded: true,
+          totalSantri: allSantriAfter.length,
+          totalPutra,
+          totalPutri,
+          seededAt: new Date().toISOString(),
+        });
+      }
     }
     return c;
   } catch (error) {
@@ -700,13 +966,17 @@ export async function deleteSantriDoc(id: string, allSantriAfter: Santri[]): Pro
   const totalPutri = allSantriAfter.filter((s) => s.jenisKelamin === 'Putri').length;
   try {
     await deleteDoc(doc(db, 'santri', id));
-    await setDoc(doc(db, 'metadata', 'publicStats'), {
-      seeded: true,
-      totalSantri: allSantriAfter.length,
-      totalPutra,
-      totalPutri,
-      seededAt: new Date().toISOString(),
-    });
+    const metaRef = doc(db, 'metadata', 'publicStats');
+    const metaSnap = await getDoc(metaRef);
+    if (metaSnap.exists() && (metaSnap.data() as PublicMetadata).seeded) {
+      await updateDoc(metaRef, {
+        seeded: true,
+        totalSantri: allSantriAfter.length,
+        totalPutra,
+        totalPutri,
+        seededAt: new Date().toISOString(),
+      });
+    }
   } catch (error) {
     handleFirestoreError(error, OperationType.DELETE, `santri/${id}`);
   }
@@ -838,19 +1108,48 @@ export async function deletePenilaianDoc(id: string): Promise<void> {
   }
 }
 
-export async function saveRiwayatWaDoc(item: RiwayatWa): Promise<RiwayatWa> {
-  const c = cleanRiwayatWa(item);
+export async function saveSertifikatDoc(
+  item: SertifikatPenghargaan
+): Promise<SertifikatPenghargaan> {
+  const c = cleanSertifikat(item);
   try {
-    await setDoc(doc(db, 'riwayatWa', c.id), c);
+    await setDoc(doc(db, 'sertifikat', c.id), c);
     return c;
   } catch (error) {
-    handleFirestoreError(error, OperationType.WRITE, `riwayatWa/${c.id}`);
+    handleFirestoreError(error, OperationType.WRITE, `sertifikat/${c.id}`);
+  }
+}
+
+export async function deleteSertifikatDoc(id: string): Promise<void> {
+  try {
+    await deleteDoc(doc(db, 'sertifikat', id));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, `sertifikat/${id}`);
+  }
+}
+
+export async function saveLaporanKegiatanDoc(item: LaporanKegiatan): Promise<LaporanKegiatan> {
+  const c = cleanLaporanKegiatan(item);
+  try {
+    await setDoc(doc(db, 'laporanKegiatan', c.id), c);
+    return c;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, `laporanKegiatan/${c.id}`);
+  }
+}
+
+export async function deleteLaporanKegiatanDoc(id: string): Promise<void> {
+  try {
+    await deleteDoc(doc(db, 'laporanKegiatan', id));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, `laporanKegiatan/${id}`);
   }
 }
 
 export async function saveStaffInviteDoc(invite: Omit<StaffInvite, 'id'>): Promise<StaffInvite> {
   const emailLower = invite.email.trim().toLowerCase();
   const id = normalizeInviteId(emailLower);
+  const cleanedFeatures = cleanAllowedFeatures(invite.allowedFeatures, invite.role);
   const payload: StaffInvite = {
     id,
     email: clampStr(emailLower, 160),
@@ -858,6 +1157,7 @@ export async function saveStaffInviteDoc(invite: Omit<StaffInvite, 'id'>): Promi
     role: invite.role,
     jabatan: clampStr(invite.jabatan, 160),
     ...(invite.pembinaId ? { pembinaId: clampStr(invite.pembinaId, 128) } : {}),
+    ...(cleanedFeatures ? { allowedFeatures: cleanedFeatures } : {}),
     aktif: Boolean(invite.aktif),
     updatedAt: new Date().toISOString().slice(0, 10),
   };
@@ -878,6 +1178,7 @@ export async function deleteStaffInviteDoc(id: string): Promise<void> {
 }
 
 export async function saveStaffUserDoc(user: StaffUser): Promise<StaffUser> {
+  const cleanedFeatures = cleanAllowedFeatures(user.allowedFeatures, user.role);
   const payload: StaffUser = {
     uid: sanitizeId(user.uid),
     email: clampStr(user.email.toLowerCase(), 160),
@@ -885,6 +1186,7 @@ export async function saveStaffUserDoc(user: StaffUser): Promise<StaffUser> {
     role: user.role,
     jabatan: clampStr(user.jabatan, 160),
     ...(user.pembinaId ? { pembinaId: clampStr(user.pembinaId, 128) } : {}),
+    ...(cleanedFeatures ? { allowedFeatures: cleanedFeatures } : {}),
     aktif: Boolean(user.aktif),
     updatedAt: new Date().toISOString().slice(0, 10),
   };

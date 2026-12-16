@@ -75,10 +75,14 @@ service cloud.firestore {
       return val is list && val.size() <= maxLen;
     }
 
+    function isOptionalMediaList(data, field) {
+      return !(field in data) || (isBoundedList(data[field], 12) && (data[field].size() == 0 || data[field][0] is map));
+    }
+
     // ==================== ENTITY VALIDATORS ====================
     function isValidStaffUser(data) {
       return data.keys().hasAll(['uid', 'email', 'nama', 'role', 'aktif']) &&
-        data.keys().hasOnly(['uid', 'email', 'nama', 'role', 'jabatan', 'pembinaId', 'aktif', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'email', 'nama', 'role', 'jabatan', 'pembinaId', 'aktif', 'allowedFeatures', 'updatedAt']) &&
         isValidId(data.uid) &&
         isBoundedString(data.email, 3, 160) &&
         isBoundedString(data.nama, 1, 160) &&
@@ -86,12 +90,13 @@ service cloud.firestore {
         data.aktif is bool &&
         isOptionalString(data, 'jabatan', 160) &&
         isOptionalString(data, 'pembinaId', 128) &&
+        (!('allowedFeatures' in data) || (isBoundedList(data.allowedFeatures, 25) && (data.allowedFeatures.size() == 0 || data.allowedFeatures[0] is string))) &&
         isOptionalString(data, 'updatedAt', 40);
     }
 
     function isValidStaffInvite(data) {
       return data.keys().hasAll(['id', 'email', 'nama', 'role', 'aktif']) &&
-        data.keys().hasOnly(['id', 'email', 'nama', 'role', 'jabatan', 'pembinaId', 'aktif', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'email', 'nama', 'role', 'jabatan', 'pembinaId', 'aktif', 'allowedFeatures', 'updatedAt']) &&
         isValidId(data.id) &&
         isBoundedString(data.email, 3, 160) &&
         isBoundedString(data.nama, 1, 160) &&
@@ -99,6 +104,7 @@ service cloud.firestore {
         data.aktif is bool &&
         isOptionalString(data, 'jabatan', 160) &&
         isOptionalString(data, 'pembinaId', 128) &&
+        (!('allowedFeatures' in data) || (isBoundedList(data.allowedFeatures, 25) && (data.allowedFeatures.size() == 0 || data.allowedFeatures[0] is string))) &&
         isOptionalString(data, 'updatedAt', 40);
     }
 
@@ -107,7 +113,7 @@ service cloud.firestore {
         data.keys().hasOnly([
           'namaPesantren', 'alamatPesantren', 'namaPimpinan', 'namaKoordinatorArtic',
           'semesterAktif', 'tahunAjaranAktif', 'templateWaMingguan', 'templateWaRapor',
-          'showTempCredentials', 'updatedAt'
+          'updatedAt'
         ]) &&
         isBoundedString(data.namaPesantren, 1, 200) &&
         data.semesterAktif in ['Ganjil', 'Genap'] &&
@@ -117,7 +123,6 @@ service cloud.firestore {
         isOptionalString(data, 'namaKoordinatorArtic', 160) &&
         isOptionalString(data, 'templateWaMingguan', 1000) &&
         isOptionalString(data, 'templateWaRapor', 1000) &&
-        (!('showTempCredentials' in data) || data.showTempCredentials is bool) &&
         isOptionalString(data, 'updatedAt', 40);
     }
 
@@ -166,11 +171,12 @@ service cloud.firestore {
     function isValidSantri(data) {
       return data.keys().hasAll(['id', 'nis', 'nama', 'jenisKelamin', 'kelas']) &&
         data.keys().hasOnly([
-          'id', 'nis', 'nama', 'jenisKelamin', 'kelas', 'sekolahAsal', 'asrama',
+          'id', 'nis', 'nik', 'nama', 'jenisKelamin', 'kelas', 'sekolahAsal', 'asrama',
           'minatBakat', 'potensiUtama', 'namaWali', 'noWaWali', 'programIds', 'catatanKhusus'
         ]) &&
         isValidId(data.id) &&
         isBoundedString(data.nis, 1, 40) &&
+        isOptionalString(data, 'nik', 32) &&
         isBoundedString(data.nama, 1, 160) &&
         data.jenisKelamin in ['Putra', 'Putri'] &&
         isBoundedString(data.kelas, 1, 64) &&
@@ -219,13 +225,14 @@ service cloud.firestore {
 
     function isValidKehadiran(data) {
       return data.keys().hasAll(['id', 'tanggal', 'programId', 'materiPertemuan']) &&
-        data.keys().hasOnly(['id', 'tanggal', 'programId', 'pembinaId', 'materiPertemuan', 'records']) &&
+        data.keys().hasOnly(['id', 'tanggal', 'programId', 'pembinaId', 'materiPertemuan', 'records', 'mediaDokumentasi']) &&
         isValidId(data.id) &&
         isBoundedString(data.tanggal, 4, 32) &&
         isBoundedString(data.programId, 1, 128) &&
         isBoundedString(data.materiPertemuan, 0, 600) &&
         isOptionalString(data, 'pembinaId', 128) &&
-        (!('records' in data) || (isBoundedList(data.records, 200) && (data.records.size() == 0 || data.records[0] is map)));
+        (!('records' in data) || (isBoundedList(data.records, 200) && (data.records.size() == 0 || data.records[0] is map))) &&
+        isOptionalMediaList(data, 'mediaDokumentasi');
     }
 
     function isValidPerkembangan(data) {
@@ -247,7 +254,8 @@ service cloud.firestore {
         data.keys().hasOnly([
           'id', 'namaEvent', 'jenis', 'penyelenggara', 'jenisPenyelenggara', 'tingkat',
           'tanggalMulai', 'tanggalSelesai', 'lokasi', 'programId', 'delegasiSantriIds',
-          'pembinaPendampingId', 'pembinaIds', 'status', 'targetHasil', 'deskripsi', 'tampilDiPublik'
+          'pembinaPendampingId', 'pembinaIds', 'status', 'targetHasil', 'deskripsi', 'tampilDiPublik',
+          'mediaDokumentasi'
         ]) &&
         isValidId(data.id) &&
         isBoundedString(data.namaEvent, 1, 240) &&
@@ -265,7 +273,8 @@ service cloud.firestore {
         (!('pembinaIds' in data) || (isBoundedList(data.pembinaIds, 30) && (data.pembinaIds.size() == 0 || data.pembinaIds[0] is string))) &&
         isOptionalString(data, 'targetHasil', 400) &&
         isOptionalString(data, 'deskripsi', 1500) &&
-        (!('tampilDiPublik' in data) || data.tampilDiPublik is bool);
+        (!('tampilDiPublik' in data) || data.tampilDiPublik is bool) &&
+        isOptionalMediaList(data, 'mediaDokumentasi');
     }
 
     function isValidPrestasi(data) {
@@ -273,7 +282,7 @@ service cloud.firestore {
         data.keys().hasOnly([
           'id', 'santriId', 'eventId', 'programId', 'pembinaId', 'judulPrestasi',
           'peringkat', 'tingkat', 'kategori', 'penyelenggara', 'jenisPenyelenggara',
-          'tanggal', 'noSertifikat'
+          'tanggal', 'noSertifikat', 'fotoJuaraUrl', 'mediaDokumentasi'
         ]) &&
         isValidId(data.id) &&
         isBoundedString(data.santriId, 1, 128) &&
@@ -287,7 +296,60 @@ service cloud.firestore {
         isOptionalString(data, 'kategori', 120) &&
         isOptionalString(data, 'penyelenggara', 200) &&
         isOptionalString(data, 'jenisPenyelenggara', 100) &&
-        isOptionalString(data, 'noSertifikat', 120);
+        isOptionalString(data, 'noSertifikat', 120) &&
+        isOptionalString(data, 'fotoJuaraUrl', 500) &&
+        isOptionalMediaList(data, 'mediaDokumentasi');
+    }
+
+    function isValidSertifikat(data) {
+      return data.keys().hasAll(['id', 'jenis', 'judul', 'penerimaType', 'namaPenerima', 'tanggalTerbit']) &&
+        data.keys().hasOnly([
+          'id', 'jenis', 'nomorDokumen', 'judul', 'penerimaType', 'santriId',
+          'pembinaId', 'namaPenerima', 'programId', 'tingkat', 'pemberi',
+          'tanggalTerbit', 'keterangan', 'fotoJuaraUrl', 'mediaLampiran'
+        ]) &&
+        isValidId(data.id) &&
+        data.jenis in ['Sertifikat', 'Piagam', 'Penghargaan'] &&
+        isOptionalString(data, 'nomorDokumen', 120) &&
+        isBoundedString(data.judul, 1, 240) &&
+        data.penerimaType in ['Santri', 'Pembina', 'Lembaga'] &&
+        isOptionalString(data, 'santriId', 128) &&
+        isOptionalString(data, 'pembinaId', 128) &&
+        isBoundedString(data.namaPenerima, 1, 160) &&
+        isOptionalString(data, 'programId', 128) &&
+        isOptionalString(data, 'tingkat', 64) &&
+        isOptionalString(data, 'pemberi', 200) &&
+        isBoundedString(data.tanggalTerbit, 4, 32) &&
+        isOptionalString(data, 'keterangan', 1000) &&
+        isOptionalString(data, 'fotoJuaraUrl', 500) &&
+        isOptionalMediaList(data, 'mediaLampiran');
+    }
+
+    function isValidLaporanKegiatan(data) {
+      return data.keys().hasAll(['id', 'judul', 'kategori', 'tanggalMulai', 'penanggungJawab', 'status']) &&
+        data.keys().hasOnly([
+          'id', 'judul', 'kategori', 'tanggalMulai', 'tanggalSelesai', 'lokasi',
+          'programId', 'eventId', 'penanggungJawab', 'pembinaId', 'jumlahPeserta',
+          'ringkasanKegiatan', 'hasilCapaian', 'kendalaTindakLanjut', 'status',
+          'mediaLampiran', 'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        isBoundedString(data.judul, 1, 240) &&
+        data.kategori in ['Pembinaan', 'Perlombaan', 'Kegiatan Lainnya'] &&
+        isBoundedString(data.tanggalMulai, 4, 32) &&
+        isOptionalString(data, 'tanggalSelesai', 32) &&
+        isOptionalString(data, 'lokasi', 240) &&
+        isOptionalString(data, 'programId', 128) &&
+        isOptionalString(data, 'eventId', 128) &&
+        isBoundedString(data.penanggungJawab, 1, 160) &&
+        isOptionalString(data, 'pembinaId', 128) &&
+        (!('jumlahPeserta' in data) || (data.jumlahPeserta is number && data.jumlahPeserta >= 0 && data.jumlahPeserta <= 5000)) &&
+        isOptionalString(data, 'ringkasanKegiatan', 2500) &&
+        isOptionalString(data, 'hasilCapaian', 1500) &&
+        isOptionalString(data, 'kendalaTindakLanjut', 1500) &&
+        data.status in ['Draft', 'Diajukan', 'Disetujui'] &&
+        isOptionalMediaList(data, 'mediaLampiran') &&
+        isOptionalString(data, 'updatedAt', 40);
     }
 
     function isValidPenilaian(data) {
@@ -321,18 +383,6 @@ service cloud.firestore {
         isOptionalString(data, 'tanggalUpdate', 32);
     }
 
-    function isValidRiwayatWa(data) {
-      return data.keys().hasAll(['id', 'tanggalKirim', 'santriId', 'namaWali', 'periodeLaporan', 'statusKirim']) &&
-        data.keys().hasOnly(['id', 'tanggalKirim', 'santriId', 'namaWali', 'noWaWali', 'periodeLaporan', 'ringkasanPesan', 'statusKirim']) &&
-        isValidId(data.id) &&
-        isBoundedString(data.tanggalKirim, 4, 32) &&
-        isBoundedString(data.santriId, 1, 128) &&
-        isBoundedString(data.namaWali, 1, 160) &&
-        isBoundedString(data.periodeLaporan, 1, 64) &&
-        isBoundedString(data.statusKirim, 1, 64) &&
-        isOptionalString(data, 'noWaWali', 32) &&
-        isOptionalString(data, 'ringkasanPesan', 1500);
-    }
 
     function isValidMetadata(data) {
       return data.keys().hasAll(['seeded', 'totalSantri']) &&
@@ -358,7 +408,11 @@ service cloud.firestore {
         data.uid == request.auth.uid &&
         data.email.lower() == request.auth.token.email.lower() &&
         data.role == get(invPath).data.role &&
-        data.aktif == true;
+        data.aktif == true &&
+        (!('allowedFeatures' in data) || (
+          'allowedFeatures' in get(invPath).data &&
+          data.allowedFeatures == get(invPath).data.allowedFeatures
+        ));
     }
 
     match /staffUsers/{uid} {
@@ -387,7 +441,7 @@ service cloud.firestore {
       allow list: if isAdminOrDirector();
       allow create: if isValidId(inviteId) && isAdmin() && isValidStaffInvite(incoming());
       allow update: if isValidId(inviteId) && isAdmin() && isValidStaffInvite(incoming()) &&
-        incoming().diff(existing()).affectedKeys().hasOnly(['nama', 'role', 'jabatan', 'pembinaId', 'aktif', 'updatedAt']);
+        incoming().diff(existing()).affectedKeys().hasOnly(['nama', 'role', 'jabatan', 'pembinaId', 'aktif', 'allowedFeatures', 'updatedAt']);
       allow delete: if isValidId(inviteId) && isAdmin();
     }
 
@@ -395,15 +449,13 @@ service cloud.firestore {
       allow get: if isValidId(settingId) && settingId == 'main' && isVerifiedStaff();
       allow list: if isVerifiedStaff();
       allow create: if isValidId(settingId) && isAdminOrDirector() && isValidSettings(incoming());
-      allow update: if isValidId(settingId) && isValidSettings(incoming()) && (
+      allow update: if isValidId(settingId) && isValidSettings(incoming()) &&
         isAdminOrDirector() &&
         incoming().diff(existing()).affectedKeys().hasOnly([
           'namaPesantren', 'alamatPesantren', 'namaPimpinan', 'namaKoordinatorArtic',
           'semesterAktif', 'tahunAjaranAktif', 'templateWaMingguan', 'templateWaRapor',
-          'showTempCredentials', 'updatedAt'
-        ]) &&
-        (!('showTempCredentials' in incoming().diff(existing()).affectedKeys()) || isAdmin())
-      );
+          'updatedAt'
+        ]);
       allow delete: if isValidId(settingId) && isAdmin();
     }
 
@@ -450,7 +502,7 @@ service cloud.firestore {
       allow update: if isValidId(santriId) && isValidSantri(incoming()) && isVerifiedStaff() &&
         incoming().id == existing().id &&
         incoming().diff(existing()).affectedKeys().hasOnly([
-          'nis', 'nama', 'jenisKelamin', 'kelas', 'sekolahAsal', 'asrama',
+          'nis', 'nik', 'nama', 'jenisKelamin', 'kelas', 'sekolahAsal', 'asrama',
           'minatBakat', 'potensiUtama', 'namaWali', 'noWaWali', 'programIds', 'catatanKhusus'
         ]);
       allow delete: if isValidId(santriId) && isAdminOrDirector();
@@ -487,7 +539,7 @@ service cloud.firestore {
       allow update: if isValidId(kehadiranId) && isValidKehadiran(incoming()) && isVerifiedStaff() &&
         incoming().id == existing().id &&
         incoming().diff(existing()).affectedKeys().hasOnly([
-          'tanggal', 'programId', 'pembinaId', 'materiPertemuan', 'records'
+          'tanggal', 'programId', 'pembinaId', 'materiPertemuan', 'records', 'mediaDokumentasi'
         ]);
       allow delete: if isValidId(kehadiranId) && isAdminOrDirector();
     }
@@ -515,7 +567,8 @@ service cloud.firestore {
           (existing().status != 'Selesai' && incoming().diff(existing()).affectedKeys().hasOnly([
             'namaEvent', 'jenis', 'penyelenggara', 'jenisPenyelenggara', 'tingkat',
             'tanggalMulai', 'tanggalSelesai', 'lokasi', 'programId', 'delegasiSantriIds',
-            'pembinaPendampingId', 'pembinaIds', 'status', 'targetHasil', 'deskripsi', 'tampilDiPublik'
+            'pembinaPendampingId', 'pembinaIds', 'status', 'targetHasil', 'deskripsi', 'tampilDiPublik',
+            'mediaDokumentasi'
           ]))
         );
       allow delete: if isValidId(eventId) && isAdminOrDirector();
@@ -529,9 +582,45 @@ service cloud.firestore {
         incoming().id == existing().id &&
         incoming().diff(existing()).affectedKeys().hasOnly([
           'santriId', 'eventId', 'programId', 'pembinaId', 'judulPrestasi', 'peringkat',
-          'tingkat', 'kategori', 'penyelenggara', 'jenisPenyelenggara', 'tanggal', 'noSertifikat'
+          'tingkat', 'kategori', 'penyelenggara', 'jenisPenyelenggara', 'tanggal', 'noSertifikat',
+          'fotoJuaraUrl', 'mediaDokumentasi'
         ]);
       allow delete: if isValidId(prestasiId) && isAdminOrDirector();
+    }
+
+    match /sertifikat/{sertifikatId} {
+      allow get: if isValidId(sertifikatId) && isVerifiedStaff();
+      allow list: if isVerifiedStaff();
+      allow create: if isValidId(sertifikatId) && isVerifiedStaff() && isValidSertifikat(incoming()) && incoming().id == sertifikatId;
+      allow update: if isValidId(sertifikatId) && isValidSertifikat(incoming()) && isVerifiedStaff() &&
+        incoming().id == existing().id &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'jenis', 'nomorDokumen', 'judul', 'penerimaType', 'santriId', 'pembinaId',
+          'namaPenerima', 'programId', 'tingkat', 'pemberi', 'tanggalTerbit',
+          'keterangan', 'fotoJuaraUrl', 'mediaLampiran'
+        ]);
+      allow delete: if isValidId(sertifikatId) && isAdminOrDirector();
+    }
+
+    match /laporanKegiatan/{laporanId} {
+      allow get: if isValidId(laporanId) && isVerifiedStaff();
+      allow list: if isVerifiedStaff();
+      allow create: if isValidId(laporanId) && isVerifiedStaff() && isValidLaporanKegiatan(incoming()) &&
+        incoming().id == laporanId &&
+        (isAdminOrDirector() || incoming().status in ['Draft', 'Diajukan']);
+      allow update: if isValidId(laporanId) && isValidLaporanKegiatan(incoming()) && isVerifiedStaff() &&
+        incoming().id == existing().id &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'judul', 'kategori', 'tanggalMulai', 'tanggalSelesai', 'lokasi',
+          'programId', 'eventId', 'penanggungJawab', 'pembinaId', 'jumlahPeserta',
+          'ringkasanKegiatan', 'hasilCapaian', 'kendalaTindakLanjut', 'status',
+          'mediaLampiran', 'updatedAt'
+        ]) &&
+        (
+          isAdminOrDirector() ||
+          (existing().status != 'Disetujui' && incoming().status in ['Draft', 'Diajukan'])
+        );
+      allow delete: if isValidId(laporanId) && isAdminOrDirector();
     }
 
     match /penilaian/{penilaianId} {
@@ -548,18 +637,6 @@ service cloud.firestore {
           'catatanPembina', 'tanggalUpdate'
         ]);
       allow delete: if isValidId(penilaianId) && isAdminOrDirector();
-    }
-
-    match /riwayatWa/{riwayatId} {
-      allow get: if isValidId(riwayatId) && isVerifiedStaff();
-      allow list: if isVerifiedStaff();
-      allow create: if isValidId(riwayatId) && isVerifiedStaff() && isValidRiwayatWa(incoming()) && incoming().id == riwayatId;
-      allow update: if isValidId(riwayatId) && isValidRiwayatWa(incoming()) && isAdminOrDirector() &&
-        incoming().id == existing().id &&
-        incoming().diff(existing()).affectedKeys().hasOnly([
-          'tanggalKirim', 'santriId', 'namaWali', 'noWaWali', 'periodeLaporan', 'ringkasanPesan', 'statusKirim'
-        ]);
-      allow delete: if isValidId(riwayatId) && isAdmin();
     }
 
     match /metadata/{docId} {

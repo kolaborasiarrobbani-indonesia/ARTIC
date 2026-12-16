@@ -3,16 +3,20 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import express, { type NextFunction, type Request, type Response } from 'express';
-import type {
-  ArticDatabase,
-  InstitutionSettings,
-  LoginAgendaItem,
-  LoginInstitutionInfo,
-  Pembina,
-  StaffUser,
-  TempCredentialPreview,
-  UserLoginAccount,
-  UserRole,
+import {
+  hasFeatureAccess,
+  isValidFeatureKey,
+  resolveAllowedFeatures,
+  type ArticDatabase,
+  type FeatureKey,
+  type InstitutionSettings,
+  type LoginAgendaItem,
+  type LoginInstitutionInfo,
+  type MediaAttachment,
+  type MediaKind,
+  type StaffUser,
+  type UserLoginAccount,
+  type UserRole,
 } from './src/types/artic.ts';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -24,6 +28,14 @@ const SNAPSHOT_PATH = path.resolve(
   'public/assets/aistudio/artic-snapshot-ganjil-2026-12-14_d060b37f.json'
 );
 const FIREBASE_CONFIG_PATH = path.resolve(__dirname, 'firebase-applet-config.json');
+const RUNTIME_STATE_PATH = path.resolve(__dirname, '.artic-runtime-state.json');
+const UPLOAD_DIR = path.resolve(__dirname, '.artic-uploads');
+
+try {
+  fs.mkdirSync(UPLOAD_DIR, { recursive: true });
+} catch {
+  // Ignore if already exists
+}
 
 interface FirebaseAppletConfig {
   projectId: string;
@@ -72,7 +84,48 @@ interface AuthedRequest extends Request {
   callerTokenId?: string;
 }
 
-// ==================== PASSWORD HASHING (SCRYPT) ====================
+// ==================== PASSWORD HASHING (SCRYPT) & IN-MEMORY SEALING ====================
+const IN_MEMORY_VIEW_KEY = crypto.randomBytes(32);
+const sealedPasswordStore = new Map<string, { iv: string; tag: string; ct: string }>();
+
+function sealPasswordInMemory(userId: string, plainPassword: string): void {
+  const iv = crypto.randomBytes(12);
+  const cipher = crypto.createCipheriv('aes-256-gcm', IN_MEMORY_VIEW_KEY, iv);
+  const ct = Buffer.concat([cipher.update(plainPassword, 'utf8'), cipher.final()]);
+  const tag = cipher.getAuthTag();
+  sealedPasswordStore.set(userId, {
+    iv: iv.toString('base64'),
+    tag: tag.toString('base64'),
+    ct: ct.toString('base64'),
+  });
+}
+
+function unsealPasswordInMemory(userId: string): string | null {
+  const entry = sealedPasswordStore.get(userId);
+  if (!entry) return null;
+  try {
+    const decipher = crypto.createDecipheriv(
+      'aes-256-gcm',
+      IN_MEMORY_VIEW_KEY,
+      Buffer.from(entry.iv, 'base64')
+    );
+    decipher.setAuthTag(Buffer.from(entry.tag, 'base64'));
+    const plain = Buffer.concat([
+      decipher.update(Buffer.from(entry.ct, 'base64')),
+      decipher.final(),
+    ]);
+    return plain.toString('utf8');
+  } catch {
+    return null;
+  }
+}
+
+function sanitizeAllowedFeatures(raw: unknown, role: UserRole): FeatureKey[] | undefined {
+  if (!Array.isArray(raw)) return undefined;
+  const valid = raw.filter((v): v is FeatureKey => typeof v === 'string' && isValidFeatureKey(v));
+  return resolveAllowedFeatures({ role, allowedFeatures: valid });
+}
+
 function hashPassword(password: string): string {
   const salt = crypto.randomBytes(16).toString('hex');
   const derived = crypto.scryptSync(password, salt, 64).toString('hex');
@@ -243,6 +296,11 @@ async function verifyFirebaseIdToken(token: string): Promise<StaffUser | null> {
         jabatan?: { stringValue?: string };
         pembinaId?: { stringValue?: string };
         aktif?: { booleanValue?: boolean };
+        allowedFeatures?: {
+          arrayValue?: {
+            values?: Array<{ stringValue?: string }>;
+          };
+        };
       };
     };
     const fields = docJson.fields;
@@ -251,6 +309,10 @@ async function verifyFirebaseIdToken(token: string): Promise<StaffUser | null> {
     if (!roleVal || !['superadmin', 'pimpinan', 'direktur', 'pembina'].includes(roleVal)) {
       return null;
     }
+    const rawFeatures = fields.allowedFeatures?.arrayValue?.values
+      ?.map((v) => v.stringValue)
+      .filter((v): v is string => typeof v === 'string');
+    const allowedFeatures = sanitizeAllowedFeatures(rawFeatures, roleVal);
 
     return {
       uid: payload.sub,
@@ -259,6 +321,7 @@ async function verifyFirebaseIdToken(token: string): Promise<StaffUser | null> {
       role: roleVal,
       jabatan: fields.jabatan?.stringValue || '',
       ...(fields.pembinaId?.stringValue ? { pembinaId: fields.pembinaId.stringValue } : {}),
+      ...(allowedFeatures ? { allowedFeatures } : {}),
       aktif: true,
     };
   } catch {
@@ -275,7 +338,6 @@ function loadInitialSnapshot(): ArticDatabase {
       ...parsed,
       settings: {
         ...parsed.settings,
-        showTempCredentials: parsed.settings?.showTempCredentials !== false,
       },
       pembina: Array.isArray(parsed.pembina) ? parsed.pembina : [],
       programs: Array.isArray(parsed.programs) ? parsed.programs : [],
@@ -286,8 +348,9 @@ function loadInitialSnapshot(): ArticDatabase {
       perkembangan: Array.isArray(parsed.perkembangan) ? parsed.perkembangan : [],
       events: Array.isArray(parsed.events) ? parsed.events : [],
       prestasi: Array.isArray(parsed.prestasi) ? parsed.prestasi : [],
+      sertifikat: Array.isArray(parsed.sertifikat) ? parsed.sertifikat : [],
+      laporanKegiatan: Array.isArray(parsed.laporanKegiatan) ? parsed.laporanKegiatan : [],
       penilaian: Array.isArray(parsed.penilaian) ? parsed.penilaian : [],
-      riwayatWa: Array.isArray(parsed.riwayatWa) ? parsed.riwayatWa : [],
     };
   } catch {
     return {
@@ -298,9 +361,6 @@ function loadInitialSnapshot(): ArticDatabase {
         namaKoordinatorArtic: 'M. Helmi Hariadi, S.Si., M.Pd.',
         semesterAktif: 'Ganjil',
         tahunAjaranAktif: '2026/2027',
-        templateWaMingguan: 'Laporan mingguan ARTIC',
-        templateWaRapor: 'Laporan rapor ARTIC',
-        showTempCredentials: true,
       },
       pembina: [],
       programs: [],
@@ -311,125 +371,146 @@ function loadInitialSnapshot(): ArticDatabase {
       perkembangan: [],
       events: [],
       prestasi: [],
+      sertifikat: [],
+      laporanKegiatan: [],
       penilaian: [],
-      riwayatWa: [],
     };
   }
 }
 
-function slugUsername(name: string): string {
-  const withoutDegrees = name
-    .replace(/,\s*.*$/g, '')
-    .replace(/\b(TGH|Ust|Ustadz|Dr|H|M|Moh|Muh)\b\.?/gi, ' ')
-    .trim();
-  const tokens = withoutDegrees
-    .toLowerCase()
-    .split(/[^a-z0-9]+/)
-    .filter((t) => t.length >= 2);
-  if (tokens.length > 0) return tokens[0];
-  const fallback = name
-    .toLowerCase()
-    .replace(/[^a-z0-9]/g, '');
-  return fallback.slice(0, 12) || 'pembina';
-}
-
-function buildInitialOnboardingPassword(username: string): string {
+function getDefaultSuperadminPassword(): string {
   if (process.env.ARTIC_TEMP_PASSCODE && process.env.ARTIC_TEMP_PASSCODE.trim().length >= 4) {
     return process.env.ARTIC_TEMP_PASSCODE.trim();
   }
-  return `${username}123`;
+  return 'superadmin123';
 }
 
-function seedInitialUsers(dbState: ArticDatabase): Map<string, StoredUserRecord> {
+function seedInitialUsers(): Map<string, StoredUserRecord> {
   const users = new Map<string, StoredUserRecord>();
   const today = new Date().toISOString().slice(0, 10);
 
-  const matchedDirektur = dbState.pembina.find((p) =>
-    p.nama.toLowerCase().includes('helmi')
-  );
-
-  const addUser = (input: {
-    id: string;
-    username: string;
-    nama: string;
-    role: UserRole;
-    jabatan: string;
-    pembinaId?: string;
-    aktif: boolean;
-  }) => {
-    const pass = buildInitialOnboardingPassword(input.username.toLowerCase());
-    users.set(input.id, {
-      id: input.id,
-      username: input.username.toLowerCase(),
-      nama: input.nama,
-      role: input.role,
-      jabatan: input.jabatan,
-      ...(input.pembinaId ? { pembinaId: input.pembinaId } : {}),
-      aktif: input.aktif,
-      tempPassword: pass,
-      passwordHash: hashPassword(pass),
-      updatedAt: today,
-    });
-  };
-
-  addUser({
+  users.set('usr-superadmin', {
     id: 'usr-superadmin',
     username: 'superadmin',
     nama: 'Administrator Utama ARTIC',
     role: 'superadmin',
     jabatan: 'Superadmin Sistem ARTIC',
     aktif: true,
-  });
-
-  addUser({
-    id: 'usr-pimpinan',
-    username: 'pimpinan',
-    nama: dbState.settings.namaPimpinan || 'TGH. Habiburrahman, Lc., M.A.',
-    role: 'pimpinan',
-    jabatan: 'Pimpinan Pondok Pesantren Arrobbani Wanasaba',
-    aktif: true,
-  });
-
-  addUser({
-    id: 'usr-direktur',
-    username: 'direktur',
-    nama: dbState.settings.namaKoordinatorArtic || 'M. Helmi Hariadi, S.Si., M.Pd.',
-    role: 'direktur',
-    jabatan: 'Direktur ARTIC',
-    ...(matchedDirektur ? { pembinaId: matchedDirektur.id } : {}),
-    aktif: true,
-  });
-
-  const usedUsernames = new Set(['superadmin', 'pimpinan', 'direktur']);
-  dbState.pembina.forEach((p: Pembina, idx: number) => {
-    const base = slugUsername(p.nama);
-    let candidate = base;
-    let n = 2;
-    while (usedUsernames.has(candidate)) {
-      candidate = `${base}.${n}`;
-      n++;
-    }
-    usedUsernames.add(candidate);
-
-    addUser({
-      id: `usr-pbn-${idx + 1}`,
-      username: candidate,
-      nama: p.nama,
-      role: 'pembina',
-      jabatan: p.peran || 'Pembina Ekstrakurikuler',
-      pembinaId: p.id,
-      aktif: p.statusAktif !== false,
-    });
+    passwordHash: hashPassword(getDefaultSuperadminPassword()),
+    updatedAt: today,
   });
 
   return users;
 }
 
-const workspaceState: ArticDatabase = loadInitialSnapshot();
-const userDirectory = seedInitialUsers(workspaceState);
-let showTempCredentials = workspaceState.settings.showTempCredentials !== false;
+interface PersistedServerRuntimeState {
+  workspaceState?: Partial<ArticDatabase>;
+  users?: StoredUserRecord[];
+}
 
-function toPublicUserSummary(u: StoredUserRecord, includeTempPass: boolean): UserLoginAccount {
+function loadPersistedRuntimeState(): {
+  workspaceState: ArticDatabase;
+  userDirectory: Map<string, StoredUserRecord>;
+} {
+  const baseWorkspace = loadInitialSnapshot();
+  const baseUsers = seedInitialUsers();
+
+  try {
+    if (!fs.existsSync(RUNTIME_STATE_PATH)) {
+      const saRecord = baseUsers.get('usr-superadmin');
+      if (saRecord && verifyPassword(getDefaultSuperadminPassword(), saRecord.passwordHash)) {
+        sealPasswordInMemory(saRecord.id, getDefaultSuperadminPassword());
+      }
+      return { workspaceState: baseWorkspace, userDirectory: baseUsers };
+    }
+    const raw = fs.readFileSync(RUNTIME_STATE_PATH, 'utf8');
+    const parsed = JSON.parse(raw) as PersistedServerRuntimeState;
+
+    const ws = parsed.workspaceState;
+    const restoredWorkspace: ArticDatabase = ws
+      ? {
+          settings: ws.settings
+            ? { ...baseWorkspace.settings, ...ws.settings }
+            : baseWorkspace.settings,
+          pembina: Array.isArray(ws.pembina) ? ws.pembina : baseWorkspace.pembina,
+          programs: Array.isArray(ws.programs) ? ws.programs : baseWorkspace.programs,
+          santri: Array.isArray(ws.santri) ? ws.santri : baseWorkspace.santri,
+          inovasi: Array.isArray(ws.inovasi) ? ws.inovasi : baseWorkspace.inovasi,
+          jadwal: Array.isArray(ws.jadwal) ? ws.jadwal : baseWorkspace.jadwal,
+          kehadiran: Array.isArray(ws.kehadiran) ? ws.kehadiran : baseWorkspace.kehadiran,
+          perkembangan: Array.isArray(ws.perkembangan)
+            ? ws.perkembangan
+            : baseWorkspace.perkembangan,
+          events: Array.isArray(ws.events) ? ws.events : baseWorkspace.events,
+          prestasi: Array.isArray(ws.prestasi) ? ws.prestasi : baseWorkspace.prestasi,
+          sertifikat: Array.isArray(ws.sertifikat) ? ws.sertifikat : baseWorkspace.sertifikat,
+          laporanKegiatan: Array.isArray(ws.laporanKegiatan)
+            ? ws.laporanKegiatan
+            : baseWorkspace.laporanKegiatan,
+          penilaian: Array.isArray(ws.penilaian) ? ws.penilaian : baseWorkspace.penilaian,
+        }
+      : baseWorkspace;
+
+    const restoredUsers = new Map<string, StoredUserRecord>();
+    if (Array.isArray(parsed.users) && parsed.users.length > 0) {
+      for (const u of parsed.users) {
+        if (
+          u &&
+          typeof u.id === 'string' &&
+          typeof u.username === 'string' &&
+          typeof u.passwordHash === 'string' &&
+          typeof u.nama === 'string' &&
+          ['superadmin', 'pimpinan', 'direktur', 'pembina'].includes(u.role)
+        ) {
+          const sanitizedFeatures = sanitizeAllowedFeatures(u.allowedFeatures, u.role);
+          restoredUsers.set(u.id, {
+            ...u,
+            ...(sanitizedFeatures ? { allowedFeatures: sanitizedFeatures } : {}),
+          });
+        }
+      }
+    }
+
+    if (!restoredUsers.has('usr-superadmin')) {
+      const sa = baseUsers.get('usr-superadmin');
+      if (sa) restoredUsers.set(sa.id, sa);
+    }
+
+    const saRecord = restoredUsers.get('usr-superadmin');
+    if (saRecord && verifyPassword(getDefaultSuperadminPassword(), saRecord.passwordHash)) {
+      sealPasswordInMemory(saRecord.id, getDefaultSuperadminPassword());
+    }
+
+    return { workspaceState: restoredWorkspace, userDirectory: restoredUsers };
+  } catch (err) {
+    console.warn('Warning: gagal memuat state tersimpan server, menggunakan default:', err);
+    const saRecord = baseUsers.get('usr-superadmin');
+    if (saRecord && verifyPassword(getDefaultSuperadminPassword(), saRecord.passwordHash)) {
+      sealPasswordInMemory(saRecord.id, getDefaultSuperadminPassword());
+    }
+    return { workspaceState: baseWorkspace, userDirectory: baseUsers };
+  }
+}
+
+const initialRuntime = loadPersistedRuntimeState();
+const workspaceState: ArticDatabase = initialRuntime.workspaceState;
+const userDirectory = initialRuntime.userDirectory;
+
+function persistServerRuntimeState(): void {
+  try {
+    const payload: PersistedServerRuntimeState = {
+      workspaceState,
+      users: Array.from(userDirectory.values()),
+    };
+    const tmpPath = `${RUNTIME_STATE_PATH}.tmp`;
+    fs.writeFileSync(tmpPath, JSON.stringify(payload, null, 2), 'utf8');
+    fs.renameSync(tmpPath, RUNTIME_STATE_PATH);
+  } catch (err) {
+    console.warn('Warning: gagal menyimpan state server ke disk:', err);
+  }
+}
+
+function toPublicUserSummary(u: StoredUserRecord): UserLoginAccount {
   return {
     id: u.id,
     username: u.username,
@@ -438,7 +519,8 @@ function toPublicUserSummary(u: StoredUserRecord, includeTempPass: boolean): Use
     jabatan: u.jabatan,
     ...(u.pembinaId ? { pembinaId: u.pembinaId } : {}),
     aktif: u.aktif,
-    ...(includeTempPass && u.tempPassword ? { tempPassword: u.tempPassword } : {}),
+    ...(u.allowedFeatures ? { allowedFeatures: u.allowedFeatures } : {}),
+    canRevealPassword: sealedPasswordStore.has(u.id),
     updatedAt: u.updatedAt,
   };
 }
@@ -475,6 +557,7 @@ async function authenticateRequest(
       role: stored.role,
       jabatan: stored.jabatan,
       ...(stored.pembinaId ? { pembinaId: stored.pembinaId } : {}),
+      ...(stored.allowedFeatures ? { allowedFeatures: stored.allowedFeatures } : {}),
       aktif: stored.aktif,
     };
     req.callerTokenId = localSession.jti;
@@ -503,17 +586,206 @@ function requireRole(roles: UserRole[]) {
   };
 }
 
+function requireFeature(feature: FeatureKey | 'programs') {
+  return (req: AuthedRequest, res: Response, next: NextFunction) => {
+    if (!hasFeatureAccess(req.staffCaller, feature)) {
+      res.status(403).json({ error: 'Fitur ini tidak diaktifkan untuk akun Anda.' });
+      return;
+    }
+    next();
+  };
+}
+
+const MAX_MEDIA_UPLOAD_BYTES = 15 * 1024 * 1024; // 15 MB
+
+const MEDIA_TYPE_RULES: Record<
+  string,
+  { kind: MediaKind; mimeTypes: string[]; inlineSafe: boolean; defaultMime: string }
+> = {
+  '.jpg': { kind: 'foto', mimeTypes: ['image/jpeg', 'image/jpg'], inlineSafe: true, defaultMime: 'image/jpeg' },
+  '.jpeg': { kind: 'foto', mimeTypes: ['image/jpeg', 'image/jpg'], inlineSafe: true, defaultMime: 'image/jpeg' },
+  '.png': { kind: 'foto', mimeTypes: ['image/png'], inlineSafe: true, defaultMime: 'image/png' },
+  '.webp': { kind: 'foto', mimeTypes: ['image/webp'], inlineSafe: true, defaultMime: 'image/webp' },
+  '.gif': { kind: 'foto', mimeTypes: ['image/gif'], inlineSafe: true, defaultMime: 'image/gif' },
+  '.mp4': { kind: 'video', mimeTypes: ['video/mp4'], inlineSafe: true, defaultMime: 'video/mp4' },
+  '.webm': { kind: 'video', mimeTypes: ['video/webm'], inlineSafe: true, defaultMime: 'video/webm' },
+  '.mov': { kind: 'video', mimeTypes: ['video/quicktime', 'video/mp4'], inlineSafe: true, defaultMime: 'video/quicktime' },
+  '.pdf': { kind: 'dokumen', mimeTypes: ['application/pdf'], inlineSafe: true, defaultMime: 'application/pdf' },
+  '.doc': { kind: 'dokumen', mimeTypes: ['application/msword'], inlineSafe: false, defaultMime: 'application/msword' },
+  '.docx': {
+    kind: 'dokumen',
+    mimeTypes: ['application/vnd.openxmlformats-officedocument.wordprocessingml.document'],
+    inlineSafe: false,
+    defaultMime: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  },
+  '.xls': { kind: 'dokumen', mimeTypes: ['application/vnd.ms-excel'], inlineSafe: false, defaultMime: 'application/vnd.ms-excel' },
+  '.xlsx': {
+    kind: 'dokumen',
+    mimeTypes: ['application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'],
+    inlineSafe: false,
+    defaultMime: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  },
+  '.txt': { kind: 'dokumen', mimeTypes: ['text/plain'], inlineSafe: false, defaultMime: 'text/plain; charset=utf-8' },
+};
+
+function sanitizeMediaUrl(raw: unknown): string {
+  if (typeof raw !== 'string') return '';
+  const trimmed = raw.trim().slice(0, 500);
+  if (!trimmed) return '';
+  if (
+    trimmed.startsWith('/api/media/') ||
+    trimmed.startsWith('/assets/') ||
+    trimmed.startsWith('https://') ||
+    trimmed.startsWith('http://')
+  ) {
+    return trimmed;
+  }
+  return '';
+}
+
+function sanitizeMediaAttachments(raw: unknown): MediaAttachment[] {
+  if (!Array.isArray(raw)) return [];
+  const out: MediaAttachment[] = [];
+  for (const entry of raw.slice(0, 12)) {
+    if (!entry || typeof entry !== 'object') continue;
+    const obj = entry as Record<string, unknown>;
+    const cleanUrl = sanitizeMediaUrl(obj.url);
+    if (!cleanUrl) continue;
+    const mediaType: MediaKind =
+      obj.mediaType === 'foto' || obj.mediaType === 'video' || obj.mediaType === 'dokumen'
+        ? obj.mediaType
+        : 'dokumen';
+    out.push({
+      id: typeof obj.id === 'string' && obj.id.trim() ? obj.id.trim().slice(0, 64) : `med-${Date.now().toString(36)}`,
+      name: typeof obj.name === 'string' && obj.name.trim() ? obj.name.trim().slice(0, 160) : 'Lampiran',
+      url: cleanUrl,
+      mediaType,
+      ...(typeof obj.mimeType === 'string' && obj.mimeType ? { mimeType: obj.mimeType.slice(0, 120) } : {}),
+      ...(typeof obj.sizeBytes === 'number' && Number.isFinite(obj.sizeBytes) ? { sizeBytes: Math.max(0, obj.sizeBytes) } : {}),
+      ...(typeof obj.caption === 'string' && obj.caption.trim() ? { caption: obj.caption.trim().slice(0, 240) } : {}),
+      ...(typeof obj.uploadedAt === 'string' && obj.uploadedAt ? { uploadedAt: obj.uploadedAt.slice(0, 32) } : {}),
+    });
+  }
+  return out;
+}
+
 // ==================== EXPRESS SERVER ====================
 async function startServer() {
   const app = express();
   app.set('trust proxy', 1);
-  app.use(express.json({ limit: '5mb' }));
+  app.use((req, res, next) => {
+    if (req.path === '/api/media/upload') {
+      next();
+      return;
+    }
+    express.json({ limit: '5mb' })(req, res, next);
+  });
 
   app.get('/api/health', (_req, res) => {
     res.json({ ok: true });
   });
 
-  // Public login configuration: returns minimal login-page info (header, ongoing/upcoming agendas, and temp credentials only while enabled)
+  // Upload Foto / Video / Dokumen (Authenticated staff only)
+  app.post(
+    '/api/media/upload',
+    express.json({ limit: '24mb' }),
+    authenticateRequest,
+    (req: AuthedRequest, res) => {
+      const fileNameRaw = typeof req.body?.fileName === 'string' ? req.body.fileName.trim() : '';
+      const mimeRaw = typeof req.body?.mimeType === 'string' ? req.body.mimeType.trim().toLowerCase() : '';
+      const dataBase64Raw = typeof req.body?.dataBase64 === 'string' ? req.body.dataBase64.trim() : '';
+      const caption = typeof req.body?.caption === 'string' ? req.body.caption.trim().slice(0, 240) : '';
+
+      if (!fileNameRaw || !dataBase64Raw) {
+        res.status(400).json({ error: 'Nama berkas dan konten unggahan wajib diisi.' });
+        return;
+      }
+
+      const ext = path.extname(fileNameRaw).toLowerCase();
+      const rule = MEDIA_TYPE_RULES[ext];
+      if (!rule) {
+        res.status(400).json({
+          error:
+            'Format berkas tidak didukung. Gunakan Foto (JPG/PNG/WEBP/GIF), Video (MP4/WEBM/MOV), atau Dokumen (PDF/DOC/DOCX/XLS/XLSX/TXT).',
+        });
+        return;
+      }
+
+      if (mimeRaw && !rule.mimeTypes.includes(mimeRaw)) {
+        // Allow generic octet-stream fallback for valid extension, reject obviously mismatched active formats
+        if (mimeRaw !== 'application/octet-stream') {
+          res.status(400).json({ error: 'Tipe MIME berkas tidak sesuai dengan ekstensi berkas.' });
+          return;
+        }
+      }
+
+      const base64Payload = dataBase64Raw.includes(',')
+        ? dataBase64Raw.slice(dataBase64Raw.indexOf(',') + 1)
+        : dataBase64Raw;
+      const buffer = Buffer.from(base64Payload, 'base64');
+      if (!buffer.length || buffer.length > MAX_MEDIA_UPLOAD_BYTES) {
+        res.status(400).json({ error: 'Ukuran berkas harus antara 1 byte hingga maksimal 15 MB.' });
+        return;
+      }
+
+      const safeFilename = `med-${Date.now().toString(36)}-${crypto.randomBytes(8).toString('hex')}${ext}`;
+      const destPath = path.resolve(UPLOAD_DIR, safeFilename);
+      if (!destPath.startsWith(UPLOAD_DIR + path.sep)) {
+        res.status(400).json({ error: 'Jalur penyimpanan tidak valid.' });
+        return;
+      }
+
+      try {
+        fs.mkdirSync(UPLOAD_DIR, { recursive: true });
+        fs.writeFileSync(destPath, buffer);
+        const displayBase = path.basename(fileNameRaw).slice(0, 160);
+        const media: MediaAttachment = {
+          id: safeFilename.replace(ext, ''),
+          name: displayBase,
+          url: `/api/media/${safeFilename}`,
+          mediaType: rule.kind,
+          mimeType: rule.defaultMime,
+          sizeBytes: buffer.length,
+          ...(caption ? { caption } : {}),
+          uploadedAt: new Date().toISOString().slice(0, 10),
+        };
+        res.status(201).json({ media });
+      } catch (err) {
+        console.error('Upload error:', err);
+        res.status(500).json({ error: 'Gagal menyimpan berkas media ke server.' });
+      }
+    }
+  );
+
+  app.get('/api/media/:filename', (req, res) => {
+    const rawName = String(req.params.filename || '');
+    if (!/^[a-zA-Z0-9_-]+\.[a-z0-9]{2,5}$/.test(rawName)) {
+      res.status(400).json({ error: 'Nama berkas tidak valid.' });
+      return;
+    }
+    const ext = path.extname(rawName).toLowerCase();
+    const rule = MEDIA_TYPE_RULES[ext];
+    if (!rule) {
+      res.status(404).end();
+      return;
+    }
+    const filePath = path.resolve(UPLOAD_DIR, rawName);
+    if (!filePath.startsWith(UPLOAD_DIR + path.sep) || !fs.existsSync(filePath)) {
+      res.status(404).end();
+      return;
+    }
+
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Cache-Control', 'public, max-age=86400');
+    res.setHeader('Content-Type', rule.defaultMime);
+    res.setHeader(
+      'Content-Disposition',
+      `${rule.inlineSafe ? 'inline' : 'attachment'}; filename="${rawName}"`
+    );
+    res.sendFile(filePath);
+  });
+
+  // Public login configuration: returns minimal login-page info (header, ongoing/upcoming agendas, and shortcut availability)
   app.get('/api/auth/login-config', (_req, res) => {
     const programMap: Record<string, string> = {};
     for (const pr of workspaceState.programs) {
@@ -524,7 +796,6 @@ async function startServer() {
       namaPesantren: workspaceState.settings.namaPesantren,
       semesterAktif: workspaceState.settings.semesterAktif,
       tahunAjaranAktif: workspaceState.settings.tahunAjaranAktif,
-      showTempCredentials,
     };
 
     const agendas: LoginAgendaItem[] = workspaceState.events
@@ -546,24 +817,47 @@ async function startServer() {
         ...(ev.targetHasil ? { targetHasil: ev.targetHasil } : {}),
       }));
 
-    const previews: TempCredentialPreview[] = showTempCredentials
-      ? Array.from(userDirectory.values())
-          .filter((u) => u.aktif && Boolean(u.tempPassword))
-          .map((u) => ({
-            username: u.username,
-            nama: u.nama,
-            role: u.role,
-            jabatan: u.jabatan,
-            password: u.tempPassword || '',
-          }))
-      : [];
+    const sa = userDirectory.get('usr-superadmin');
+    const superadminShortcutAvailable = Boolean(
+      sa && sa.aktif && verifyPassword(getDefaultSuperadminPassword(), sa.passwordHash)
+    );
 
     res.json({
-      showTempCredentials,
-      accounts: previews,
       institution,
       agendas,
+      superadminShortcutAvailable,
     });
+  });
+
+  // Superadmin 1-click login shortcut (active only while default password has not been changed)
+  app.post('/api/auth/superadmin-shortcut', (_req, res) => {
+    const sa = userDirectory.get('usr-superadmin');
+    if (!sa || !sa.aktif) {
+      res.status(403).json({ error: 'Akun Superadmin sedang dinonaktifkan.' });
+      return;
+    }
+    if (!verifyPassword(getDefaultSuperadminPassword(), sa.passwordHash)) {
+      res.status(403).json({
+        error:
+          'Pintasan masuk nonaktif karena kata sandi Superadmin telah diubah. Silakan masuk menggunakan formulir Login User.',
+      });
+      return;
+    }
+
+    const token = signSessionToken(sa);
+    const staffUser: StaffUser = {
+      uid: sa.id,
+      email: `${sa.username}@artic.arrobbani.local`,
+      nama: sa.nama,
+      role: sa.role,
+      jabatan: sa.jabatan,
+      ...(sa.pembinaId ? { pembinaId: sa.pembinaId } : {}),
+      ...(sa.allowedFeatures ? { allowedFeatures: sa.allowedFeatures } : {}),
+      aktif: sa.aktif,
+      updatedAt: sa.updatedAt,
+    };
+
+    res.json({ token, user: staffUser });
   });
 
   // Username + password login
@@ -588,6 +882,8 @@ async function startServer() {
       return;
     }
 
+    sealPasswordInMemory(found.id, password);
+
     const token = signSessionToken(found);
     const staffUser: StaffUser = {
       uid: found.id,
@@ -596,6 +892,7 @@ async function startServer() {
       role: found.role,
       jabatan: found.jabatan,
       ...(found.pembinaId ? { pembinaId: found.pembinaId } : {}),
+      ...(found.allowedFeatures ? { allowedFeatures: found.allowedFeatures } : {}),
       aktif: found.aktif,
       updatedAt: found.updatedAt,
     };
@@ -614,34 +911,36 @@ async function startServer() {
     res.json({ user: req.staffCaller });
   });
 
-  // Superadmin toggles whether temporary usernames & passwords are displayed on LoginPage
-  app.put(
-    '/api/auth/credentials-visibility',
-    authenticateRequest,
-    requireRole(['superadmin']),
-    (req: AuthedRequest, res) => {
-      const visible = Boolean(req.body?.showTempCredentials);
-      showTempCredentials = visible;
-      workspaceState.settings = {
-        ...workspaceState.settings,
-        showTempCredentials: visible,
-        updatedAt: new Date().toISOString().slice(0, 10),
-      };
-      res.json({ showTempCredentials });
-    }
-  );
-
-  // List user login accounts (Admin / Pimpinan / Direktur)
+  // List user login accounts (Admin / Pimpinan / Direktur with accounts feature)
   app.get(
     '/api/auth/users',
     authenticateRequest,
     requireRole(['superadmin', 'pimpinan', 'direktur']),
+    requireFeature('accounts'),
+    (_req, res) => {
+      const list = Array.from(userDirectory.values()).map((u) => toPublicUserSummary(u));
+      res.json({ users: list });
+    }
+  );
+
+  // Superadmin-only: reveal sealed in-memory password for a UserLoginAccount
+  app.post(
+    '/api/auth/users/:id/reveal-password',
+    authenticateRequest,
+    requireRole(['superadmin']),
     (req: AuthedRequest, res) => {
-      const includeTempPass = req.staffCaller?.role === 'superadmin' && showTempCredentials;
-      const list = Array.from(userDirectory.values()).map((u) =>
-        toPublicUserSummary(u, includeTempPass)
-      );
-      res.json({ users: list, showTempCredentials });
+      const targetId = String(req.params.id || '');
+      const target = userDirectory.get(targetId);
+      if (!target) {
+        res.status(404).json({ error: 'Akun user tidak ditemukan.' });
+        return;
+      }
+      const password = unsealPasswordInMemory(targetId);
+      if (password === null) {
+        res.json({ available: false, password: null });
+        return;
+      }
+      res.json({ available: true, password });
     }
   );
 
@@ -662,6 +961,7 @@ async function startServer() {
         typeof req.body?.pembinaId === 'string' ? req.body.pembinaId.trim().slice(0, 128) : '';
       const aktif = req.body?.aktif !== false;
       const newPassword = typeof req.body?.password === 'string' ? req.body.password : '';
+      const allowedFeaturesInput = req.body?.allowedFeatures;
 
       if (!/^[a-z0-9._-]{3,40}$/.test(usernameRaw)) {
         res
@@ -697,14 +997,21 @@ async function startServer() {
       }
 
       const targetId = existing?.id || `usr-${Date.now().toString(36)}`;
-      const passwordHash = newPassword.trim()
-        ? hashPassword(newPassword.trim())
+      const trimmedNewPassword = newPassword.trim();
+      const passwordHash = trimmedNewPassword
+        ? hashPassword(trimmedNewPassword)
         : existing!.passwordHash;
-      const tempPassword = newPassword.trim()
-        ? showTempCredentials
-          ? newPassword.trim()
-          : undefined
-        : existing?.tempPassword;
+
+      if (trimmedNewPassword) {
+        sealPasswordInMemory(targetId, trimmedNewPassword);
+      }
+
+      const sanitizedFeatures =
+        allowedFeaturesInput !== undefined
+          ? sanitizeAllowedFeatures(allowedFeaturesInput, role)
+          : existing?.allowedFeatures
+            ? sanitizeAllowedFeatures(existing.allowedFeatures, role)
+            : undefined;
 
       const updatedRecord: StoredUserRecord = {
         id: targetId,
@@ -714,13 +1021,14 @@ async function startServer() {
         jabatan: jabatan || (role === 'pimpinan' ? 'Pimpinan Pondok' : 'Pembina ARTIC'),
         ...(pembinaId ? { pembinaId } : {}),
         aktif,
+        ...(sanitizedFeatures ? { allowedFeatures: sanitizedFeatures } : {}),
         passwordHash,
-        ...(tempPassword ? { tempPassword } : {}),
         updatedAt: new Date().toISOString().slice(0, 10),
       };
 
       userDirectory.set(targetId, updatedRecord);
-      res.json({ user: toPublicUserSummary(updatedRecord, showTempCredentials) });
+      persistServerRuntimeState();
+      res.json({ user: toPublicUserSummary(updatedRecord) });
     }
   );
 
@@ -739,6 +1047,8 @@ async function startServer() {
         return;
       }
       userDirectory.delete(targetId);
+      sealedPasswordStore.delete(targetId);
+      persistServerRuntimeState();
       res.json({ ok: true });
     }
   );
@@ -747,7 +1057,6 @@ async function startServer() {
   app.get('/api/workspace', authenticateRequest, (_req, res) => {
     res.json({
       database: workspaceState,
-      showTempCredentials,
     });
   });
 
@@ -759,14 +1068,9 @@ async function startServer() {
     '/api/workspace/settings',
     authenticateRequest,
     requireRole(['superadmin', 'pimpinan', 'direktur']),
+    requireFeature('settings'),
     (req: AuthedRequest, res) => {
       const incoming = req.body as Partial<InstitutionSettings>;
-      const nextShowTemp =
-        req.staffCaller?.role === 'superadmin' && typeof incoming.showTempCredentials === 'boolean'
-          ? incoming.showTempCredentials
-          : workspaceState.settings.showTempCredentials !== false;
-
-      showTempCredentials = nextShowTemp;
       workspaceState.settings = {
         ...workspaceState.settings,
         namaPesantren: String(incoming.namaPesantren || workspaceState.settings.namaPesantren).slice(0, 200),
@@ -779,15 +1083,9 @@ async function startServer() {
         tahunAjaranAktif: String(
           incoming.tahunAjaranAktif || workspaceState.settings.tahunAjaranAktif
         ).slice(0, 32),
-        templateWaMingguan: String(
-          incoming.templateWaMingguan ?? workspaceState.settings.templateWaMingguan
-        ).slice(0, 1000),
-        templateWaRapor: String(
-          incoming.templateWaRapor ?? workspaceState.settings.templateWaRapor
-        ).slice(0, 1000),
-        showTempCredentials: nextShowTemp,
         updatedAt: new Date().toISOString().slice(0, 10),
       };
+      persistServerRuntimeState();
       res.json({ settings: workspaceState.settings });
     }
   );
@@ -802,22 +1100,28 @@ async function startServer() {
     | 'perkembangan'
     | 'events'
     | 'prestasi'
-    | 'penilaian'
-    | 'riwayatWa';
+    | 'sertifikat'
+    | 'laporanKegiatan'
+    | 'penilaian';
 
-  const ALLOWED_COLLECTIONS = new Set<ArrayCollectionKey>([
-    'pembina',
-    'programs',
-    'santri',
-    'inovasi',
-    'jadwal',
-    'kehadiran',
-    'perkembangan',
-    'events',
-    'prestasi',
-    'penilaian',
-    'riwayatWa',
-  ]);
+  const COLLECTION_FEATURE_MAP: Record<ArrayCollectionKey, FeatureKey | 'programs'> = {
+    pembina: 'pembina',
+    programs: 'programs',
+    santri: 'santri',
+    inovasi: 'inovasi',
+    jadwal: 'jadwal',
+    kehadiran: 'kehadiran',
+    perkembangan: 'perkembangan',
+    events: 'events',
+    prestasi: 'prestasi',
+    sertifikat: 'sertifikat',
+    laporanKegiatan: 'laporanKegiatan',
+    penilaian: 'penilaian',
+  };
+
+  const ALLOWED_COLLECTIONS = new Set<ArrayCollectionKey>(
+    Object.keys(COLLECTION_FEATURE_MAP) as ArrayCollectionKey[]
+  );
 
   app.post('/api/workspace/collection/:name', authenticateRequest, (req: AuthedRequest, res) => {
     const colName = String(req.params.name || '') as ArrayCollectionKey;
@@ -825,6 +1129,12 @@ async function startServer() {
       res.status(400).json({ error: 'Koleksi tidak valid.' });
       return;
     }
+    const requiredFeature = COLLECTION_FEATURE_MAP[colName];
+    if (!hasFeatureAccess(req.staffCaller, requiredFeature)) {
+      res.status(403).json({ error: 'Fitur ini tidak diaktifkan untuk akun Anda.' });
+      return;
+    }
+
     const role = req.staffCaller?.role || 'pembina';
     const isLeadership = role === 'superadmin' || role === 'pimpinan' || role === 'direktur';
     if (colName === 'pembina' && !isLeadership) {
@@ -832,10 +1142,100 @@ async function startServer() {
       return;
     }
 
-    const item = req.body as { id?: string; status?: string };
+    const item = req.body as Record<string, unknown> & { id?: string; status?: string };
     if (!item || typeof item !== 'object' || typeof item.id !== 'string' || !item.id.trim()) {
       res.status(400).json({ error: 'Data item tidak valid.' });
       return;
+    }
+
+    if (colName === 'santri') {
+      item.nik = typeof item.nik === 'string' ? item.nik.trim().slice(0, 32) : '';
+    }
+    if (colName === 'kehadiran') {
+      const validStatuses = ['Hadir', 'Izin', 'Sakit', 'Alpha'];
+      item.records = Array.isArray(item.records)
+        ? item.records
+            .filter((r): r is Record<string, unknown> => Boolean(r && typeof r === 'object'))
+            .slice(0, 200)
+            .map((r) => {
+              const note =
+                typeof r.keterangan === 'string' ? r.keterangan.trim().slice(0, 200) : '';
+              return note
+                ? {
+                    santriId: String(r.santriId || '').trim().slice(0, 128),
+                    status: validStatuses.includes(String(r.status)) ? String(r.status) : 'Hadir',
+                    keterangan: note,
+                  }
+                : {
+                    santriId: String(r.santriId || '').trim().slice(0, 128),
+                    status: validStatuses.includes(String(r.status)) ? String(r.status) : 'Hadir',
+                  };
+            })
+            .filter((r) => r.santriId)
+        : [];
+      item.mediaDokumentasi = sanitizeMediaAttachments(item.mediaDokumentasi);
+    }
+    if (colName === 'events') {
+      item.mediaDokumentasi = sanitizeMediaAttachments(item.mediaDokumentasi);
+    }
+    if (colName === 'prestasi') {
+      item.fotoJuaraUrl = sanitizeMediaUrl(item.fotoJuaraUrl);
+      item.mediaDokumentasi = sanitizeMediaAttachments(item.mediaDokumentasi);
+    }
+    if (colName === 'sertifikat') {
+      item.fotoJuaraUrl = sanitizeMediaUrl(item.fotoJuaraUrl);
+      item.mediaLampiran = sanitizeMediaAttachments(item.mediaLampiran);
+    }
+    if (colName === 'laporanKegiatan') {
+      const validKategori = ['Pembinaan', 'Perlombaan', 'Kegiatan Lainnya'];
+      const validStatus = ['Draft', 'Diajukan', 'Disetujui'];
+      item.judul = typeof item.judul === 'string' ? item.judul.trim().slice(0, 240) : '';
+      if (!item.judul) {
+        res.status(400).json({ error: 'Judul laporan kegiatan wajib diisi.' });
+        return;
+      }
+      item.kategori = validKategori.includes(String(item.kategori))
+        ? String(item.kategori)
+        : 'Pembinaan';
+      item.tanggalMulai =
+        typeof item.tanggalMulai === 'string' && item.tanggalMulai.trim()
+          ? item.tanggalMulai.trim().slice(0, 32)
+          : new Date().toISOString().slice(0, 10);
+      if (typeof item.tanggalSelesai === 'string') {
+        item.tanggalSelesai = item.tanggalSelesai.trim().slice(0, 32);
+      }
+      item.lokasi = typeof item.lokasi === 'string' ? item.lokasi.trim().slice(0, 240) : '';
+      if (typeof item.programId === 'string') item.programId = item.programId.trim().slice(0, 128);
+      if (typeof item.eventId === 'string') item.eventId = item.eventId.trim().slice(0, 128);
+      item.penanggungJawab =
+        typeof item.penanggungJawab === 'string' && item.penanggungJawab.trim()
+          ? item.penanggungJawab.trim().slice(0, 160)
+          : req.staffCaller?.nama || 'Pembina ARTIC';
+      if (typeof item.pembinaId === 'string') item.pembinaId = item.pembinaId.trim().slice(0, 128);
+      if (item.jumlahPeserta !== undefined) {
+        const n = Number(item.jumlahPeserta);
+        item.jumlahPeserta = Number.isFinite(n) ? Math.max(0, Math.min(5000, Math.round(n))) : 0;
+      }
+      item.ringkasanKegiatan =
+        typeof item.ringkasanKegiatan === 'string'
+          ? item.ringkasanKegiatan.trim().slice(0, 2500)
+          : '';
+      if (typeof item.hasilCapaian === 'string') {
+        item.hasilCapaian = item.hasilCapaian.trim().slice(0, 1500);
+      }
+      if (typeof item.kendalaTindakLanjut === 'string') {
+        item.kendalaTindakLanjut = item.kendalaTindakLanjut.trim().slice(0, 1500);
+      }
+      const nextStatus = validStatus.includes(String(item.status)) ? String(item.status) : 'Draft';
+      if (!isLeadership && nextStatus === 'Disetujui') {
+        res.status(403).json({
+          error: 'Hanya Pimpinan Pondok, Direktur ARTIC, atau Superadmin yang dapat menyetujui laporan.',
+        });
+        return;
+      }
+      item.status = nextStatus;
+      item.mediaLampiran = sanitizeMediaAttachments(item.mediaLampiran);
+      item.updatedAt = new Date().toISOString().slice(0, 10);
     }
 
     const list = workspaceState[colName] as Array<{ id: string; status?: string }>;
@@ -844,12 +1244,19 @@ async function startServer() {
       res.status(403).json({ error: 'Agenda berstatus Selesai hanya dapat diubah oleh Superadmin.' });
       return;
     }
+    if (colName === 'laporanKegiatan' && idx !== -1 && list[idx].status === 'Disetujui' && !isLeadership) {
+      res.status(403).json({
+        error: 'Laporan yang telah Disetujui hanya dapat diubah oleh Pimpinan, Direktur ARTIC, atau Superadmin.',
+      });
+      return;
+    }
 
     if (idx === -1) {
       list.unshift(item as { id: string });
     } else {
       list[idx] = item as { id: string };
     }
+    persistServerRuntimeState();
     res.json({ item });
   });
 
@@ -864,6 +1271,11 @@ async function startServer() {
         res.status(400).json({ error: 'Koleksi tidak valid.' });
         return;
       }
+      const requiredFeature = COLLECTION_FEATURE_MAP[colName];
+      if (!hasFeatureAccess(req.staffCaller, requiredFeature)) {
+        res.status(403).json({ error: 'Fitur ini tidak diaktifkan untuk akun Anda.' });
+        return;
+      }
       if (colName === 'pembina' && req.staffCaller?.role !== 'superadmin') {
         res.status(403).json({ error: 'Hanya Superadmin yang dapat menghapus data pembina.' });
         return;
@@ -871,6 +1283,7 @@ async function startServer() {
       const list = workspaceState[colName] as Array<{ id: string }>;
       const next = list.filter((x) => x.id !== targetId);
       (workspaceState[colName] as Array<{ id: string }>) = next;
+      persistServerRuntimeState();
       res.json({ ok: true });
     }
   );
@@ -879,6 +1292,7 @@ async function startServer() {
     '/api/workspace/sync',
     authenticateRequest,
     requireRole(['superadmin', 'pimpinan', 'direktur']),
+    requireFeature('settings'),
     (req, res) => {
       const incoming = req.body as Partial<ArticDatabase>;
       if (!incoming || !Array.isArray(incoming.santri) || !Array.isArray(incoming.programs)) {
@@ -889,7 +1303,6 @@ async function startServer() {
         workspaceState.settings = {
           ...workspaceState.settings,
           ...incoming.settings,
-          showTempCredentials,
         };
       }
       if (Array.isArray(incoming.pembina)) workspaceState.pembina = incoming.pembina;
@@ -901,11 +1314,24 @@ async function startServer() {
       if (Array.isArray(incoming.perkembangan)) workspaceState.perkembangan = incoming.perkembangan;
       if (Array.isArray(incoming.events)) workspaceState.events = incoming.events;
       if (Array.isArray(incoming.prestasi)) workspaceState.prestasi = incoming.prestasi;
+      if (Array.isArray(incoming.sertifikat)) workspaceState.sertifikat = incoming.sertifikat;
+      if (Array.isArray(incoming.laporanKegiatan)) {
+        workspaceState.laporanKegiatan = incoming.laporanKegiatan;
+      }
       if (Array.isArray(incoming.penilaian)) workspaceState.penilaian = incoming.penilaian;
-      if (Array.isArray(incoming.riwayatWa)) workspaceState.riwayatWa = incoming.riwayatWa;
+      persistServerRuntimeState();
       res.json({ database: workspaceState });
     }
   );
+
+  // Block HTTP access to hidden dotfiles (e.g. .artic-runtime-state.json, .env)
+  app.use((req, res, next) => {
+    if (/\/\.[^/]+/.test(req.path)) {
+      res.status(404).end();
+      return;
+    }
+    next();
+  });
 
   // Block unauthenticated HTTP reads of JSON snapshot data in public/assets/aistudio
   app.get(/^\/assets\/aistudio\/.*\.json$/i, authenticateRequest, (_req, _res, next) => {

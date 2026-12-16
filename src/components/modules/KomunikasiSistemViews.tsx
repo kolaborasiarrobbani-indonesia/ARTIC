@@ -4,327 +4,34 @@ import {
   CloudUpload,
   Copy,
   Download,
-  ExternalLink,
   Eye,
   EyeOff,
-  KeyRound,
-  MessageSquare,
   Plus,
   RotateCcw,
   Save,
   Shield,
+  SlidersHorizontal,
   Trash2,
   Upload,
   UserCheck,
 } from 'lucide-react';
-import type {
-  ArticDatabase,
-  InstitutionSettings,
-  RiwayatWa,
-  StaffInvite,
-  StaffUser,
-  UserLoginAccount,
-  UserRole,
+import {
+  APP_FEATURE_CATALOG,
+  getDefaultFeaturesForRole,
+  resolveAllowedFeatures,
+  type ArticDatabase,
+  type FeatureKey,
+  type InstitutionSettings,
+  type StaffInvite,
+  type StaffUser,
+  type UserLoginAccount,
+  type UserRole,
 } from '../../types/artic';
 import { normalizeArticDatabase } from '../../lib/defaultData';
 import { normalizeInviteId } from '../../lib/articService';
-import { buildWhatsappMessage, normalizeWaPhone } from '../../lib/raporGenerator';
 import { ConfirmModal, EmptyState, Modal, StatusTag } from '../ui/SharedUI';
 
-// ==================== 1. LAPORAN WHATSAPP WALI SANTRI ====================
-export function WhatsappView({
-  data,
-  onSaveRiwayatWa,
-}: {
-  data: ArticDatabase;
-  onSaveRiwayatWa: (item: RiwayatWa) => Promise<void>;
-}) {
-  const [selectedSantriId, setSelectedSantriId] = useState(data.santri[0]?.id || '');
-  const [periode, setPeriode] = useState<'Mingguan' | 'Rapor Semester'>('Mingguan');
-  const [customSummary, setCustomSummary] = useState('');
-  const [copied, setCopied] = useState(false);
-  const [busy, setBusy] = useState(false);
-
-  const selectedSantri = useMemo(
-    () => data.santri.find((s) => s.id === selectedSantriId) || data.santri[0],
-    [data.santri, selectedSantriId]
-  );
-
-  const autoBodySummary = useMemo(() => {
-    if (!selectedSantri) return '';
-    const programNames = selectedSantri.programIds
-      .map((pid) => data.programs.find((p) => p.id === pid)?.nama || pid)
-      .join(', ');
-    const latestCoaching = data.perkembangan
-      .filter((p) => p.santriId === selectedSantri.id)
-      .sort((a, b) => b.tanggal.localeCompare(a.tanggal))[0];
-    const latestRapor = data.penilaian.filter((n) => n.santriId === selectedSantri.id);
-    const lines: string[] = [];
-    lines.push(`• Program diikuti: ${programNames || 'Belum dipetakan'}`);
-    if (periode === 'Rapor Semester' && latestRapor.length > 0) {
-      for (const r of latestRapor) {
-        const prgName = data.programs.find((p) => p.id === r.programId)?.nama || r.programId;
-        lines.push(`• ${prgName}: Nilai ${r.nilaiAkhir} (${r.predikat}) — ${r.deskripsiFinal}`);
-      }
-    } else if (latestCoaching) {
-      lines.push(
-        `• Observasi terbaru (${latestCoaching.tanggal}): ${latestCoaching.levelCapaian} — ${latestCoaching.catatan}`
-      );
-    } else {
-      lines.push(`• Keaktifan: Ananda aktif mengikuti kegiatan pembinaan ARTIC secara tertib.`);
-    }
-    return lines.join('\n');
-  }, [selectedSantri, data.programs, data.perkembangan, data.penilaian, periode]);
-
-  const previewText = useMemo(() => {
-    if (!selectedSantri) return '';
-    return buildWhatsappMessage({
-      santri: selectedSantri,
-      periode,
-      templateHeader:
-        periode === 'Mingguan'
-          ? data.settings.templateWaMingguan
-          : data.settings.templateWaRapor,
-      bodySummary: customSummary.trim() || autoBodySummary,
-      pesantrenName: data.settings.namaPesantren,
-      semester: data.settings.semesterAktif,
-      tahunAjaran: data.settings.tahunAjaranAktif,
-    });
-  }, [selectedSantri, periode, customSummary, autoBodySummary, data.settings]);
-
-  const waDigits = selectedSantri ? normalizeWaPhone(selectedSantri.noWaWali) : '';
-  const waHref = waDigits
-    ? `https://wa.me/${waDigits}?text=${encodeURIComponent(previewText)}`
-    : '';
-
-  const handleCopy = async () => {
-    await navigator.clipboard.writeText(previewText);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
-
-  const handleLogSend = async () => {
-    if (!selectedSantri) return;
-    setBusy(true);
-    try {
-      await onSaveRiwayatWa({
-        id: `wa-${Date.now().toString(36)}`,
-        tanggalKirim: new Date().toISOString().slice(0, 10),
-        santriId: selectedSantri.id,
-        namaWali: selectedSantri.namaWali || `Wali ${selectedSantri.nama}`,
-        noWaWali: selectedSantri.noWaWali || '-',
-        periodeLaporan: `${periode} ${data.settings.semesterAktif} ${data.settings.tahunAjaranAktif}`,
-        ringkasanPesan: previewText.slice(0, 1400),
-        statusKirim: waDigits ? 'Terkirim via WhatsApp' : 'Disalin / Dicatat Manual',
-      });
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-xl font-bold text-slate-900">Laporan WhatsApp Wali Santri</h1>
-        <p className="text-xs text-slate-500 mt-0.5">
-          Susun ringkasan perkembangan mingguan atau rapor semester otomatis dan catat riwayat komunikasi.
-        </p>
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Builder */}
-        <div className="lg:col-span-5 bg-white border border-slate-200 rounded-xl p-5 space-y-4">
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Pilih Santri</label>
-            <select
-              value={selectedSantriId}
-              onChange={(e) => {
-                setSelectedSantriId(e.target.value);
-                setCustomSummary('');
-              }}
-              className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white"
-            >
-              {data.santri.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.nama} ({s.kelas})
-                </option>
-              ))}
-            </select>
-          </div>
-
-          {selectedSantri && (
-            <div className="p-3 bg-slate-50 border border-slate-200 rounded-lg text-xs space-y-1">
-              <div>
-                <span className="text-slate-500">Wali Santri:</span>{' '}
-                <span className="font-semibold text-slate-900">
-                  {selectedSantri.namaWali || '-'}
-                </span>
-              </div>
-              <div>
-                <span className="text-slate-500">Nomor WhatsApp:</span>{' '}
-                <span className="font-mono font-semibold text-emerald-800">
-                  {selectedSantri.noWaWali || 'Belum terisi'}
-                </span>
-              </div>
-            </div>
-          )}
-
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
-              Periode Laporan
-            </label>
-            <div className="grid grid-cols-2 gap-2">
-              {(['Mingguan', 'Rapor Semester'] as const).map((p) => (
-                <button
-                  key={p}
-                  type="button"
-                  onClick={() => setPeriode(p)}
-                  className={`py-2 px-3 text-xs font-semibold rounded-lg border transition-colors ${
-                    periode === p
-                      ? 'bg-emerald-800 text-white border-emerald-800'
-                      : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
-                  }`}
-                >
-                  {p}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
-              Tambahan / Penyesuaian Ringkasan (opsional)
-            </label>
-            <textarea
-              rows={4}
-              value={customSummary}
-              onChange={(e) => setCustomSummary(e.target.value)}
-              placeholder={autoBodySummary}
-              className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg"
-            />
-          </div>
-        </div>
-
-        {/* Preview & Actions */}
-        <div className="lg:col-span-7 bg-white border border-slate-200 rounded-xl p-5 flex flex-col justify-between gap-4">
-          <div className="space-y-3">
-            <div className="flex items-center justify-between">
-              <h3 className="text-sm font-semibold text-slate-900">Pratinjau Pesan WhatsApp</h3>
-              <button
-                type="button"
-                onClick={handleCopy}
-                className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg"
-              >
-                {copied ? (
-                  <>
-                    <Check className="w-3.5 h-3.5 text-emerald-700" />
-                    Tersalin
-                  </>
-                ) : (
-                  <>
-                    <Copy className="w-3.5 h-3.5" />
-                    Salin Teks
-                  </>
-                )}
-              </button>
-            </div>
-            <pre className="whitespace-pre-wrap font-sans text-xs text-slate-800 bg-slate-50 border border-slate-200 rounded-lg p-4 leading-relaxed max-h-80 overflow-y-auto">
-              {previewText}
-            </pre>
-          </div>
-
-          <div className="flex flex-wrap items-center justify-end gap-3 pt-2 border-t border-slate-100">
-            <button
-              type="button"
-              onClick={handleLogSend}
-              disabled={busy || !selectedSantri}
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-lg disabled:opacity-60"
-            >
-              <Save className="w-3.5 h-3.5" />
-              {busy ? 'Mencatat...' : 'Catat ke Riwayat Pengiriman'}
-            </button>
-
-            {waHref ? (
-              <a
-                href={waHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => {
-                  void handleLogSend();
-                }}
-                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-emerald-800 hover:bg-emerald-900 rounded-lg transition-colors"
-              >
-                <MessageSquare className="w-3.5 h-3.5" />
-                Kirim via WhatsApp
-                <ExternalLink className="w-3 h-3" />
-              </a>
-            ) : (
-              <span className="text-xs text-amber-700 font-medium">
-                Nomor WA wali belum tersedia pada data santri.
-              </span>
-            )}
-          </div>
-        </div>
-      </div>
-
-      {/* History */}
-      <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
-        <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
-          <h3 className="text-sm font-semibold text-slate-900">Riwayat Pengiriman Laporan</h3>
-          <span className="text-xs font-mono text-slate-500 tabular-nums">
-            {data.riwayatWa.length} catatan
-          </span>
-        </div>
-        {data.riwayatWa.length === 0 ? (
-          <div className="p-8 text-center text-xs text-slate-500">
-            Belum ada riwayat pengiriman laporan WhatsApp tercatat.
-          </div>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-600">
-                  <th className="py-3 px-4">Tanggal</th>
-                  <th className="py-3 px-4">Santri &amp; Wali</th>
-                  <th className="py-3 px-4">Periode</th>
-                  <th className="py-3 px-4">Status</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100 text-xs">
-                {[...data.riwayatWa]
-                  .sort((a, b) => b.tanggalKirim.localeCompare(a.tanggalKirim))
-                  .map((w) => {
-                    const s = data.santri.find((x) => x.id === w.santriId);
-                    return (
-                      <tr key={w.id}>
-                        <td className="py-3 px-4 font-mono text-slate-500 whitespace-nowrap">
-                          {w.tanggalKirim}
-                        </td>
-                        <td className="py-3 px-4">
-                          <span className="font-medium text-slate-900">
-                            {s?.nama || w.santriId}
-                          </span>
-                          <span className="text-slate-500 ml-2">
-                            · Wali: {w.namaWali} ({w.noWaWali})
-                          </span>
-                        </td>
-                        <td className="py-3 px-4 text-slate-700">{w.periodeLaporan}</td>
-                        <td className="py-3 px-4">
-                          <StatusTag label={w.statusKirim} tone="emerald" />
-                        </td>
-                      </tr>
-                    );
-                  })}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
-    </div>
-  );
-}
-
-// ==================== 2. AKUN & AKSES RBAC VIEW ====================
+// ==================== 1. AKUN & AKSES RBAC VIEW ====================
 function getRoleBadgeMeta(role: UserRole): {
   label: string;
   tone: 'emerald' | 'amber' | 'rose' | 'sky' | 'neutral';
@@ -341,32 +48,143 @@ function getRoleBadgeMeta(role: UserRole): {
   }
 }
 
+function formatFeatureSummary(role: UserRole, allowedFeatures?: FeatureKey[]): {
+  label: string;
+  title: string;
+  isAll: boolean;
+} {
+  const resolved = resolveAllowedFeatures({ role, allowedFeatures });
+  const total = APP_FEATURE_CATALOG.length;
+  const labelMap = new Map(APP_FEATURE_CATALOG.map((f) => [f.key, f.label]));
+  const title = resolved.map((k) => labelMap.get(k) || k).join(', ');
+  const isAll = resolved.length >= total;
+  return {
+    label: isAll ? `Semua (${total})` : `${resolved.length}/${total} Fitur`,
+    title,
+    isAll,
+  };
+}
+
+function FeatureSelectorPanel({
+  role,
+  selected,
+  onChange,
+}: {
+  role: UserRole;
+  selected: FeatureKey[];
+  onChange: (next: FeatureKey[]) => void;
+}) {
+  const groups = useMemo(() => {
+    const map = new Map<string, typeof APP_FEATURE_CATALOG>();
+    for (const feat of APP_FEATURE_CATALOG) {
+      const list = map.get(feat.group) || [];
+      list.push(feat);
+      map.set(feat.group, list);
+    }
+    return Array.from(map.entries());
+  }, []);
+
+  const isLocked = (key: FeatureKey) =>
+    role === 'superadmin' && (key === 'dashboard' || key === 'accounts');
+
+  const toggleFeature = (key: FeatureKey) => {
+    if (isLocked(key)) return;
+    const exists = selected.includes(key);
+    const next = exists ? selected.filter((k) => k !== key) : [...selected, key];
+    onChange(resolveAllowedFeatures({ role, allowedFeatures: next }));
+  };
+
+  return (
+    <div className="border border-slate-200/75 rounded-xl p-3.5 bg-slate-50/70 space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <p className="text-xs font-semibold text-slate-800">
+            Pengaturan Fitur yang Bisa Digunakan ({selected.length}/{APP_FEATURE_CATALOG.length})
+          </p>
+          <p className="text-[11px] text-slate-500">
+            Centang menu/fitur yang diizinkan untuk akun ini.
+          </p>
+        </div>
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => onChange(APP_FEATURE_CATALOG.map((f) => f.key))}
+            className="px-2.5 py-1 text-[11px] font-medium text-slate-700 bg-white border border-slate-300/75 hover:bg-slate-100 rounded-md"
+          >
+            Pilih Semua
+          </button>
+          <button
+            type="button"
+            onClick={() => onChange(getDefaultFeaturesForRole(role))}
+            className="px-2.5 py-1 text-[11px] font-medium text-[#0b2f63] bg-white border border-slate-300/75 hover:bg-sky-50 rounded-md"
+          >
+            Standar Peran
+          </button>
+        </div>
+      </div>
+
+      <div className="max-h-60 overflow-y-auto pr-1 space-y-3">
+        {groups.map(([groupName, items]) => (
+          <div key={groupName} className="space-y-1.5">
+            <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+              {groupName}
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+              {items.map((feat) => {
+                const checked = selected.includes(feat.key);
+                const locked = isLocked(feat.key);
+                return (
+                  <label
+                    key={feat.key}
+                    title={feat.description}
+                    className={`flex items-center gap-2 px-2.5 py-1.5 rounded-lg border text-xs transition-colors ${
+                      checked
+                        ? 'bg-white border-emerald-600/40 text-slate-900'
+                        : 'bg-white/60 border-slate-200/75 text-slate-500'
+                    } ${locked ? 'opacity-80 cursor-not-allowed' : 'cursor-pointer hover:border-slate-300/75'}`}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={checked}
+                      disabled={locked}
+                      onChange={() => toggleFeature(feat.key)}
+                      className="rounded border-slate-300/75 text-emerald-700 shrink-0"
+                    />
+                    <span className="truncate font-medium">{feat.label}</span>
+                  </label>
+                );
+              })}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export function AccountsView({
   staffUser,
   staffUsers,
   staffInvites,
   userLoginAccounts,
-  showTempCredentials,
   data,
   onSaveInvite,
   onDeleteInvite,
   onUpdateStaffUser,
   onSyncOfficialInvites,
-  onToggleTempCredentials,
   onSaveUserLoginAccount,
+  onRevealUserPassword,
   onDeleteUserLoginAccount,
 }: {
   staffUser: StaffUser;
   staffUsers: StaffUser[];
   staffInvites: StaffInvite[];
   userLoginAccounts: UserLoginAccount[];
-  showTempCredentials: boolean;
   data: ArticDatabase;
   onSaveInvite: (invite: Omit<StaffInvite, 'id'>) => Promise<void>;
   onDeleteInvite: (id: string) => Promise<void>;
   onUpdateStaffUser: (user: StaffUser) => Promise<void>;
   onSyncOfficialInvites?: () => Promise<void>;
-  onToggleTempCredentials: (visible: boolean) => Promise<void>;
   onSaveUserLoginAccount: (payload: {
     id?: string;
     username: string;
@@ -375,8 +193,12 @@ export function AccountsView({
     jabatan: string;
     pembinaId?: string;
     aktif: boolean;
+    allowedFeatures?: FeatureKey[];
     password?: string;
   }) => Promise<void>;
+  onRevealUserPassword: (
+    id: string
+  ) => Promise<{ available: boolean; password: string | null }>;
   onDeleteUserLoginAccount: (id: string) => Promise<void>;
 }) {
   const [editingInvite, setEditingInvite] = useState<Omit<StaffInvite, 'id'> | null>(null);
@@ -391,10 +213,22 @@ export function AccountsView({
     jabatan: string;
     pembinaId?: string;
     aktif: boolean;
+    allowedFeatures: FeatureKey[];
+    canRevealPassword?: boolean;
     password: string;
   } | null>(null);
+  const [showModalPassword, setShowModalPassword] = useState(false);
   const [deleteLoginTarget, setDeleteLoginTarget] = useState<UserLoginAccount | null>(null);
-  const [togglingVisibility, setTogglingVisibility] = useState(false);
+
+  const [editingStaffFeatures, setEditingStaffFeatures] = useState<{
+    user: StaffUser;
+    allowedFeatures: FeatureKey[];
+  } | null>(null);
+
+  const [revealedPasswords, setRevealedPasswords] = useState<Record<string, string>>({});
+  const [unavailablePasswordIds, setUnavailablePasswordIds] = useState<Record<string, boolean>>({});
+  const [revealingId, setRevealingId] = useState<string | null>(null);
+  const [copiedPasswordId, setCopiedPasswordId] = useState<string | null>(null);
 
   const [busy, setBusy] = useState(false);
   const [syncingOfficial, setSyncingOfficial] = useState(false);
@@ -410,10 +244,12 @@ export function AccountsView({
       jabatan: 'Pembina Ekstrakurikuler',
       pembinaId: '',
       aktif: true,
+      allowedFeatures: getDefaultFeaturesForRole('pembina'),
     });
   };
 
   const openCreateLoginUser = () => {
+    setShowModalPassword(false);
     setEditingLoginUser({
       username: '',
       nama: '',
@@ -421,8 +257,43 @@ export function AccountsView({
       jabatan: 'Pembina Ekstrakurikuler',
       pembinaId: '',
       aktif: true,
+      allowedFeatures: getDefaultFeaturesForRole('pembina'),
       password: '',
     });
+  };
+
+  const handleToggleRevealPassword = async (accountId: string) => {
+    if (revealedPasswords[accountId] !== undefined) {
+      setRevealedPasswords((prev) => {
+        const next = { ...prev };
+        delete next[accountId];
+        return next;
+      });
+      return;
+    }
+
+    setRevealingId(accountId);
+    try {
+      const res = await onRevealUserPassword(accountId);
+      if (res.available && res.password !== null) {
+        setRevealedPasswords((prev) => ({ ...prev, [accountId]: res.password! }));
+        setUnavailablePasswordIds((prev) => {
+          const next = { ...prev };
+          delete next[accountId];
+          return next;
+        });
+      } else {
+        setUnavailablePasswordIds((prev) => ({ ...prev, [accountId]: true }));
+      }
+    } finally {
+      setRevealingId(null);
+    }
+  };
+
+  const handleCopyPassword = async (accountId: string, passwordText: string) => {
+    await navigator.clipboard.writeText(passwordText);
+    setCopiedPasswordId(accountId);
+    setTimeout(() => setCopiedPasswordId(null), 1800);
   };
 
   const handleSave = async (e: React.FormEvent) => {
@@ -450,6 +321,7 @@ export function AccountsView({
     }
     setBusy(true);
     try {
+      const typedPassword = editingLoginUser.password.trim();
       await onSaveUserLoginAccount({
         ...(editingLoginUser.id ? { id: editingLoginUser.id } : {}),
         username: editingLoginUser.username.trim().toLowerCase(),
@@ -458,20 +330,38 @@ export function AccountsView({
         jabatan: editingLoginUser.jabatan.trim(),
         pembinaId: editingLoginUser.pembinaId || undefined,
         aktif: editingLoginUser.aktif,
-        ...(editingLoginUser.password.trim() ? { password: editingLoginUser.password.trim() } : {}),
+        allowedFeatures: editingLoginUser.allowedFeatures,
+        ...(typedPassword ? { password: typedPassword } : {}),
       });
+      if (editingLoginUser.id && typedPassword) {
+        setRevealedPasswords((prev) => ({
+          ...prev,
+          [editingLoginUser.id!]: typedPassword,
+        }));
+        setUnavailablePasswordIds((prev) => {
+          const next = { ...prev };
+          delete next[editingLoginUser.id!];
+          return next;
+        });
+      }
       setEditingLoginUser(null);
     } finally {
       setBusy(false);
     }
   };
 
-  const handleToggleVisibility = async () => {
-    setTogglingVisibility(true);
+  const handleSaveStaffFeatures = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingStaffFeatures) return;
+    setBusy(true);
     try {
-      await onToggleTempCredentials(!showTempCredentials);
+      await onUpdateStaffUser({
+        ...editingStaffFeatures.user,
+        allowedFeatures: editingStaffFeatures.allowedFeatures,
+      });
+      setEditingStaffFeatures(null);
     } finally {
-      setTogglingVisibility(false);
+      setBusy(false);
     }
   };
 
@@ -491,8 +381,8 @@ export function AccountsView({
         <div>
           <h1 className="text-xl font-bold text-slate-900">Manajemen Akun &amp; Hak Akses</h1>
           <p className="text-xs text-slate-500 mt-0.5">
-            Kelola akun Login User (username &amp; password) dan undangan Google untuk Superadmin,
-            Pimpinan Pondok, Direktur ARTIC, dan Para Pembina.
+            Kelola akun Login User (username, password, &amp; lihat password), undangan Google, serta
+            fitur yang diizinkan untuk setiap pengguna.
           </p>
         </div>
         {isSuperadmin && (
@@ -510,7 +400,7 @@ export function AccountsView({
                 type="button"
                 onClick={handleSyncOfficial}
                 disabled={syncingOfficial}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-lg transition-colors whitespace-nowrap disabled:opacity-60"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-300/75 hover:bg-slate-50 rounded-lg transition-colors whitespace-nowrap disabled:opacity-60"
               >
                 <RotateCcw className={`w-3.5 h-3.5 ${syncingOfficial ? 'animate-spin' : ''}`} />
                 {syncingOfficial ? 'Menyinkronkan...' : 'Sinkronkan Akun Google'}
@@ -528,74 +418,28 @@ export function AccountsView({
         )}
       </div>
 
-      {/* Superadmin Visibility Toggle for Temporary Login Credentials */}
-      <div
-        className={`border rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
-          showTempCredentials
-            ? 'bg-sky-50/70 border-sky-200/70'
-            : 'bg-slate-50 border-slate-200'
-        }`}
-      >
-        <div className="flex items-start gap-3">
-          <KeyRound
-            className={`w-5 h-5 shrink-0 mt-0.5 ${
-              showTempCredentials ? 'text-[#0b2f63]' : 'text-slate-500'
-            }`}
-          />
-          <div className="space-y-1">
-            <div className="flex flex-wrap items-center gap-2">
-              <h3 className="text-sm font-semibold text-slate-900">
-                Tampilan Username &amp; Password Sementara di Halaman Login
-              </h3>
-              <StatusTag
-                label={showTempCredentials ? 'Sedang Ditampilkan' : 'Disembunyikan'}
-                tone={showTempCredentials ? 'amber' : 'emerald'}
-              />
-            </div>
-            <p className="text-xs text-slate-600 leading-relaxed">
-              {showTempCredentials
-                ? 'Saat ini daftar username dan password sementara masih diperlihatkan di halaman utama (Login) agar pimpinan, direktur, dan pembina dapat langsung masuk. Sembunyikan kapan saja setelah semua akun aktif.'
-                : 'Daftar username dan password sementara saat ini disembunyikan dari halaman utama (Login). Pengguna masuk menggunakan username & password masing-masing atau Akun Google.'}
-            </p>
-          </div>
+      <div className="p-3.5 bg-sky-50/70 border border-sky-200/75 rounded-xl text-xs text-slate-700 leading-relaxed flex items-start gap-2.5">
+        <Shield className="w-4 h-4 text-[#0b2f63] shrink-0 mt-0.5" />
+        <div>
+          <span className="font-semibold text-slate-900">Sinkronisasi Multi-Komputer:</span>{' '}
+          Gunakan <span className="font-semibold">Masuk dengan Akun Google</span> (melalui{' '}
+          <span className="font-semibold">Daftar Email Terundang</span>) agar seluruh akun pengurus
+          di komputer yang berbeda otomatis menampilkan dan menyinkronkan data Cloud Firestore
+          yang sama secara real-time. Akun <span className="font-semibold">Login User</span>{' '}
+          (username &amp; password) dikelola pada server aktif.
         </div>
-
-        {isSuperadmin && (
-          <button
-            type="button"
-            disabled={togglingVisibility}
-            onClick={handleToggleVisibility}
-            className={`inline-flex items-center justify-center gap-2 px-4 py-2 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 disabled:opacity-60 ${
-              showTempCredentials
-                ? 'bg-amber-700 hover:bg-amber-800 text-white'
-                : 'bg-[#0b2f63] hover:bg-[#08244d] text-white'
-            }`}
-          >
-            {showTempCredentials ? (
-              <>
-                <EyeOff className="w-3.5 h-3.5" />
-                {togglingVisibility ? 'Menyimpan...' : 'Sembunyikan di Halaman Login'}
-              </>
-            ) : (
-              <>
-                <Eye className="w-3.5 h-3.5" />
-                {togglingVisibility ? 'Menyimpan...' : 'Tampilkan Lagi Sementara'}
-              </>
-            )}
-          </button>
-        )}
       </div>
 
       {/* Login User Accounts (Username & Password) */}
-      <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
-        <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+      <div className="bg-white border border-slate-200/75 rounded-xl overflow-hidden">
+        <div className="px-5 py-4 border-b border-slate-200/75 flex items-center justify-between">
           <div>
             <h3 className="text-sm font-semibold text-slate-900">
               Akun Login User (Username &amp; Password)
             </h3>
             <p className="text-xs text-slate-500">
-              Akun untuk tombol <strong>Login User</strong> di halaman utama bagi Superadmin,
-              Pimpinan Pondok, Direktur ARTIC, dan Para Pembina.
+              Superadmin membuat dan mengatur username, password, peran, serta daftar fitur yang
+              dapat diakses oleh Pimpinan Pondok, Direktur ARTIC, dan Para Pembina.
             </p>
           </div>
           <span className="text-xs font-mono text-slate-500 tabular-nums">
@@ -611,20 +455,23 @@ export function AccountsView({
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-600">
+                <tr className="border-b border-slate-200/75 bg-slate-50 text-xs font-semibold text-slate-600">
                   <th className="py-3 px-4">Nama &amp; Jabatan</th>
                   <th className="py-3 px-4">Username</th>
-                  {isSuperadmin && showTempCredentials && (
-                    <th className="py-3 px-4">Password Sementara</th>
-                  )}
+                  {isSuperadmin && <th className="py-3 px-4">Password</th>}
                   <th className="py-3 px-4">Peran</th>
+                  <th className="py-3 px-4">Fitur Diizinkan</th>
                   <th className="py-3 px-4">Status</th>
                   {isSuperadmin && <th className="py-3 px-4 text-right">Aksi</th>}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 text-sm">
+              <tbody className="divide-y divide-slate-100/75 text-sm">
                 {userLoginAccounts.map((u) => {
                   const badge = getRoleBadgeMeta(u.role);
+                  const featureMeta = formatFeatureSummary(u.role, u.allowedFeatures);
+                  const revealedPw = revealedPasswords[u.id];
+                  const isUnavailable = unavailablePasswordIds[u.id];
+                  const isRevealing = revealingId === u.id;
                   return (
                     <tr key={u.id}>
                       <td className="py-3 px-4">
@@ -634,13 +481,72 @@ export function AccountsView({
                       <td className="py-3 px-4 font-mono text-xs font-semibold text-slate-800">
                         {u.username}
                       </td>
-                      {isSuperadmin && showTempCredentials && (
-                        <td className="py-3 px-4 font-mono text-xs text-[#0b2f63]">
-                          {u.tempPassword || 'Diubah (terenkripsi)'}
+                      {isSuperadmin && (
+                        <td className="py-3 px-4 whitespace-nowrap">
+                          <div className="inline-flex items-center gap-1.5">
+                            {revealedPw !== undefined ? (
+                              <>
+                                <code className="px-2 py-0.5 rounded bg-slate-100 border border-slate-200/75 font-mono text-xs font-semibold text-slate-900">
+                                  {revealedPw}
+                                </code>
+                                <button
+                                  type="button"
+                                  onClick={() => handleCopyPassword(u.id, revealedPw)}
+                                  className="p-1 text-slate-500 hover:text-emerald-800 hover:bg-slate-100 rounded"
+                                  title="Salin password"
+                                >
+                                  {copiedPasswordId === u.id ? (
+                                    <Check className="w-3.5 h-3.5 text-emerald-700" />
+                                  ) : (
+                                    <Copy className="w-3.5 h-3.5" />
+                                  )}
+                                </button>
+                              </>
+                            ) : isUnavailable ? (
+                              <span className="text-[11px] text-amber-700 italic">
+                                Reset sandi untuk melihat
+                              </span>
+                            ) : (
+                              <span className="font-mono text-xs tracking-widest text-slate-400">
+                                ••••••••
+                              </span>
+                            )}
+                            <button
+                              type="button"
+                              disabled={isRevealing}
+                              onClick={() => void handleToggleRevealPassword(u.id)}
+                              className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-medium text-slate-700 bg-white border border-slate-300/75 hover:bg-slate-50 rounded-md transition-colors disabled:opacity-50"
+                              title={revealedPw !== undefined ? 'Sembunyikan password' : 'Lihat password'}
+                            >
+                              {revealedPw !== undefined ? (
+                                <>
+                                  <EyeOff className="w-3 h-3" />
+                                  Tutup
+                                </>
+                              ) : (
+                                <>
+                                  <Eye className="w-3 h-3" />
+                                  {isRevealing ? '...' : 'Lihat'}
+                                </>
+                              )}
+                            </button>
+                          </div>
                         </td>
                       )}
                       <td className="py-3 px-4">
                         <StatusTag label={badge.label} tone={badge.tone} />
+                      </td>
+                      <td className="py-3 px-4" title={featureMeta.title}>
+                        <span
+                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold border ${
+                            featureMeta.isAll
+                              ? 'bg-emerald-50 text-emerald-800 border-emerald-200/75'
+                              : 'bg-sky-50 text-[#0b2f63] border-sky-200/75'
+                          }`}
+                        >
+                          <SlidersHorizontal className="w-3 h-3" />
+                          {featureMeta.label}
+                        </span>
                       </td>
                       <td className="py-3 px-4">
                         <StatusTag
@@ -652,7 +558,8 @@ export function AccountsView({
                         <td className="py-3 px-4 text-right whitespace-nowrap">
                           <button
                             type="button"
-                            onClick={() =>
+                            onClick={() => {
+                              setShowModalPassword(false);
                               setEditingLoginUser({
                                 id: u.id,
                                 username: u.username,
@@ -661,12 +568,17 @@ export function AccountsView({
                                 jabatan: u.jabatan,
                                 pembinaId: u.pembinaId,
                                 aktif: u.aktif,
+                                allowedFeatures: resolveAllowedFeatures({
+                                  role: u.role,
+                                  allowedFeatures: u.allowedFeatures,
+                                }),
+                                canRevealPassword: u.canRevealPassword,
                                 password: '',
-                              })
-                            }
+                              });
+                            }}
                             className="text-xs font-medium text-[#0b2f63] hover:underline mr-3"
                           >
-                            Ubah / Reset Sandi
+                            Ubah / Atur Fitur
                           </button>
                           {u.id !== staffUser.uid && (
                             <button
@@ -689,12 +601,13 @@ export function AccountsView({
       </div>
 
       {/* Invited Emails */}
-      <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
-        <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+      <div className="bg-white border border-slate-200/75 rounded-xl overflow-hidden">
+        <div className="px-5 py-4 border-b border-slate-200/75 flex items-center justify-between">
           <div>
             <h3 className="text-sm font-semibold text-slate-900">Daftar Email Terundang</h3>
             <p className="text-xs text-slate-500">
-              Pengguna dengan email Google di bawah ini otomatis mendapatkan perannya saat login pertama kali.
+              Pengguna dengan email Google di bawah ini otomatis mendapatkan peran dan hak fiturnya
+              saat login pertama kali.
             </p>
           </div>
           <span className="text-xs font-mono text-slate-500 tabular-nums">
@@ -715,17 +628,19 @@ export function AccountsView({
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-600">
+                <tr className="border-b border-slate-200/75 bg-slate-50 text-xs font-semibold text-slate-600">
                   <th className="py-3 px-4">Nama &amp; Jabatan</th>
                   <th className="py-3 px-4">Email Google</th>
                   <th className="py-3 px-4">Peran</th>
+                  <th className="py-3 px-4">Fitur Diizinkan</th>
                   <th className="py-3 px-4">Status</th>
                   {isSuperadmin && <th className="py-3 px-4 text-right">Aksi</th>}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 text-sm">
+              <tbody className="divide-y divide-slate-100/75 text-sm">
                 {staffInvites.map((inv) => {
                   const badge = getRoleBadgeMeta(inv.role);
+                  const featureMeta = formatFeatureSummary(inv.role, inv.allowedFeatures);
                   return (
                     <tr key={inv.id}>
                       <td className="py-3 px-4">
@@ -735,6 +650,18 @@ export function AccountsView({
                       <td className="py-3 px-4 font-mono text-xs text-slate-700">{inv.email}</td>
                       <td className="py-3 px-4">
                         <StatusTag label={badge.label} tone={badge.tone} />
+                      </td>
+                      <td className="py-3 px-4" title={featureMeta.title}>
+                        <span
+                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold border ${
+                            featureMeta.isAll
+                              ? 'bg-emerald-50 text-emerald-800 border-emerald-200/75'
+                              : 'bg-sky-50 text-[#0b2f63] border-sky-200/75'
+                          }`}
+                        >
+                          <SlidersHorizontal className="w-3 h-3" />
+                          {featureMeta.label}
+                        </span>
                       </td>
                       <td className="py-3 px-4">
                         <StatusTag
@@ -755,6 +682,10 @@ export function AccountsView({
                                 jabatan: inv.jabatan,
                                 pembinaId: inv.pembinaId,
                                 aktif: inv.aktif,
+                                allowedFeatures: resolveAllowedFeatures({
+                                  role: inv.role,
+                                  allowedFeatures: inv.allowedFeatures,
+                                }),
                               });
                             }}
                             className="text-xs font-medium text-emerald-800 hover:underline mr-3"
@@ -780,8 +711,8 @@ export function AccountsView({
       </div>
 
       {/* Active Staff Users */}
-      <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
-        <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+      <div className="bg-white border border-slate-200/75 rounded-xl overflow-hidden">
+        <div className="px-5 py-4 border-b border-slate-200/75 flex items-center justify-between">
           <div>
             <h3 className="text-sm font-semibold text-slate-900">Akun Staf Aktif Terverifikasi</h3>
             <p className="text-xs text-slate-500">
@@ -795,17 +726,19 @@ export function AccountsView({
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-600">
+              <tr className="border-b border-slate-200/75 bg-slate-50 text-xs font-semibold text-slate-600">
                 <th className="py-3 px-4">Nama &amp; Jabatan</th>
                 <th className="py-3 px-4">Email</th>
                 <th className="py-3 px-4">Peran</th>
+                <th className="py-3 px-4">Fitur Diizinkan</th>
                 <th className="py-3 px-4">Status</th>
                 {isSuperadmin && <th className="py-3 px-4 text-right">Kontrol</th>}
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 text-sm">
+            <tbody className="divide-y divide-slate-100/75 text-sm">
               {staffUsers.map((u) => {
                 const badge = getRoleBadgeMeta(u.role);
+                const featureMeta = formatFeatureSummary(u.role, u.allowedFeatures);
                 return (
                   <tr key={u.uid}>
                     <td className="py-3 px-4">
@@ -816,6 +749,18 @@ export function AccountsView({
                     <td className="py-3 px-4">
                       <StatusTag label={badge.label} tone={badge.tone} />
                     </td>
+                    <td className="py-3 px-4" title={featureMeta.title}>
+                      <span
+                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold border ${
+                          featureMeta.isAll
+                            ? 'bg-emerald-50 text-emerald-800 border-emerald-200/75'
+                            : 'bg-sky-50 text-[#0b2f63] border-sky-200/75'
+                        }`}
+                      >
+                        <SlidersHorizontal className="w-3 h-3" />
+                        {featureMeta.label}
+                      </span>
+                    </td>
                     <td className="py-3 px-4">
                       <StatusTag
                         label={u.aktif ? 'Aktif' : 'Dinonaktifkan'}
@@ -823,7 +768,22 @@ export function AccountsView({
                       />
                     </td>
                     {isSuperadmin && (
-                      <td className="py-3 px-4 text-right">
+                      <td className="py-3 px-4 text-right whitespace-nowrap">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setEditingStaffFeatures({
+                              user: u,
+                              allowedFeatures: resolveAllowedFeatures({
+                                role: u.role,
+                                allowedFeatures: u.allowedFeatures,
+                              }),
+                            })
+                          }
+                          className="text-xs font-medium text-[#0b2f63] hover:underline mr-3"
+                        >
+                          Atur Fitur
+                        </button>
                         {u.uid !== staffUser.uid && (
                           <button
                             type="button"
@@ -843,6 +803,7 @@ export function AccountsView({
         </div>
       </div>
 
+      {/* Modal Invite Google */}
       <Modal
         open={Boolean(editingInvite)}
         onClose={() => {
@@ -850,7 +811,7 @@ export function AccountsView({
           setEditingOriginalId(null);
         }}
         title={editingOriginalId ? 'Ubah Akun & Email Google' : 'Undang Akun Google Baru'}
-        maxWidth="max-w-lg"
+        maxWidth="max-w-2xl"
       >
         {editingInvite && (
           <form onSubmit={handleSave} className="space-y-4">
@@ -864,7 +825,7 @@ export function AccountsView({
                 value={editingInvite.email}
                 onChange={(e) => setEditingInvite({ ...editingInvite, email: e.target.value })}
                 placeholder="nama@gmail.com"
-                className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-lg"
+                className="w-full px-3 py-2 text-sm font-mono border border-slate-300/75 rounded-lg"
               />
               {editingOriginalId && (
                 <p className="text-[11px] text-slate-500 mt-1">
@@ -881,17 +842,27 @@ export function AccountsView({
                   required
                   value={editingInvite.nama}
                   onChange={(e) => setEditingInvite({ ...editingInvite, nama: e.target.value })}
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
+                  className="w-full px-3 py-2 text-sm border border-slate-300/75 rounded-lg"
                 />
               </div>
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">Peran</label>
                 <select
                   value={editingInvite.role}
-                  onChange={(e) =>
-                    setEditingInvite({ ...editingInvite, role: e.target.value as UserRole })
-                  }
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white"
+                  onChange={(e) => {
+                    const nextRole = e.target.value as UserRole;
+                    setEditingInvite({
+                      ...editingInvite,
+                      role: nextRole,
+                      allowedFeatures: !editingOriginalId
+                        ? getDefaultFeaturesForRole(nextRole)
+                        : resolveAllowedFeatures({
+                            role: nextRole,
+                            allowedFeatures: editingInvite.allowedFeatures,
+                          }),
+                    });
+                  }}
+                  className="w-full px-3 py-2 text-sm border border-slate-300/75 rounded-lg bg-white"
                 >
                   <option value="pembina">Pembina / Pelatih</option>
                   <option value="direktur">Direktur ARTIC</option>
@@ -904,7 +875,7 @@ export function AccountsView({
                 <input
                   value={editingInvite.jabatan}
                   onChange={(e) => setEditingInvite({ ...editingInvite, jabatan: e.target.value })}
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
+                  className="w-full px-3 py-2 text-sm border border-slate-300/75 rounded-lg"
                 />
               </div>
               <div>
@@ -916,7 +887,7 @@ export function AccountsView({
                   onChange={(e) =>
                     setEditingInvite({ ...editingInvite, pembinaId: e.target.value })
                   }
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white"
+                  className="w-full px-3 py-2 text-sm border border-slate-300/75 rounded-lg bg-white"
                 >
                   <option value="">-- Tidak Ditautkan --</option>
                   {data.pembina.map((p) => (
@@ -927,12 +898,22 @@ export function AccountsView({
                 </select>
               </div>
             </div>
+
+            <FeatureSelectorPanel
+              role={editingInvite.role}
+              selected={resolveAllowedFeatures({
+                role: editingInvite.role,
+                allowedFeatures: editingInvite.allowedFeatures,
+              })}
+              onChange={(next) => setEditingInvite({ ...editingInvite, allowedFeatures: next })}
+            />
+
             <label className="inline-flex items-center gap-2 text-xs font-medium text-slate-800 cursor-pointer">
               <input
                 type="checkbox"
                 checked={editingInvite.aktif}
                 onChange={(e) => setEditingInvite({ ...editingInvite, aktif: e.target.checked })}
-                className="rounded border-slate-300 text-emerald-700"
+                className="rounded border-slate-300/75 text-emerald-700"
               />
               Undangan Aktif
             </label>
@@ -943,7 +924,7 @@ export function AccountsView({
                   setEditingInvite(null);
                   setEditingOriginalId(null);
                 }}
-                className="px-4 py-2 text-sm font-medium text-slate-700 border border-slate-300 rounded-lg"
+                className="px-4 py-2 text-sm font-medium text-slate-700 border border-slate-300/75 rounded-lg"
               >
                 Batal
               </button>
@@ -981,8 +962,10 @@ export function AccountsView({
       <Modal
         open={Boolean(editingLoginUser)}
         onClose={() => setEditingLoginUser(null)}
-        title={editingLoginUser?.id ? 'Ubah Akun Login User' : 'Tambah Akun Login User Baru'}
-        maxWidth="max-w-lg"
+        title={
+          editingLoginUser?.id ? 'Ubah Akun & Fitur Login User' : 'Tambah Akun Login User Baru'
+        }
+        maxWidth="max-w-2xl"
       >
         {editingLoginUser && (
           <form onSubmit={handleSaveLoginUser} className="space-y-4">
@@ -999,23 +982,62 @@ export function AccountsView({
                     })
                   }
                   placeholder="contoh: pembina.tahfidz"
-                  className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-lg"
+                  className="w-full px-3 py-2 text-sm font-mono border border-slate-300/75 rounded-lg"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  {editingLoginUser.id ? 'Password Baru (opsional)' : 'Password'}
-                </label>
-                <input
-                  required={!editingLoginUser.id}
-                  type="text"
-                  value={editingLoginUser.password}
-                  onChange={(e) =>
-                    setEditingLoginUser({ ...editingLoginUser, password: e.target.value })
-                  }
-                  placeholder={editingLoginUser.id ? 'Kosongkan jika tetap' : 'Minimal 4 karakter'}
-                  className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-lg"
-                />
+                <div className="flex items-center justify-between mb-1">
+                  <label className="block text-xs font-semibold text-slate-700">
+                    {editingLoginUser.id ? 'Password Baru (opsional)' : 'Password'}
+                  </label>
+                  {editingLoginUser.id && editingLoginUser.canRevealPassword && (
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        const res = await onRevealUserPassword(editingLoginUser.id!);
+                        if (res.available && res.password !== null) {
+                          setRevealedPasswords((prev) => ({
+                            ...prev,
+                            [editingLoginUser.id!]: res.password!,
+                          }));
+                          setShowModalPassword(true);
+                          setEditingLoginUser((prev) =>
+                            prev ? { ...prev, password: res.password! } : prev
+                          );
+                        }
+                      }}
+                      className="text-[11px] font-medium text-[#0b2f63] hover:underline"
+                    >
+                      Tampilkan Sandi Aktif
+                    </button>
+                  )}
+                </div>
+                <div className="relative">
+                  <input
+                    required={!editingLoginUser.id}
+                    type={showModalPassword ? 'text' : 'password'}
+                    value={editingLoginUser.password}
+                    onChange={(e) =>
+                      setEditingLoginUser({ ...editingLoginUser, password: e.target.value })
+                    }
+                    placeholder={editingLoginUser.id ? 'Kosongkan jika tetap' : 'Minimal 4 karakter'}
+                    className="w-full pl-3 pr-10 py-2 text-sm font-mono border border-slate-300/75 rounded-lg"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowModalPassword((v) => !v)}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700"
+                    aria-label={
+                      showModalPassword ? 'Sembunyikan password' : 'Tampilkan password'
+                    }
+                  >
+                    {showModalPassword ? (
+                      <EyeOff className="w-4 h-4" />
+                    ) : (
+                      <Eye className="w-4 h-4" />
+                    )}
+                  </button>
+                </div>
               </div>
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
@@ -1027,20 +1049,27 @@ export function AccountsView({
                   onChange={(e) =>
                     setEditingLoginUser({ ...editingLoginUser, nama: e.target.value })
                   }
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
+                  className="w-full px-3 py-2 text-sm border border-slate-300/75 rounded-lg"
                 />
               </div>
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">Peran</label>
                 <select
                   value={editingLoginUser.role}
-                  onChange={(e) =>
+                  onChange={(e) => {
+                    const nextRole = e.target.value as UserRole;
                     setEditingLoginUser({
                       ...editingLoginUser,
-                      role: e.target.value as UserRole,
-                    })
-                  }
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white"
+                      role: nextRole,
+                      allowedFeatures: !editingLoginUser.id
+                        ? getDefaultFeaturesForRole(nextRole)
+                        : resolveAllowedFeatures({
+                            role: nextRole,
+                            allowedFeatures: editingLoginUser.allowedFeatures,
+                          }),
+                    });
+                  }}
+                  className="w-full px-3 py-2 text-sm border border-slate-300/75 rounded-lg bg-white"
                 >
                   <option value="pembina">Pembina / Pelatih</option>
                   <option value="direktur">Direktur ARTIC</option>
@@ -1055,7 +1084,7 @@ export function AccountsView({
                   onChange={(e) =>
                     setEditingLoginUser({ ...editingLoginUser, jabatan: e.target.value })
                   }
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
+                  className="w-full px-3 py-2 text-sm border border-slate-300/75 rounded-lg"
                 />
               </div>
               <div>
@@ -1067,7 +1096,7 @@ export function AccountsView({
                   onChange={(e) =>
                     setEditingLoginUser({ ...editingLoginUser, pembinaId: e.target.value })
                   }
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white"
+                  className="w-full px-3 py-2 text-sm border border-slate-300/75 rounded-lg bg-white"
                 >
                   <option value="">-- Tidak Ditautkan --</option>
                   {data.pembina.map((p) => (
@@ -1078,6 +1107,15 @@ export function AccountsView({
                 </select>
               </div>
             </div>
+
+            <FeatureSelectorPanel
+              role={editingLoginUser.role}
+              selected={editingLoginUser.allowedFeatures}
+              onChange={(next) =>
+                setEditingLoginUser({ ...editingLoginUser, allowedFeatures: next })
+              }
+            />
+
             <label className="inline-flex items-center gap-2 text-xs font-medium text-slate-800 cursor-pointer">
               <input
                 type="checkbox"
@@ -1085,7 +1123,7 @@ export function AccountsView({
                 onChange={(e) =>
                   setEditingLoginUser({ ...editingLoginUser, aktif: e.target.checked })
                 }
-                className="rounded border-slate-300 text-emerald-700"
+                className="rounded border-slate-300/75 text-emerald-700"
               />
               Akun Aktif
             </label>
@@ -1093,7 +1131,7 @@ export function AccountsView({
               <button
                 type="button"
                 onClick={() => setEditingLoginUser(null)}
-                className="px-4 py-2 text-sm font-medium text-slate-700 border border-slate-300 rounded-lg"
+                className="px-4 py-2 text-sm font-medium text-slate-700 border border-slate-300/75 rounded-lg"
               >
                 Batal
               </button>
@@ -1103,6 +1141,43 @@ export function AccountsView({
                 className="px-4 py-2 text-sm font-semibold text-white bg-[#0b2f63] hover:bg-[#08244d] rounded-lg disabled:opacity-60"
               >
                 {busy ? 'Menyimpan...' : 'Simpan Akun User'}
+              </button>
+            </div>
+          </form>
+        )}
+      </Modal>
+
+      {/* Modal Edit Staff User Features (Google Authenticated) */}
+      <Modal
+        open={Boolean(editingStaffFeatures)}
+        onClose={() => setEditingStaffFeatures(null)}
+        title={`Atur Fitur Akun · ${editingStaffFeatures?.user.nama || ''}`}
+        subtitle={editingStaffFeatures?.user.email}
+        maxWidth="max-w-2xl"
+      >
+        {editingStaffFeatures && (
+          <form onSubmit={handleSaveStaffFeatures} className="space-y-4">
+            <FeatureSelectorPanel
+              role={editingStaffFeatures.user.role}
+              selected={editingStaffFeatures.allowedFeatures}
+              onChange={(next) =>
+                setEditingStaffFeatures({ ...editingStaffFeatures, allowedFeatures: next })
+              }
+            />
+            <div className="flex justify-end gap-3 pt-2">
+              <button
+                type="button"
+                onClick={() => setEditingStaffFeatures(null)}
+                className="px-4 py-2 text-sm font-medium text-slate-700 border border-slate-300/75 rounded-lg"
+              >
+                Batal
+              </button>
+              <button
+                type="submit"
+                disabled={busy}
+                className="px-4 py-2 text-sm font-semibold text-white bg-emerald-800 hover:bg-emerald-900 rounded-lg disabled:opacity-60"
+              >
+                {busy ? 'Menyimpan...' : 'Simpan Hak Fitur'}
               </button>
             </div>
           </form>
@@ -1130,17 +1205,15 @@ export function AccountsView({
   );
 }
 
-// ==================== 3. PENGATURAN & BACKUP JSON VIEW ====================
+// ==================== 2. PENGATURAN & BACKUP JSON VIEW ====================
 export function SettingsBackupView({
   data,
-  role = 'direktur',
   isSyncing,
   onSaveSettings,
   onImportDatabase,
   onRestoreDefaultDataset,
 }: {
   data: ArticDatabase;
-  role?: UserRole;
   isSyncing: boolean;
   onSaveSettings: (settings: InstitutionSettings) => Promise<void>;
   onImportDatabase: (dataset: ArticDatabase) => Promise<void>;
@@ -1197,16 +1270,16 @@ export function SettingsBackupView({
       <div>
         <h1 className="text-xl font-bold text-slate-900">Pengaturan Lembaga &amp; Backup Data</h1>
         <p className="text-xs text-slate-500 mt-0.5">
-          Identitas Pondok Pesantren Arrobbani Wanasaba, semester aktif, template WhatsApp, serta ekspor/impor JSON.
+          Identitas Pondok Pesantren Arrobbani Wanasaba, semester aktif, serta ekspor/impor JSON.
         </p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <form
           onSubmit={handleSaveSettings}
-          className="lg:col-span-7 bg-white border border-slate-200 rounded-xl p-6 space-y-4"
+          className="lg:col-span-7 bg-white border border-slate-200/75 rounded-xl p-6 space-y-4"
         >
-          <h3 className="text-sm font-semibold text-slate-900 border-b border-slate-100 pb-3">
+          <h3 className="text-sm font-semibold text-slate-900 border-b border-slate-100/75 pb-3">
             Identitas &amp; Tahun Ajaran Aktif
           </h3>
 
@@ -1219,7 +1292,7 @@ export function SettingsBackupView({
                 required
                 value={form.namaPesantren}
                 onChange={(e) => setForm({ ...form, namaPesantren: e.target.value })}
-                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
+                className="w-full px-3 py-2 text-sm border border-slate-300/75 rounded-lg"
               />
             </div>
             <div className="sm:col-span-2">
@@ -1227,7 +1300,7 @@ export function SettingsBackupView({
               <input
                 value={form.alamatPesantren}
                 onChange={(e) => setForm({ ...form, alamatPesantren: e.target.value })}
-                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
+                className="w-full px-3 py-2 text-sm border border-slate-300/75 rounded-lg"
               />
             </div>
             <div>
@@ -1237,7 +1310,7 @@ export function SettingsBackupView({
               <input
                 value={form.namaPimpinan}
                 onChange={(e) => setForm({ ...form, namaPimpinan: e.target.value })}
-                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
+                className="w-full px-3 py-2 text-sm border border-slate-300/75 rounded-lg"
               />
             </div>
             <div>
@@ -1247,7 +1320,7 @@ export function SettingsBackupView({
               <input
                 value={form.namaKoordinatorArtic}
                 onChange={(e) => setForm({ ...form, namaKoordinatorArtic: e.target.value })}
-                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
+                className="w-full px-3 py-2 text-sm border border-slate-300/75 rounded-lg"
               />
             </div>
             <div>
@@ -1262,7 +1335,7 @@ export function SettingsBackupView({
                     semesterAktif: e.target.value === 'Genap' ? 'Genap' : 'Ganjil',
                   })
                 }
-                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white"
+                className="w-full px-3 py-2 text-sm border border-slate-300/75 rounded-lg bg-white"
               >
                 <option value="Ganjil">Ganjil</option>
                 <option value="Genap">Genap</option>
@@ -1276,58 +1349,10 @@ export function SettingsBackupView({
                 required
                 value={form.tahunAjaranAktif}
                 onChange={(e) => setForm({ ...form, tahunAjaranAktif: e.target.value })}
-                className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-lg"
+                className="w-full px-3 py-2 text-sm font-mono border border-slate-300/75 rounded-lg"
               />
             </div>
           </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
-              Template Pengantar WA Mingguan
-            </label>
-            <textarea
-              rows={2}
-              value={form.templateWaMingguan}
-              onChange={(e) => setForm({ ...form, templateWaMingguan: e.target.value })}
-              className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg"
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
-              Template Pengantar WA Rapor Semester
-            </label>
-            <textarea
-              rows={2}
-              value={form.templateWaRapor}
-              onChange={(e) => setForm({ ...form, templateWaRapor: e.target.value })}
-              className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg"
-            />
-          </div>
-
-          {role === 'superadmin' && (
-            <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-lg">
-              <label className="inline-flex items-start gap-2.5 text-xs text-slate-800 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={form.showTempCredentials !== false}
-                  onChange={(e) =>
-                    setForm({ ...form, showTempCredentials: e.target.checked })
-                  }
-                  className="mt-0.5 rounded border-slate-300 text-[#0b2f63]"
-                />
-                <span>
-                  <span className="font-semibold block">
-                    Tampilkan username &amp; password sementara di Halaman Login
-                  </span>
-                  <span className="text-slate-500">
-                    Hilangkan centang jika Superadmin ingin menyembunyikan informasi akun sementara
-                    dari halaman utama.
-                  </span>
-                </span>
-              </label>
-            </div>
-          )}
 
           <div className="flex justify-end pt-2">
             <button
@@ -1343,13 +1368,14 @@ export function SettingsBackupView({
 
         {/* Backup & Restore */}
         <div className="lg:col-span-5 space-y-5">
-          <div className="bg-white border border-slate-200 rounded-xl p-6 space-y-4">
-            <h3 className="text-sm font-semibold text-slate-900 border-b border-slate-100 pb-3">
+          <div className="bg-white border border-slate-200/75 rounded-xl p-6 space-y-4">
+            <h3 className="text-sm font-semibold text-slate-900 border-b border-slate-100/75 pb-3">
               Ekspor &amp; Impor Snapshot JSON
             </h3>
             <p className="text-xs text-slate-600 leading-relaxed">
               Unduh salinan lengkap seluruh data santri, program, pembina, inovasi, presensi,
-              prestasi, dan nilai rapor dalam format JSON standar ARTIC atau pulihkan dari snapshot.
+              prestasi, sertifikat/piagam, laporan kegiatan, dan nilai rapor dalam format JSON
+              standar ARTIC atau pulihkan dari snapshot.
             </p>
 
             <div className="space-y-3">
@@ -1362,7 +1388,7 @@ export function SettingsBackupView({
                 Unduh Backup JSON Lengkap
               </button>
 
-              <label className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-semibold text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-lg cursor-pointer transition-colors">
+              <label className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-semibold text-slate-700 bg-white border border-slate-300/75 hover:bg-slate-50 rounded-lg cursor-pointer transition-colors">
                 <Upload className="w-4 h-4" />
                 Impor File JSON ke Cloud Firestore
                 <input
@@ -1374,14 +1400,14 @@ export function SettingsBackupView({
               </label>
 
               {importError && (
-                <p className="text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-lg p-3">
+                <p className="text-xs text-rose-700 bg-rose-50 border border-rose-200/75 rounded-lg p-3">
                   {importError}
                 </p>
               )}
             </div>
           </div>
 
-          <div className="bg-white border border-slate-200 rounded-xl p-6 space-y-3">
+          <div className="bg-white border border-slate-200/75 rounded-xl p-6 space-y-3">
             <h3 className="text-sm font-semibold text-slate-900">
               Sinkronisasi Ulang Dataset Default Arrobbani
             </h3>
@@ -1393,7 +1419,7 @@ export function SettingsBackupView({
               type="button"
               disabled={isSyncing}
               onClick={() => setConfirmRestore(true)}
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-amber-900 bg-amber-50 border border-amber-200 hover:bg-amber-100 rounded-lg transition-colors disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-amber-900 bg-amber-50 border border-amber-200/75 hover:bg-amber-100 rounded-lg transition-colors disabled:opacity-60"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               {isSyncing ? 'Menyinkronkan...' : 'Sinkronkan Dataset Default'}
@@ -1408,7 +1434,7 @@ export function SettingsBackupView({
         confirmLabel="Impor & Timpa ke Cloud"
         message={
           pendingImport
-            ? `Impor ${pendingImport.santri.length} santri, ${pendingImport.programs.length} program, ${pendingImport.prestasi.length} prestasi, dan ${pendingImport.penilaian.length} nilai rapor ke Cloud Firestore?`
+            ? `Impor ${pendingImport.santri.length} santri, ${pendingImport.programs.length} program, ${pendingImport.prestasi.length} prestasi, ${pendingImport.sertifikat.length} sertifikat/penghargaan, ${(pendingImport.laporanKegiatan || []).length} laporan kegiatan, dan ${pendingImport.penilaian.length} nilai rapor ke Cloud Firestore?`
             : ''
         }
         onConfirm={async () => {

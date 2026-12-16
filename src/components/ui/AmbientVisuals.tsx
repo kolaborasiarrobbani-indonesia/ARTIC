@@ -73,7 +73,7 @@ export function WaterWaveHeader({
   ];
 
   return (
-    <header className="relative overflow-hidden bg-gradient-to-r from-[#051533] via-[#0a2d61] to-[#0b5aa0] border-b-[3px] border-sky-200/50 text-white shadow-sm no-print">
+    <header className="relative overflow-hidden bg-gradient-to-r from-[#051533] via-[#0a2d61] to-[#0b5aa0] border-b-[3px] border-sky-200/75 text-white shadow-sm no-print">
       {/* Animated Galaxy Nebula Glow Layer on Navy Background */}
       <div
         aria-hidden="true"
@@ -152,7 +152,7 @@ export function WaterWaveHeader({
             {leftSlot}
 
             {/* White Background Logo Panel with Water Wave Animation */}
-            <div className="relative overflow-hidden bg-white rounded-xl border border-white/50 shadow-md px-3.5 py-2.5 flex items-center justify-center gap-3 shrink-0">
+            <div className="relative overflow-hidden bg-white rounded-xl border border-white/75 shadow-md px-3.5 py-2.5 flex items-center justify-center gap-3 shrink-0">
               {/* Animated Water Waves inside the White Logo Box */}
               <div
                 aria-hidden="true"
@@ -200,7 +200,7 @@ export function WaterWaveHeader({
                     className="h-full w-full object-contain"
                   />
                 </div>
-                <div className="w-px h-10 bg-slate-300/50 shrink-0" aria-hidden="true" />
+                <div className="w-px h-10 bg-slate-300/75 shrink-0" aria-hidden="true" />
                 <div className="h-12 flex flex-col items-center justify-center">
                   <div className="h-9 overflow-hidden flex items-center justify-center">
                     <img
@@ -233,7 +233,7 @@ export function WaterWaveHeader({
 
         {/* Right: Active Period Badge & Action */}
         <div className="flex flex-wrap items-center gap-3 shrink-0">
-          <div className="px-4 py-2 rounded-xl bg-[#071a3b]/80 border border-sky-200/50 text-xs font-medium text-white whitespace-nowrap shadow-inner">
+          <div className="px-4 py-2 rounded-xl bg-[#071a3b]/80 border border-sky-200/75 text-xs font-medium text-white whitespace-nowrap shadow-inner">
             Periode Aktif · <span className="font-semibold">{periodeLabel}</span>
           </div>
           {rightAction}
@@ -274,7 +274,7 @@ export function AnimatedArticLogo() {
       </div>
 
       {/* Floating Official ARTIC Logo Card with Shimmer */}
-      <div className="relative z-10 animate-artic-float bg-white/95 backdrop-blur-sm border border-slate-200/60 rounded-2xl px-6 py-4 shadow-sm overflow-hidden">
+      <div className="relative z-10 animate-artic-float bg-white/95 backdrop-blur-sm border border-slate-200/75 rounded-2xl px-6 py-4 shadow-sm overflow-hidden">
         <div
           aria-hidden="true"
           className="absolute inset-y-0 w-16 bg-gradient-to-r from-transparent via-amber-100/55 to-transparent animate-artic-shimmer pointer-events-none"
